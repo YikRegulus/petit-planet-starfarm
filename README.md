@@ -1,7 +1,7 @@
 # 🌱 Petit Planet Starfarm · 《星布谷地》种星工作台
 
 面向《星布谷地》（Petit Planet）公测 1.0 玩家的**纯前端开源种田与花卉杂交排阵工具**。  
-零外部依赖、零后端数据库、数据与界面解耦（`data/*.json` 热更新），开箱即用，支持一键托管至 GitHub Pages / Cloudflare Pages。
+零外部依赖、零环境安装，下载解压后直接双击 `index.html` 即可在浏览器离线使用。
 
 ## ✨ 核心功能
 
@@ -22,19 +22,14 @@
 
 ---
 
-## 🚀 使用方式（在线直开 & 下载即用）
+## 🚀 使用方式
 
-### 方式 1：下载 ZIP 双击直接用（零环境、无需安装 Node.js）
-1. 点击本页右上角 **Code → Download ZIP** 下载并解压；
-2. 直接双击文件夹里的 **`index.html`**，浏览器秒开全部功能（支持离线使用、本地保存进度与导出高清 PNG 蓝图）。
+### 方式 1：下载后直接双击打开（推荐，零环境）
+1. 点击仓库右上角 **Code → Download ZIP** 下载并解压（或直接 `git clone`）；
+2. 双击文件夹里的 **`index.html`**，浏览器直接打开即可使用全部功能（自动本地保存进度，支持离线导出高清 PNG 蓝图）。
 
-### 方式 2：GitHub Pages 在线访问（推荐，永久免费）
-1. Fork 或推送本仓库至 GitHub；
-2. 打开仓库 **Settings → Pages → Build and deployment**；
-3. Source 选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`，点击 Save；
-4. 约 30 秒即可通过 `https://<你的用户名>.github.io/petit-planet-starfarm/` 直接访问。
-
-### 方式 3：开发者本地预览（修改 `data/*.json` 实时热更新）
+### 方式 2：本地服务预览（修改 `data/*.json` 时使用）
+如果你修改了 `data/*.json` 数据文件并希望刷新浏览器实时热更新，可在项目根目录运行（仅需 Node.js，零 npm 依赖）：
 ```bash
 node server.js
 ```
@@ -61,7 +56,7 @@ petit-planet-starfarm/
     └── crops/          # 16 枚农作物中心图标（PNG）
 ```
 
-> 后续游戏新增花卉、作物或调整菜谱时，只需编辑 `data/*.json` 并 `git push`，在线站即自动更新。
+> 后续游戏新增花卉、作物或调整菜谱时，修改 `data/*.json` 并同步更新 `data/bundle.js` 即可。
 
 ---
 
