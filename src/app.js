@@ -79,6 +79,7 @@
     bagCollapsed: false,
     pinnedRecipeIds: [],           // string[]
     recipeSearch: '',
+    recipeDishTypeFilter: 'all',
     recipeLevelFilter: 'all',      // 'all' | 'simple' | 'sign' | 'banquet' | 'secret' | 'feast' | 'assorted'
     recipeQualityFilter: 'all',    // 'all' | 'normal' | 'purple' | 'gold'
     recipeStatusFilter: 'all',     // 'all' | 'ready' | 'missing' | 'pinned'
@@ -2005,6 +2006,7 @@
   }
 
   function matchesRecipeFilters(recipe, evalRes) {
+    if (state.recipeDishTypeFilter !== 'all' && recipe.dishType !== state.recipeDishTypeFilter) return false;
     const lv = state.recipeLevelFilter;
     if (lv === 'simple' && !(typeof recipe.level === 'number' && recipe.level <= 4)) return false;
     if (lv === 'sign' && !(typeof recipe.level === 'number' && recipe.level >= 5 && recipe.level <= 7)) return false;
@@ -2025,6 +2027,7 @@
     if (q) {
       const hay = [
         recipe.name,
+        recipe.dishType || '',
         recipe.levelLabel,
         recipe.tool,
         recipe.buff,
@@ -2044,6 +2047,7 @@
 
   function renderRecipesGridOnly() {
     document.getElementById('recipe-tips-strip').innerHTML = RECIPE_TIPS.map(t => `<div class="crop-tip-item">🍳 ${t}</div>`).join('');
+    document.querySelectorAll('#seg-recipe-dishtype .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeDishTypeFilter));
     document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeLevelFilter));
     document.querySelectorAll('#seg-recipe-quality .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeQualityFilter));
     document.querySelectorAll('#seg-recipe-status .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeStatusFilter));
@@ -2105,6 +2109,7 @@
               <div class="recipe-title-row">
                 <span class="recipe-name">${r.name}</span>
                 <span class="q-badge q-${r.quality}">${qLabel}</span>
+                ${r.dishType ? `<span class="meta-pill" style="font-size:10.5px;padding:1px 7px;background:var(--coral-soft);color:var(--coral)">${r.dishType}</span>` : ''}
                 <span class="meta-pill" style="font-size:10.5px;padding:1px 7px">${r.levelLabel}</span>
               </div>
               <div class="recipe-meta-row">
@@ -2567,6 +2572,9 @@
       inpRecSearch.value = '';
       btnClearSearch.classList.add('hidden');
       renderRecipesGridOnly();
+    });
+    document.querySelectorAll('#seg-recipe-dishtype .seg-btn').forEach(b => {
+      b.addEventListener('click', () => { state.recipeDishTypeFilter = b.dataset.val; renderRecipesGridOnly(); });
     });
     document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => {
       b.addEventListener('click', () => { state.recipeLevelFilter = b.dataset.val; renderRecipesGridOnly(); });

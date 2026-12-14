@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-13 v1.0",
+  "version": "2026-12-15 v1.1（12.13全表 + 155总表交叉核验）",
   "tips": [
     "公测防坑：未达升级条件但烹饪经验已满时，溢出经验不会累计到下一级，前 5 天不建议盲目猛解新菜谱。",
     "紫水果只能靠农田种出丰硕/奇异的「火龙果、草莓、菠萝、甜瓜、蓝莓」，果树上摘的苹果/芒果等不能变紫！",
@@ -478,7 +478,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r002",
@@ -501,7 +502,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r003",
@@ -524,7 +526,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r004",
@@ -547,7 +550,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r005",
@@ -570,7 +574,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r006",
@@ -593,7 +598,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r007",
@@ -616,7 +622,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r008",
@@ -639,7 +646,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r009",
@@ -662,7 +670,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r010",
@@ -685,7 +694,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r011",
@@ -708,7 +718,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r012",
@@ -731,7 +742,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r013",
@@ -754,7 +766,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r014",
@@ -777,7 +790,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r015",
@@ -800,7 +814,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r016",
@@ -823,7 +838,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r017",
@@ -846,7 +862,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r018",
@@ -869,7 +886,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r019",
@@ -892,7 +910,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r020",
@@ -915,7 +934,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r021",
@@ -938,7 +958,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r022",
@@ -961,7 +982,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r023",
@@ -984,7 +1006,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r024",
@@ -1007,7 +1030,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r025",
@@ -1030,7 +1054,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r026",
@@ -1053,11 +1078,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r027",
-      "name": "肉饼煎蛋",
+      "name": "肉饼蒸蛋",
       "quality": "normal",
       "level": 4,
       "levelLabel": "LV.04",
@@ -1076,7 +1102,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：肉饼煎蛋",
+      "dishType": "汤羹"
     },
     {
       "id": "r028",
@@ -1099,7 +1126,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r029",
@@ -1122,11 +1150,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r030",
-      "name": "蒜山土豆泥",
+      "name": "蔬山土豆泥",
       "quality": "purple",
       "level": 4,
       "levelLabel": "LV.04",
@@ -1145,7 +1174,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：蒜山土豆泥",
+      "dishType": "主食"
     },
     {
       "id": "r031",
@@ -1168,7 +1198,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r032",
@@ -1191,7 +1222,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r033",
@@ -1214,7 +1246,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r034",
@@ -1237,11 +1270,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r035",
-      "name": "烈火萝萝",
+      "name": "烈火菠萝",
       "quality": "normal",
       "level": 4,
       "levelLabel": "LV.04",
@@ -1260,7 +1294,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：烈火萝萝",
+      "dishType": "饮品"
     },
     {
       "id": "r036",
@@ -1278,16 +1313,17 @@
           "quality": "normal"
         },
         {
-          "name": "鱼类",
+          "name": "海鱼",
           "quality": "purple"
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r037",
-      "name": "菠香烤鱼串",
+      "name": "菠香煨鱼串",
       "quality": "normal",
       "level": 4,
       "levelLabel": "LV.04",
@@ -1306,7 +1342,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：菠香烤鱼串",
+      "dishType": "烧烤"
     },
     {
       "id": "r038",
@@ -1329,7 +1366,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r039",
@@ -1352,7 +1390,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r040",
@@ -1375,7 +1414,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r041",
@@ -1398,7 +1438,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r042",
@@ -1421,7 +1462,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r043",
@@ -1444,7 +1486,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r044",
@@ -1467,7 +1510,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炸物"
     },
     {
       "id": "r045",
@@ -1494,7 +1538,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r046",
@@ -1521,7 +1566,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r047",
@@ -1548,7 +1594,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炸物"
     },
     {
       "id": "r048",
@@ -1575,7 +1622,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r049",
@@ -1602,7 +1650,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r050",
@@ -1629,7 +1678,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r051",
@@ -1656,7 +1706,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r052",
@@ -1683,7 +1734,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r053",
@@ -1710,7 +1762,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r054",
@@ -1737,7 +1790,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r055",
@@ -1764,7 +1818,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r056",
@@ -1791,7 +1846,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r057",
@@ -1818,7 +1874,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r058",
@@ -1845,7 +1902,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r059",
@@ -1872,7 +1930,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r060",
@@ -1899,7 +1958,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r061",
@@ -1926,7 +1986,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r062",
@@ -1953,7 +2014,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r063",
@@ -1961,7 +2023,7 @@
       "quality": "purple",
       "level": 6,
       "levelLabel": "LV.06",
-      "tool": "烤箱",
+      "tool": "煮锅",
       "stamina": 70,
       "buff": "大力播洒 一阶",
       "buffType": "大力播洒",
@@ -1980,7 +2042,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r064",
@@ -2007,7 +2070,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r065",
@@ -2034,7 +2098,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r066",
@@ -2061,7 +2126,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r067",
@@ -2088,11 +2154,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r068",
-      "name": "无敌卷心脆汤锅",
+      "name": "无限卷心暖汤锅",
       "quality": "purple",
       "level": 6,
       "levelLabel": "LV.06",
@@ -2115,7 +2182,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：无敌卷心脆汤锅",
+      "dishType": "汤羹"
     },
     {
       "id": "r069",
@@ -2142,7 +2210,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r070",
@@ -2169,7 +2238,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r071",
@@ -2196,11 +2266,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r072",
-      "name": "莓莓花乳",
+      "name": "莓花乳",
       "quality": "purple",
       "level": 6,
       "levelLabel": "LV.06",
@@ -2223,7 +2294,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：莓莓花乳",
+      "dishType": "饮品"
     },
     {
       "id": "r073",
@@ -2250,7 +2322,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r074",
@@ -2277,7 +2350,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r075",
@@ -2304,11 +2378,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r076",
-      "name": "酥脆筋盒",
+      "name": "酥脆茄盒",
       "quality": "normal",
       "level": 6,
       "levelLabel": "LV.06",
@@ -2331,7 +2406,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：酥脆筋盒",
+      "dishType": "炸物"
     },
     {
       "id": "r077",
@@ -2345,20 +2421,21 @@
       "buffType": "",
       "ingredients": [
         {
-          "name": "水果",
+          "name": "黄色水果",
           "quality": "normal"
         },
         {
-          "name": "黄瓜",
+          "name": "绿色水果",
           "quality": "normal"
         },
         {
-          "name": "胡萝卜",
+          "name": "红色水果",
           "quality": "normal"
         }
       ],
       "source": "",
-      "note": "⚠ 友邻萨飞里反感雷区，切勿送给他"
+      "note": "⚠ 友邻萨飞里反感雷区，切勿送给他",
+      "dishType": "主食"
     },
     {
       "id": "r078",
@@ -2385,7 +2462,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r079",
@@ -2412,7 +2490,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r080",
@@ -2439,7 +2518,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炸物"
     },
     {
       "id": "r081",
@@ -2466,7 +2546,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r082",
@@ -2493,11 +2574,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r083",
-      "name": "火龙果芒酪酪",
+      "name": "火龙果芒酪糊",
       "quality": "purple",
       "level": 7,
       "levelLabel": "LV.07",
@@ -2520,7 +2602,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：火龙果芒酪酪",
+      "dishType": "饮品"
     },
     {
       "id": "r084",
@@ -2547,7 +2630,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r085",
@@ -2571,10 +2655,15 @@
         {
           "name": "大蒜",
           "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r086",
@@ -2601,7 +2690,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r087",
@@ -2628,7 +2718,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r088",
@@ -2637,12 +2728,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炖菜（全金大宴席菜谱）"
+      "note": "对应分类：炖菜（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r089",
@@ -2651,12 +2743,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：甜点（全金大宴席菜谱）"
+      "note": "对应分类：甜点（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r090",
@@ -2665,12 +2758,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：烧烤（全金大宴席菜谱）"
+      "note": "对应分类：烧烤（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r091",
@@ -2679,12 +2773,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：汤羹（全金大宴席菜谱）"
+      "note": "对应分类：汤羹（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r092",
@@ -2693,12 +2788,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：主食（全金大宴席菜谱）"
+      "note": "对应分类：主食（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r093",
@@ -2707,12 +2803,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炸物（全金大宴席菜谱）"
+      "note": "对应分类：炸物（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r094",
@@ -2721,12 +2818,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炒菜（全金大宴席菜谱）"
+      "note": "对应分类：炒菜（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r095",
@@ -2735,12 +2833,13 @@
       "level": "feast",
       "levelLabel": "奇迹盛宴",
       "tool": "宴席",
-      "stamina": 0,
+      "stamina": 180,
       "buff": "",
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：饮品（全金大宴席菜谱）"
+      "note": "对应分类：饮品（全金大宴席菜谱）",
+      "dishType": "奇迹盛宴"
     },
     {
       "id": "r096",
@@ -2771,7 +2870,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r097",
@@ -2802,7 +2902,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r098",
@@ -2833,7 +2934,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r099",
@@ -2860,7 +2962,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r100",
@@ -2868,7 +2971,7 @@
       "quality": "gold",
       "level": 8,
       "levelLabel": "LV.08",
-      "tool": "烤箱",
+      "tool": "煮锅",
       "stamina": 170,
       "buff": "轻盈潜行 三阶",
       "buffType": "轻盈潜行",
@@ -2891,7 +2994,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r101",
@@ -2922,7 +3026,8 @@
         }
       ],
       "source": "",
-      "note": "友邻「云果」最爱礼物之一，纯农作物高力气！"
+      "note": "友邻「云果」最爱！12.13实测为紫谷物/+160力气（全表图作金谷物/+110力气）",
+      "dishType": "主食"
     },
     {
       "id": "r102",
@@ -2953,7 +3058,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r103",
@@ -2984,7 +3090,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r104",
@@ -3015,7 +3122,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r105",
@@ -3046,7 +3154,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r106",
@@ -3073,7 +3182,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "注：全表图作「金虾类+虾类+水果 / +140力气」，12.13表作金水果+虾×2 / +120力气",
+      "dishType": "烧烤"
     },
     {
       "id": "r107",
@@ -3104,7 +3214,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r108",
@@ -3118,7 +3229,7 @@
       "buffType": "大力播洒",
       "ingredients": [
         {
-          "name": "水稻",
+          "name": "谷物",
           "quality": "purple"
         },
         {
@@ -3135,7 +3246,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "谷物【紫】（小麦/水稻/玉米任选）+ 绿/红/黄蔬菜",
+      "dishType": "主食"
     },
     {
       "id": "r109",
@@ -3166,7 +3278,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "注：总表标注仅需「土豆【紫】+普通番茄/胡萝卜/黄瓜」，12.13表标4样全紫，实机可优先试仅土豆紫",
+      "dishType": "烧烤"
     },
     {
       "id": "r110",
@@ -3197,7 +3310,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r111",
@@ -3228,7 +3342,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "汤羹"
     },
     {
       "id": "r112",
@@ -3259,7 +3374,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "炸物"
     },
     {
       "id": "r113",
@@ -3290,11 +3406,12 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r114",
-      "name": "梦幻卷心仙春卷",
+      "name": "梦幻卷心仙卷卷",
       "quality": "gold",
       "level": 9,
       "levelLabel": "LV.09",
@@ -3321,7 +3438,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "别名：梦幻卷心仙春卷",
+      "dishType": "主食"
     },
     {
       "id": "r115",
@@ -3352,7 +3470,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r116",
@@ -3383,7 +3502,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r117",
@@ -3414,7 +3534,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r118",
@@ -3445,7 +3566,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "注：全表图作「蓝莓+芒果+苹果+金百香果」，12.13表苹果位作甜瓜",
+      "dishType": "饮品"
     },
     {
       "id": "r119",
@@ -3476,7 +3598,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r120",
@@ -3490,7 +3613,7 @@
       "buffType": "大力敲伐",
       "ingredients": [
         {
-          "name": "蛋",
+          "name": "奶",
           "quality": "normal"
         },
         {
@@ -3507,7 +3630,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r121",
@@ -3538,7 +3662,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r122",
@@ -3569,7 +3694,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r123",
@@ -3600,7 +3726,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r124",
@@ -3631,7 +3758,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r125",
@@ -3662,7 +3790,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r126",
@@ -3693,7 +3822,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r127",
@@ -3724,7 +3854,8 @@
         }
       ],
       "source": "",
-      "note": ""
+      "note": "",
+      "dishType": "主食"
     },
     {
       "id": "r128",
@@ -3755,7 +3886,8 @@
         }
       ],
       "source": "玩家生日",
-      "note": ""
+      "note": "",
+      "dishType": "生日限定"
     },
     {
       "id": "r129",
@@ -3786,7 +3918,8 @@
         }
       ],
       "source": "玩家生日",
-      "note": ""
+      "note": "",
+      "dishType": "生日限定"
     },
     {
       "id": "r130",
@@ -3817,7 +3950,8 @@
         }
       ],
       "source": "玩家生日",
-      "note": ""
+      "note": "",
+      "dishType": "生日限定"
     },
     {
       "id": "r131",
@@ -3840,7 +3974,8 @@
         }
       ],
       "source": "友邻生日",
-      "note": ""
+      "note": "",
+      "dishType": "生日限定"
     },
     {
       "id": "r132",
@@ -3863,7 +3998,8 @@
         }
       ],
       "source": "云果",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r133",
@@ -3886,7 +4022,8 @@
         }
       ],
       "source": "伊佐奇",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r134",
@@ -3913,7 +4050,8 @@
         }
       ],
       "source": "多杰朗",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r135",
@@ -3936,7 +4074,8 @@
         }
       ],
       "source": "哈佩诺",
-      "note": ""
+      "note": "",
+      "dishType": "炖菜"
     },
     {
       "id": "r136",
@@ -3959,7 +4098,8 @@
         }
       ],
       "source": "萨飞里",
-      "note": ""
+      "note": "",
+      "dishType": "烧烤"
     },
     {
       "id": "r137",
@@ -3982,11 +4122,12 @@
         }
       ],
       "source": "缇卡",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r138",
-      "name": "红穗绯桃包",
+      "name": "红穗缀桃包",
       "quality": "purple",
       "level": "secret",
       "levelLabel": "秘制菜",
@@ -4005,7 +4146,8 @@
         }
       ],
       "source": "蛮蛮",
-      "note": ""
+      "note": "别名：红穗绯桃包",
+      "dishType": "甜点"
     },
     {
       "id": "r139",
@@ -4028,7 +4170,8 @@
         }
       ],
       "source": "绵朵莉",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r140",
@@ -4055,7 +4198,8 @@
         }
       ],
       "source": "鹤玉",
-      "note": ""
+      "note": "",
+      "dishType": "炒菜"
     },
     {
       "id": "r141",
@@ -4078,7 +4222,8 @@
         }
       ],
       "source": "热贝尔",
-      "note": ""
+      "note": "",
+      "dishType": "炸物"
     },
     {
       "id": "r142",
@@ -4101,7 +4246,8 @@
         }
       ],
       "source": "蛮蛮切磋",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r143",
@@ -4124,7 +4270,8 @@
         }
       ],
       "source": "蛮蛮切磋",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r144",
@@ -4147,7 +4294,8 @@
         }
       ],
       "source": "蛮蛮切磋",
-      "note": ""
+      "note": "",
+      "dishType": "甜点"
     },
     {
       "id": "r145",
@@ -4155,7 +4303,7 @@
       "quality": "normal",
       "level": "secret",
       "levelLabel": "秘制菜",
-      "tool": "榨汁机",
+      "tool": "煮锅",
       "stamina": 35,
       "buff": "",
       "buffType": "",
@@ -4165,12 +4313,17 @@
           "quality": "normal"
         },
         {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
           "name": "水果",
           "quality": "normal"
         }
       ],
       "source": "Day 9 任务",
-      "note": ""
+      "note": "",
+      "dishType": "饮品"
     },
     {
       "id": "r146",
@@ -4193,7 +4346,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "任意两份普通素菜/荤菜"
+      "note": "任意两份普通素菜/荤菜",
+      "dishType": "炖菜"
     },
     {
       "id": "r147",
@@ -4208,7 +4362,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "purple"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4216,7 +4370,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：紫色品质鱼 + 白花"
+      "note": "捷径：紫色品质鱼 + 白花",
+      "dishType": "炖菜"
     },
     {
       "id": "r148",
@@ -4231,7 +4386,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "gold"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4239,7 +4394,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：金色品质鱼 + 白花"
+      "note": "捷径：金色品质鱼 + 白花",
+      "dishType": "炖菜"
     },
     {
       "id": "r149",
@@ -4262,7 +4418,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "任意两份普通素菜/荤菜"
+      "note": "任意两份普通素菜/荤菜",
+      "dishType": "饮品"
     },
     {
       "id": "r150",
@@ -4277,7 +4434,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "purple"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4285,7 +4442,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：可用紫色贝类制作"
+      "note": "捷径：可用紫色贝类制作",
+      "dishType": "饮品"
     },
     {
       "id": "r151",
@@ -4300,7 +4458,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "gold"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4308,7 +4466,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：可用金色贝类制作"
+      "note": "捷径：可用金色贝类制作",
+      "dishType": "饮品"
     },
     {
       "id": "r152",
@@ -4331,7 +4490,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "任意两份普通素菜/荤菜"
+      "note": "任意两份普通素菜/荤菜",
+      "dishType": "烧烤"
     },
     {
       "id": "r153",
@@ -4346,7 +4506,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "purple"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4354,7 +4514,8 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：紫色品质鱼 + 白花"
+      "note": "捷径：紫色品质鱼 + 白花",
+      "dishType": "烧烤"
     },
     {
       "id": "r154",
@@ -4369,7 +4530,7 @@
       "ingredients": [
         {
           "name": "素菜/荤菜",
-          "quality": "gold"
+          "quality": "normal"
         },
         {
           "name": "素菜/荤菜",
@@ -4377,7 +4538,60 @@
         }
       ],
       "source": "自由烹饪",
-      "note": "捷径：金色品质鱼 + 白花"
+      "note": "捷径：金色品质鱼 + 白花",
+      "dishType": "烧烤"
+    },
+    {
+      "name": "琉璃水果派",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "dishType": "甜点",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "秘制（待补来源）",
+      "note": "源自全菜谱总表补录（需紫品质农田水果）",
+      "id": "r155"
+    },
+    {
+      "name": "潮汐优格",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "dishType": "饮品",
+      "tool": "榨汁机",
+      "stamina": 90,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "purple"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
+        }
+      ],
+      "source": "纳蕾娜",
+      "note": "源自全菜谱总表补录（秘制·纳蕾娜，需紫品质农田水果）",
+      "id": "r156"
     }
   ]
 }
