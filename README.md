@@ -25,7 +25,7 @@
 ## 🚀 快速使用
 
 ### 方式 1：直接在线使用（手机 / 电脑即点即用）
-👉 **在线入口**：https://petit-planet-starfarm-dp5z673o9dio.edgeone.dev/  
+👉 **在线入口**：https://yikregulus.github.io/petit-planet-starfarm/  
 无需下载安装，打开网页即可使用，所有填过的花株和农田配置自动保存在你的本地浏览器中。
 
 ### 方式 2：下载到本地离线使用（零环境）
