@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星布谷地 · 种星工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="snow-bg" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- 顶部洁白玻璃导航栏 -->
+    <header class="glass-header">
+      <div class="header-inner">
+        <div class="brand-area">
+          <div class="brand-emblem">🌸</div>
+          <div>
+            <div class="brand-title" id="site-title">星布谷地 · 种星工作台</div>
+            <div class="brand-sub" id="site-subtitle">公测 1.0 全花种杂交 · 全岛花圃统筹 · 农田变异排阵</div>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="主功能切换">
+          <button class="nav-tab active" data-tab="crops">🌾 农田排阵 &amp; 作物速查</button>
+          <button class="nav-tab" data-tab="flowers">🌸 鲜花杂交排阵</button>
+          <button class="nav-tab" data-tab="island">🗺️ 全岛花圃总控台 <span id="island-active-badge" class="nav-badge">0</span></button>
+        </nav>
+
+        <div class="header-utils">
+          <button id="btn-rules" class="btn btn-outline btn-sm">📖 规则速查</button>
+          <button id="btn-changelog" class="btn btn-outline btn-sm" title="查看数据更新日志">🏷️ <span id="data-version-badge">2026-12-14</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div id="boot-error" class="container hidden">
+      <div class="section-card accent-rose" style="text-align:center;padding:34px">
+        <h2>⚠️ 无法直接读取 data/*.json 数据文件</h2>
+        <p>请直接访问在线版，或在项目目录运行 <strong><code>node server.js</code></strong> 后通过 <strong><code>http://localhost:8765</code></strong> 打开。</p>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1：鲜花杂交排阵 ==================== -->
+    <main id="tab-flowers" class="container hidden">
+      <!-- 分组花种速切条 -->
+      <section class="section-card accent-rose species-bar-panel">
+        <div id="species-selector-bar" class="species-selector-groups"></div>
+      </section>
+
+      <!-- 当前花种信息与在种开关 -->
+      <div class="species-meta-strip">
+        <div id="flower-active-pill" class="species-badge-pill"></div>
+        <div id="flower-source-tip" class="source-pill"></div>
+        <label class="island-inline-toggle" title="是否计入全岛花圃总控台统计（模拟游戏内正在种 / 铺砖封地）">
+          <input type="checkbox" id="chk-current-island-active" />
+          <span class="switch-slider"></span>
+          <span id="lbl-current-island-active">全岛在种中</span>
+        </label>
+      </div>
+
+      <!-- 1. 杂交合成路线 -->
+      <section class="section-card accent-indigo">
+        <div class="panel-head">
+          <h2 class="panel-title" id="flow-title">杂交合成路线</h2>
+          <span class="panel-note">花苞 / 盛开 / 摘后退苞皆可杂交；刚种下的幼苗当日不参与判定</span>
+        </div>
+        <div id="flowchart-canvas" class="flowchart-rows"></div>
+      </section>
+
+      <!-- 2. 花株数量与花圃布局方式 -->
+      <section class="section-card accent-rose">
+        <div id="flower-inputs-grid" class="flower-inputs-grid"></div>
+
+        <div class="frost-divider"></div>
+
+        <div class="controls-stack">
+          <div class="ctrl-row">
+            <span class="ctrl-label">🧩 花圃布局方式：</span>
+            <div class="seg-control" id="seg-flower-layout">
+              <button class="seg-btn active" data-val="free" title="不拆片，按总花数求理论绝对最高判定阵型">✨ 纯自由布局（最大期望）</button>
+              <button class="seg-btn" data-val="patch" title="按单片花圃尺寸（如多个 6×3）一片一片铺开，前片优先塞满">🧩 按单片花圃多片铺设</button>
+            </div>
+
+            <!-- 单片花圃尺寸选项（仅 patch 模式展开） -->
+            <div id="flower-patch-options" class="ctrl-row hidden">
+              <span class="ctrl-label">单片规格：</span>
+              <button class="btn btn-soft-rose btn-xs" data-flw-preset="3x6">6×3</button>
+              <button class="btn btn-soft-rose btn-xs" data-flw-preset="6x6">6×6</button>
+              <button class="btn btn-soft-rose btn-xs" data-flw-preset="12x6">6×12</button>
+              <label class="compact-input-wrap" title="留空表示宽度不限">
+                <span>宽(列)</span>
+                <input id="inp-flw-pc" type="text" inputmode="numeric" class="clean-num-input" value="6" placeholder="不限" />
+              </label>
+              <span class="mul-dot">×</span>
+              <label class="compact-input-wrap" title="留空表示高度不限">
+                <span>高(行)</span>
+                <input id="inp-flw-pr" type="text" inputmode="numeric" class="clean-num-input" value="3" placeholder="不限" />
+              </label>
+              <span class="panel-note">（留空=不限）</span>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="ctrl-label">⚙️ 排阵偏好：</span>
+            <div class="seg-control" id="seg-opt-style">
+              <button class="seg-btn active" data-val="max" title="追求理论绝对最高有向判定次数">🔥 极限判定</button>
+              <button class="seg-btn" data-val="neat" title="优先规整长条/斜空带，防满好友抢洞且极易照抄">✨ 规整防抢洞</button>
+            </div>
+
+            <label id="wrap-optional-toggle" class="chip-check hidden">
+              <input id="chk-optional" type="checkbox" />
+              <span>开启图鉴支线</span>
+            </label>
+
+            <label id="wrap-antileak-toggle" class="chip-check hidden" title="禁止带自交配方的高阶亲本 8 邻域相邻，彻底零串粉">
+              <input id="chk-antileak" type="checkbox" />
+              <span>🛡️ 严格防串粉</span>
+            </label>
+
+            <button id="btn-reset-species" class="btn btn-ghost btn-xs">↺ 恢复默认</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 汇总 KPI -->
+      <section id="flower-kpi-row" class="kpi-grid"></section>
+
+      <!-- 4. 状态提示 + 工具条 -->
+      <section id="flower-status-bar" class="info-banner"></section>
+
+      <section class="toolbar-row">
+        <div class="toolbar-left">
+          <button id="btn-export-flower-png" class="btn btn-rose">🖼️ 保存高清 PNG 蓝图</button>
+          <label class="chip-check chip-check-white">
+            <input type="checkbox" id="chk-hole-heat" />
+            <span>🔥 显示空位抢洞热力</span>
+          </label>
+        </div>
+        <div class="water-pill">💧 找 4 位好友浇满水 · 每片阵型<strong>外围 1 圈</strong>均须留可出芽地面（草地 / 幼苗图标沙土路）</div>
+      </section>
+
+      <!-- 5. 各独立纯净花区（支持多片渲染） -->
+      <section id="zones-container" class="zones-stack"></section>
+    </main>
+
+    <!-- ==================== TAB 2：全岛花圃总控台 ==================== -->
+    <main id="tab-island" class="container hidden">
+      <section class="section-card accent-violet">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🗺️ 全岛花圃上限雷达与全花种统一编辑</h2>
+            <p class="panel-desc">直接在本页输入全部 13 种鲜花的各颜色数量，与「鲜花杂交排阵」<strong>实时双向同步</strong>；用每张卡右上角开关一键切换 <strong>正在种 / 已铺砖封地</strong>。</p>
+          </div>
+          <div class="seg-control" id="seg-island-view">
+            <button class="seg-btn active" data-val="all">🌱 在种置顶 + 全展开</button>
+            <button class="seg-btn" data-val="active_only">仅看在种</button>
+            <button class="seg-btn" data-val="grouped">按分类折叠</button>
+          </div>
+        </div>
+        <div id="island-cap-cards" class="cap-cards-grid"></div>
+        <div id="island-conflict-banner" class="hidden"></div>
+      </section>
+
+      <div id="island-editor-sections"></div>
+    </main>
+
+    <!-- ==================== TAB 3：农田排阵 & 作物速查 ==================== -->
+    <main id="tab-crops" class="container">
+      <!-- A. 农田最优排阵生成器 -->
+      <section class="section-card accent-emerald">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🌾 农田最优变异排阵生成器</h2>
+            <p class="panel-desc">先选 <strong>种植期望</strong>，再设 <strong>可用耕地总上限</strong> 与 <strong>布局方式</strong>（纯自由最大期望 或 按单片规格多片铺设，余下零头自动重新最优布局）。</p>
+          </div>
+          <button id="btn-export-crop-png" class="btn btn-emerald btn-sm">🖼️ 保存农田高清 PNG</button>
+        </div>
+
+        <!-- 醒目的 4 大种植期望选择卡 -->
+        <div class="goal-cards-grid" id="crop-goal-cards">
+          <button type="button" class="goal-card active" data-goal="bountiful">
+            <div class="goal-card-top"><span class="goal-icon">🏆</span><span class="goal-check">✓</span></div>
+            <div class="goal-name">只要丰硕</div>
+            <div class="goal-desc">纯种紧密连片，最大化 8/8 核心格刷紫色丰硕</div>
+          </button>
+          <button type="button" class="goal-card" data-goal="exotic">
+            <div class="goal-card-top"><span class="goal-icon">🌈</span><span class="goal-check">✓</span></div>
+            <div class="goal-name">只要奇异</div>
+            <div class="goal-desc">4 / 5 / 9 色零同类混种，拉满异种邻域刷紫奇异</div>
+          </button>
+          <button type="button" class="goal-card" data-goal="both">
+            <div class="goal-card-top"><span class="goal-icon">⚖️</span><span class="goal-check">✓</span></div>
+            <div class="goal-name">丰硕 + 奇异都要</div>
+            <div class="goal-desc">总耕地拆成丰硕区 + 奇异区，自由调配比或片数</div>
+          </button>
+          <button type="button" class="goal-card" data-goal="fruitking">
+            <div class="goal-card-top"><span class="goal-icon">👑</span><span class="goal-check">✓</span></div>
+            <div class="goal-name">冲击梦幻果王</div>
+            <div class="goal-desc">支持多作物同时配阵，分别填丰硕/奇异母株并定制布局</div>
+          </button>
+        </div>
+
+        <!-- 耕地总上限 + 布局方式配置盒 -->
+        <div class="crop-config-box">
+          <div class="ctrl-row">
+            <div class="cap-limit-box" title="你当前解锁的最大可用耕地数，单片规格绝不会改动此上限">
+              <span class="ctrl-label" style="color:var(--emerald-dark)">🌱 可用耕地总上限</span>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" id="btn-cap-minus">−</button>
+                <input id="inp-crop-maxplots" type="text" inputmode="numeric" class="clean-num-input" value="90" />
+                <button type="button" class="stepper-btn" id="btn-cap-plus">+</button>
+              </div>
+              <span class="panel-note">格</span>
+            </div>
+
+            <span class="ctrl-label" style="margin-left:6px">🧩 布局方式：</span>
+            <div class="seg-control" id="seg-crop-layout">
+              <button class="seg-btn" data-val="free">✨ 纯自由布局（最大期望）</button>
+              <button class="seg-btn active" data-val="patch">🧩 按单片耕地铺设</button>
+            </div>
+
+            <div id="crop-patch-options" class="ctrl-row">
+              <span class="ctrl-label">单片大小：</span>
+              <button class="btn btn-soft-emerald btn-xs active-preset" data-crop-preset="5x6">6×5</button>
+              <button class="btn btn-soft-emerald btn-xs" data-crop-preset="3x6">6×3</button>
+              <button class="btn btn-soft-emerald btn-xs" data-crop-preset="5x5">5×5</button>
+              <button class="btn btn-soft-emerald btn-xs" data-crop-preset="6x6">6×6</button>
+              <label class="compact-input-wrap" title="留空表示宽度不限">
+                <span>宽</span>
+                <input id="inp-crop-pc" type="text" inputmode="numeric" class="clean-num-input" value="6" placeholder="不限" />
+              </label>
+              <span class="mul-dot">×</span>
+              <label class="compact-input-wrap" title="留空表示高度不限">
+                <span>高</span>
+                <input id="inp-crop-pr" type="text" inputmode="numeric" class="clean-num-input" value="5" placeholder="不限" />
+              </label>
+              <span class="panel-note">（留空=不限）</span>
+            </div>
+          </div>
+
+          <!-- 动态次级参数行（奇异色数 / 双目标配比 / 果王母株数） -->
+          <div id="crop-subparams-slot"></div>
+        </div>
+
+        <!-- 选种栏（按期望显示丰硕选种 / 奇异多选 / 双区选种） -->
+        <div id="crop-pickers-slot"></div>
+
+        <!-- 农田全局 KPI -->
+        <div id="crop-kpi-row" class="kpi-grid" style="margin-top:14px"></div>
+
+        <!-- 农田所有分片网格列表 -->
+        <div id="crop-patches-container" class="zones-stack" style="margin-top:14px"></div>
+      </section>
+
+      <!-- B. 全 16 种作物熟期 & 高阶紫菜谱速查表 -->
+      <section class="section-card accent-amber">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📒 全 16 种农作物熟期 &amp; 高阶紫/金菜谱速查表</h2>
+            <p class="panel-desc">种地前一眼对照 1 天熟 vs 2 天 3 茬，以及 4～9 级核心菜谱的紫/金食材刚需。</p>
+          </div>
+          <div class="seg-control" id="seg-crop-filter">
+            <button class="seg-btn active" data-val="all">全部 (16)</button>
+            <button class="seg-btn" data-val="d1">⚡ 1天熟 (5)</button>
+            <button class="seg-btn" data-val="d2">♻️ 2天3茬 (11)</button>
+            <button class="seg-btn" data-val="水果">🍓 水果</button>
+            <button class="seg-btn" data-val="蔬菜">🥬 蔬菜</button>
+            <button class="seg-btn" data-val="谷物">🌾 谷物</button>
+          </div>
+        </div>
+
+        <div id="crop-tips-strip" class="crop-tips-strip"></div>
+
+        <div class="table-scroll">
+          <table class="frost-table">
+            <thead>
+              <tr>
+                <th>作物</th>
+                <th>熟期与茬数</th>
+                <th>植株分类</th>
+                <th>菜谱颜色归属</th>
+                <th>核心 4～9 级紫/金菜谱刚需</th>
+              </tr>
+            </thead>
+            <tbody id="crop-ref-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- 专属署名页脚 -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span id="footer-signature">由星友小站维护 · 免费分享给星友</span>
+        <span class="footer-dot">·</span>
+        <span id="footer-version">公测 1.0（沐雪季）｜ 数据更新：2026-12-14</span>
+      </div>
+    </footer>
+
+    <!-- 弹窗 1：规则速查 -->
+    <div id="modal-rules" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>📖 星布谷地 · 鲜花杂交与农田变异核心铁律</h3>
+          <button class="modal-close" data-close="modal-rules">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="rule-card">
+            <h4>🌸 鲜花杂交：单株独立判定 + 有向边规则</h4>
+            <ul>
+              <li><strong>参与资格</strong>：当日浇水且非幼苗（<strong>花苞 / 盛开 / 采摘退苞皆可</strong>）参与次日凌晨判定。</li>
+              <li><strong>外围出芽圈提醒</strong>：本工具默认每片花圃<strong>上下左右外围一圈均为可出芽空地</strong>（草地/幼苗图标沙土路），外圈花朵大量新芽会直接刷在外围这圈地上，切勿贴边铺死砖或放围栏！</li>
+              <li><strong>防闷死铁律</strong>：8 邻域有 ≥1 格空地才对每株合法邻花各判 1 次；8 邻域全满（0 空地）即闷死（0 次判定）。1 稀配多常务必用 <strong>七围一（14 次）</strong>，严禁八围一（8 次）。</li>
+              <li><strong>每日全岛上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>（三阶独立）。亲本原色复制不占上限，但次日须铲走防堵；非目标花区用无幼苗图标地砖铺满周围即可屏蔽判定。</li>
+            </ul>
+          </div>
+          <div class="rule-card" style="border-left-color:var(--emerald)">
+            <h4>🌾 农田变异：丰硕 / 奇异 / 梦幻果王</h4>
+            <ul>
+              <li><strong>丰硕（紫）</strong>：纯种紧密连片驱动（内圈 7/8～8/8 撒精品提质肥概率最高，外圈撒硕果肥补产量）。</li>
+              <li><strong>奇异（紫）</strong>：异种混种驱动，8 邻域不同种类越多概率越高（5 色骑士步为 1 天熟天花板，9 色 3×3 周期为 2 天熟绝对天花板）。</li>
+              <li><strong>梦幻果王（金，占 2×2）</strong>：<code>1 成熟丰硕 + 1 成熟奇异 + 2 普通幼苗</code> 构成 2×2 合体，普通苗全撒 <strong>精品提质肥</strong>。</li>
+              <li><strong>速生促根肥避坑</strong>：会严重压制甚至锁死变异（实测 0/24），冲紫/冲金时严禁使用！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗 2：数据更新日志 -->
+    <div id="modal-changelog" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>🏷️ 站点数据与版本更新日志</h3>
+          <button class="modal-close" data-close="modal-changelog">✕</button>
+        </div>
+        <div class="modal-body" id="changelog-body"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="solver.js"></script>
+  <script src="crop_solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1216 @@
+/* ==========================================================================
+   《星布谷地》沐雪种星工作台 v2.1 —— 雪白净底 + 主题色顶条分区视觉系统
+   彻底告别单调大蓝，三大模块与各功能分区一目了然
+   ========================================================================== */
+
+:root {
+  --canvas-bg: #F4F6FA;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-solid: #FFFFFF;
+  --surface-soft: #F8F9FC;
+  --border: #E2E7F0;
+  --border-strong: #CBD4E3;
+
+  --text: #1E2430;
+  --text-sub: #576275;
+  --text-muted: #8B95A6;
+
+  /* 分区鲜明主题色 */
+  --rose: #D64576;
+  --rose-dark: #B93261;
+  --rose-soft: #FDF0F5;
+  --indigo: #4458B0;
+  --indigo-soft: #EEF1FB;
+
+  --emerald: #1E8E62;
+  --emerald-dark: #15734E;
+  --emerald-soft: #ECF9F3;
+  --amber: #D98512;
+  --amber-soft: #FFF7E8;
+
+  --violet: #7848CC;
+  --violet-soft: #F4EFFD;
+  --sky: #257AC4;
+  --sky-soft: #EDF5FD;
+  --coral: #E05A3C;
+  --coral-soft: #FFF1EE;
+  --danger: #D63A49;
+  --danger-soft: #FDEEEF;
+
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 11px;
+  --radius-sm: 8px;
+
+  --shadow-card: 0 6px 22px rgba(24, 34, 56, 0.055), 0 1px 2px rgba(24, 34, 56, 0.03);
+  --shadow-hover: 0 10px 28px rgba(24, 34, 56, 0.09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--canvas-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+/* 彻底隐藏任何浏览器原生数字框上下小箭头 */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* 极柔和多色雪白背景微光（打破单调蓝色） */
+.snow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.35; }
+.aurora-1 { width: 520px; height: 520px; background: #FFDCE8; top: -180px; left: -120px; }
+.aurora-2 { width: 500px; height: 500px; background: #D7F5E8; top: 80px; right: -140px; }
+.aurora-3 { width: 540px; height: 420px; background: #E7DDFE; bottom: -180px; left: 34%; opacity: 0.3; }
+
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* 顶部洁白玻璃导航栏 */
+.glass-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(24, 34, 56, 0.04);
+}
+.header-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand-area { display: flex; align-items: center; gap: 11px; }
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #EC6B93 0%, #7C5CE6 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 5px 14px rgba(124, 92, 230, 0.24);
+}
+.brand-title { font-size: 16px; font-weight: 800; color: var(--text); }
+.brand-sub { font-size: 11.5px; color: var(--text-muted); }
+
+/* 三大主模块导航（各自带鲜明选中色！） */
+.main-nav {
+  display: inline-flex;
+  background: #EFF2F7;
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 13px;
+  gap: 4px;
+}
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 7px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.nav-tab:hover { background: rgba(255, 255, 255, 0.7); color: var(--text); }
+.nav-tab.active[data-tab="flowers"] { background: #fff; color: var(--rose); box-shadow: 0 3px 10px rgba(214, 69, 118, 0.16); }
+.nav-tab.active[data-tab="island"]  { background: #fff; color: var(--violet); box-shadow: 0 3px 10px rgba(120, 72, 204, 0.16); }
+.nav-tab.active[data-tab="crops"]   { background: #fff; color: var(--emerald); box-shadow: 0 3px 10px rgba(30, 142, 98, 0.16); }
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.header-utils { display: flex; align-items: center; gap: 8px; }
+
+/* 主容器与醒目分区卡片（顶部彩色锚点条） */
+.container {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 20px 20px 46px;
+  flex: 1;
+}
+
+.section-card {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+.section-card.accent-rose    { border-top-color: var(--rose); }
+.section-card.accent-indigo  { border-top-color: var(--indigo); }
+.section-card.accent-violet  { border-top-color: var(--violet); }
+.section-card.accent-emerald { border-top-color: var(--emerald); }
+.section-card.accent-amber   { border-top-color: var(--amber); }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+}
+.panel-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.panel-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--text-sub); }
+.panel-note { font-size: 12px; color: var(--text-muted); }
+
+/* 按钮体系 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.btn-rose { background: linear-gradient(135deg, #E25484, #C83B6C); color: #fff; box-shadow: 0 4px 12px rgba(214, 69, 118, 0.24); }
+.btn-rose:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-emerald { background: linear-gradient(135deg, #25A06F, #197F56); color: #fff; box-shadow: 0 4px 12px rgba(30, 142, 98, 0.24); }
+.btn-emerald:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-sub); }
+.btn-outline:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+.btn-soft-rose { background: var(--rose-soft); border-color: #F4C4D5; color: var(--rose-dark); }
+.btn-soft-rose:hover { background: #FCE0EA; }
+.btn-soft-emerald { background: var(--emerald-soft); border-color: #B4E5CF; color: var(--emerald-dark); }
+.btn-soft-emerald:hover { background: #D9F4E7; }
+.btn-soft-emerald.active-preset, .btn-soft-rose.active-preset {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+.btn-soft-violet { background: var(--violet-soft); border-color: #D7C2F7; color: var(--violet); }
+.btn-soft-violet:hover { background: #E9DDFC; }
+.btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: #F5C3C8; }
+.btn-soft-danger:hover { background: #FADCE0; }
+.btn-ghost { background: transparent; color: var(--text-sub); }
+.btn-ghost:hover { background: #EFF2F7; color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; }
+.btn-xs { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+
+/* 花种分组速切条 */
+.species-bar-panel { padding: 13px 18px; }
+.species-selector-groups { display: flex; flex-direction: column; gap: 8px; }
+.sp-group-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sp-group-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 68px;
+}
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s;
+}
+.sp-chip:hover { border-color: var(--rose); color: var(--rose); background: #fff; }
+.sp-chip.active {
+  background: linear-gradient(135deg, #E25484, #C83B6C);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 3px 10px rgba(214, 69, 118, 0.25);
+}
+.sp-chip .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+.sp-chip.active .chip-dot { background: #A4F7D2; }
+
+/* 当前花种信息条 */
+.species-meta-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.species-badge-pill {
+  background: var(--rose-soft);
+  border: 1px solid #F3C4D5;
+  color: var(--rose-dark);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.source-pill {
+  flex: 1;
+  min-width: 240px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+/* 滑动开关（正在种 / 已封地） */
+.island-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 5px 13px 5px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+.island-inline-toggle input { display: none; }
+.switch-slider {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: #CBD4E1;
+  transition: background 0.18s;
+  flex-shrink: 0;
+}
+.switch-slider::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.18s;
+}
+.island-inline-toggle input:checked + .switch-slider { background: var(--emerald); }
+.island-inline-toggle input:checked + .switch-slider::after { transform: translateX(15px); }
+
+/* 杂交路线思维导图 */
+.flowchart-rows { display: flex; flex-direction: column; gap: 8px; }
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+}
+.flow-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  min-width: 110px;
+}
+.flow-node-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.16); flex-shrink: 0; }
+.flow-node-main { font-size: 13px; font-weight: 800; line-height: 1.25; }
+.flow-node-sub { font-size: 11px; color: var(--text-sub); }
+.flow-arrow { font-size: 11px; font-weight: 800; color: var(--indigo); background: var(--indigo-soft); padding: 3px 9px; border-radius: 999px; }
+
+/* 花株数量输入卡（0 原生箭头！） */
+.flower-inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.flower-input-card {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flower-input-card.has-value { background: #fff; }
+.flower-input-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.flower-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+.flower-hint { font-size: 11.5px; color: var(--text-muted); }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+.stepper:focus-within { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(214, 69, 118, 0.12); }
+.stepper-btn {
+  width: 31px;
+  height: 29px;
+  border: none;
+  background: #EFF2F7;
+  color: var(--text);
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.stepper-btn:hover { background: #E1E7F0; }
+.stepper .clean-num-input {
+  flex: 1;
+  min-width: 40px;
+  width: 100%;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+
+.frost-divider { height: 1px; background: var(--border); margin: 15px 0; }
+
+/* 布局方式控制栏 */
+.controls-stack { display: flex; flex-direction: column; gap: 11px; }
+.ctrl-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.ctrl-label { font-size: 12.5px; font-weight: 800; color: var(--text-sub); }
+.compact-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 4px 9px;
+}
+.compact-input-wrap:focus-within { border-color: var(--indigo); }
+.compact-input-wrap .clean-num-input {
+  width: 38px;
+  text-align: center;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  font-family: inherit;
+  background: transparent;
+}
+.mul-dot { color: var(--text-muted); font-weight: 800; }
+
+.seg-control {
+  display: inline-flex;
+  background: #EFF2F7;
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s;
+  white-space: nowrap;
+}
+.seg-btn.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(24, 34, 56, 0.1);
+}
+
+.chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.chip-check-white { background: #fff; }
+.chip-check input { margin: 0; accent-color: var(--rose); }
+
+/* KPI 网格（带各自左侧色彩锚点） */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--indigo);
+  border-radius: var(--radius-lg);
+  padding: 13px 16px;
+  box-shadow: var(--shadow-card);
+}
+.kpi-card.c-rose    { border-left-color: var(--rose); }
+.kpi-card.c-emerald { border-left-color: var(--emerald); }
+.kpi-card.c-violet  { border-left-color: var(--violet); }
+.kpi-card.c-amber   { border-left-color: var(--amber); }
+.kpi-card.c-sky     { border-left-color: var(--sky); }
+.kpi-val { font-size: 21px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.kpi-val.rose    { color: var(--rose); }
+.kpi-val.emerald { color: var(--emerald); }
+.kpi-val.violet  { color: var(--violet); }
+.kpi-val.amber   { color: var(--amber); }
+.kpi-val.sky     { color: var(--sky); }
+.kpi-label { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+/* 提示横幅 & 工具栏 */
+.info-banner {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--emerald);
+  color: var(--text-sub);
+  border-radius: var(--radius-md);
+  padding: 10px 15px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.info-banner.warn { background: var(--amber-soft); border-color: #F0D294; border-left-color: var(--amber); color: #824D00; }
+
+.toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.water-pill {
+  background: var(--emerald-soft);
+  border: 1px solid #B8E7D2;
+  color: #166B49;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+/* 独立花区 / 农田分片大卡片（鲜明顶部主题条！） */
+.zones-stack { display: flex; flex-direction: column; gap: 18px; }
+.zone-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--indigo);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.zone-card.tier-S { border-top-color: #E59B14; }
+.zone-card.tier-A { border-top-color: #834DD8; }
+.zone-card.tier-B { border-top-color: #257AC4; }
+.zone-card.crop-bountiful { border-top-color: var(--violet); }
+.zone-card.crop-exotic    { border-top-color: var(--emerald); }
+.zone-card.crop-fruitking { border-top-color: var(--amber); }
+.zone-card.crop-remainder { border-top-color: var(--coral); }
+
+.zone-header {
+  padding: 13px 20px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.zone-title-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.tier-pill { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.zone-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+.zone-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.meta-pill { font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: #EFF2F7; color: var(--text-sub); }
+.meta-pill.rolls-S { background: linear-gradient(135deg, #E8A21A, #CA7E08); color: #fff; }
+.meta-pill.rolls-A { background: linear-gradient(135deg, #8B57DE, #6D3BBF); color: #fff; }
+.meta-pill.rolls-B { background: linear-gradient(135deg, #2D86CF, #1C69AD); color: #fff; }
+.meta-pill.leak-warn { background: var(--amber-soft); color: #9C5300; border: 1px solid #F0CA86; }
+.meta-pill.leak-safe { background: var(--emerald-soft); color: var(--emerald-dark); }
+.meta-pill.edited { background: var(--rose-soft); color: var(--rose-dark); }
+
+.zone-subbar {
+  padding: 9px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fff;
+  border-bottom: 1px dashed var(--border);
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+.zone-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+/* 多片容器（单片模组下每片独立子卡！） */
+.patches-wrap {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.patch-subcard {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.patch-subhead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--border);
+}
+.patch-subtitle { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+/* 外围出芽地面提示框 */
+.grid-outer-frame {
+  padding: 12px 16px 14px 12px;
+  border-radius: 15px;
+  border: 1.5px dashed rgba(30, 142, 98, 0.45);
+  background: rgba(236, 249, 243, 0.48);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.outer-ring-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #16734E;
+  background: #fff;
+  border: 1px solid #B5E6D0;
+  padding: 2px 11px;
+  border-radius: 999px;
+}
+.grid-table { border-collapse: separate; border-spacing: 6px; user-select: none; }
+.grid-col-head { font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-align: center; padding-bottom: 3px; }
+.grid-row-head { font-size: 12px; font-weight: 800; color: var(--text-sub); text-align: center; padding-right: 5px; cursor: pointer; min-width: 26px; }
+.row-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #EEF2F7;
+  color: var(--text-sub);
+}
+.grid-row-head:hover .row-check { background: #E1E7F0; color: var(--rose); }
+.grid-row-done .row-check { background: var(--emerald); color: #fff; }
+.grid-row-done .flower-cell, .grid-row-done .crop-cell { opacity: 0.4; filter: grayscale(0.25); }
+
+.flower-cell {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1.8px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.flower-cell.empty {
+  background: rgba(242, 245, 250, 0.85);
+  border: 1.5px dashed #C7D1E0;
+  color: #9AA7BA;
+  font-size: 16px;
+}
+.flower-cell.empty.hot-hole { background: #FFF2E6; border-color: #F0B47E; }
+.flower-cell:hover { transform: scale(1.06); z-index: 3; }
+.flower-cell.selected { outline: 3px solid var(--indigo); outline-offset: 1px; z-index: 4; transform: scale(1.07); }
+.flower-cell.swap-picked {
+  outline: 3px solid var(--rose);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(214, 69, 118, 0.18);
+  z-index: 5;
+  transform: scale(1.08);
+}
+.flower-cell.in-range { box-shadow: 0 0 0 2.5px rgba(68, 88, 176, 0.35); }
+.flower-cell.in-range-partner { box-shadow: 0 0 0 2.5px rgba(224, 90, 60, 0.85); }
+.flower-cell.buried { border-color: var(--danger) !important; box-shadow: 0 0 0 2px rgba(214, 58, 73, 0.28); }
+
+.cell-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(24, 34, 56, 0.2);
+  pointer-events: none;
+}
+.cell-badge.buried-badge { background: var(--danger) !important; }
+.hole-load-tag { position: absolute; bottom: 2px; right: 4px; font-size: 9.5px; font-weight: 800; color: #7C8CA0; }
+
+.inspector-bar {
+  margin-top: 11px;
+  width: 100%;
+  max-width: 780px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  text-align: center;
+}
+.inspector-bar strong { color: var(--text); }
+
+/* ==================== TAB 2：全岛花圃总控台（全 13 花种直接填数 + 双向联动） ==================== */
+.cap-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+.cap-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--sky);
+  border-radius: var(--radius-lg);
+  padding: 13px 16px;
+}
+.cap-card.cap-A { border-top-color: var(--violet); }
+.cap-card.cap-S { border-top-color: var(--amber); }
+.cap-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; white-space: nowrap; }
+.cap-track { height: 9px; background: #ECEFF5; border-radius: 999px; overflow: hidden; }
+.cap-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.cap-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 7px; }
+
+.island-section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 14px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.island-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.island-sp-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.16s, border-color 0.16s;
+}
+.island-sp-card.sealed {
+  border-left-color: #B8C2D1;
+  background: #FAFBFD;
+  opacity: 0.78;
+}
+.island-sp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.island-sp-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.island-mini-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 7px;
+}
+.mini-flower-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mini-flower-box.has-val { background: #fff; border-color: var(--border-strong); }
+.mini-flower-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--text); }
+.mini-stepper { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.mini-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: #EBEEF5;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mini-btn:hover { background: #DCE2EE; }
+.mini-stepper .clean-num-input {
+  width: 44px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 24px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  font-family: inherit;
+}
+.mini-stepper .clean-num-input:focus { border-color: var(--violet); }
+.island-sp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+/* ==================== TAB 3：农田 4 大醒目种植期望 + 单片布局 ==================== */
+.goal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.goal-card {
+  position: relative;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.goal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.goal-card-top { display: flex; align-items: center; justify-content: space-between; }
+.goal-icon { font-size: 22px; }
+.goal-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: transparent; }
+.goal-name { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; }
+.goal-desc { font-size: 11.5px; color: var(--text-sub); line-height: 1.4; }
+
+.goal-card.active[data-goal="bountiful"] { border-color: var(--violet); background: var(--violet-soft); }
+.goal-card.active[data-goal="bountiful"] .goal-check { background: var(--violet); border-color: var(--violet); color: #fff; }
+.goal-card.active[data-goal="exotic"]    { border-color: var(--emerald); background: var(--emerald-soft); }
+.goal-card.active[data-goal="exotic"] .goal-check    { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.goal-card.active[data-goal="both"]      { border-color: var(--coral); background: var(--coral-soft); }
+.goal-card.active[data-goal="both"] .goal-check      { background: var(--coral); border-color: var(--coral); color: #fff; }
+.goal-card.active[data-goal="fruitking"] { border-color: var(--amber); background: var(--amber-soft); }
+.goal-card.active[data-goal="fruitking"] .goal-check { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+.crop-config-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.cap-limit-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  border: 1.5px solid var(--emerald);
+  border-radius: 11px;
+  padding: 5px 11px;
+}
+.cap-limit-box .stepper { width: 116px; border: none; padding: 0; }
+.both-split-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1.5px solid #F4C4B6;
+  border-radius: 11px;
+  padding: 9px 13px;
+}
+.both-split-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--coral); }
+
+/* 醒目可点选作物选择区 + 真实裁剪作物图标 */
+.crop-picker-panel {
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 12px rgba(24, 34, 56, 0.04);
+}
+.crop-picker-panel.picker-bountiful { border-left-color: var(--violet); }
+.crop-picker-panel.picker-exotic    { border-left-color: var(--emerald); }
+.crop-picker-panel.picker-fruitking { border-left-color: var(--amber); }
+
+.crop-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+.crop-picker-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.crop-picker-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--emerald-dark);
+  background: var(--emerald-soft);
+  border: 1px solid #BCEAD4;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.crop-picker-panel.picker-bountiful .crop-picker-hint {
+  color: var(--violet);
+  background: var(--violet-soft);
+  border-color: #D7C2F7;
+}
+.crop-picker-panel.picker-fruitking .crop-picker-hint {
+  color: #9C5300;
+  background: var(--amber-soft);
+  border-color: #F0CA86;
+}
+
+.crop-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+.crop-pick-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px 7px 7px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-sub);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.14s ease;
+  user-select: none;
+}
+.crop-pick-card:hover {
+  background: #fff;
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(24, 34, 56, 0.08);
+  color: var(--text);
+}
+.crop-pick-card.selected {
+  color: var(--text);
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(24, 34, 56, 0.1);
+}
+.crop-pick-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.crop-pick-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crop-pick-days {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.crop-pick-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.8px solid #BAC5D6;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: transparent;
+  flex-shrink: 0;
+  transition: all 0.14s;
+}
+.crop-pick-card.single-mode .crop-pick-check { border-radius: 50%; }
+.crop-pick-card.selected .crop-pick-check {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #fff;
+}
+.crop-picker-panel.picker-bountiful .crop-pick-card.selected .crop-pick-check {
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.crop-picker-panel.picker-fruitking .crop-pick-card.selected .crop-pick-check {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+/* 真实作物圆形裁剪图标尺寸体系 */
+.crop-icon-md {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.16);
+  background: #FFFDF5;
+}
+.crop-icon-sm {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
+  box-shadow: 0 1px 3px rgba(24, 34, 56, 0.14);
+  background: #FFFDF5;
+}
+.crop-icon-table {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.15);
+  background: #FFFDF5;
+}
+.crop-cell-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(24, 34, 56, 0.15));
+}
+.crop-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* 多作物梦幻果王母株录入卡区 */
+.fk-mothers-panel {
+  background: var(--amber-soft);
+  border: 1.5px solid #F0CA86;
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  margin-bottom: 12px;
+}
+.fk-mothers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.fk-mother-card {
+  background: #fff;
+  border: 1.5px solid #EBD09B;
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(180, 110, 10, 0.06);
+}
+.fk-mother-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fk-mother-crop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+.fk-mother-remove {
+  border: none;
+  background: #F2F4F8;
+  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+.fk-mother-remove:hover { background: var(--danger-soft); color: var(--danger); }
+.fk-mother-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fk-mini-field {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fk-mini-field.field-b { border-color: #D7C2F7; background: #FAF7FF; }
+.fk-mini-field.field-e { border-color: #F4C4D5; background: #FFF7FA; }
+.fk-mini-label { font-size: 11px; font-weight: 800; color: var(--text-sub); }
+.fk-mini-field.field-b .fk-mini-label { color: var(--violet); }
+.fk-mini-field.field-e .fk-mini-label { color: var(--rose); }
+
+.crop-cell {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1.8px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 0.12s;
+  padding-top: 2px;
+}
+.crop-cell.empty-slot { background: transparent; border: 1.5px dashed #DCE2EC; cursor: default; }
+.crop-cell:not(.empty-slot):hover { transform: scale(1.06); z-index: 3; }
+.crop-cell.selected { outline: 3px solid var(--emerald); outline-offset: 1px; z-index: 4; }
+.crop-cell.fert-premium { box-shadow: inset 0 0 0 2px rgba(120, 72, 204, 0.36); }
+.fert-tag {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+.fert-tag.premium { background: var(--violet); }
+.fert-tag.bountiful { background: var(--sky); }
+.fert-tag.mother-b { background: var(--amber); }
+.fert-tag.mother-e { background: var(--rose); }
+.crop-cell-sub { font-size: 9.5px; font-weight: 800; opacity: 0.82; line-height: 1.05; margin-top: 1px; }
+
+.crop-breakdown-strip { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
+.crop-stat-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 10px 4px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-sub); }
+
+/* 16 作物速查表 */
+.crop-tips-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.crop-tip-item { background: var(--emerald-soft); border: 1px solid #BCEAD4; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #166544; }
+.table-scroll { overflow-x: auto; }
+.frost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.frost-table th { text-align: left; padding: 10px 12px; background: var(--surface-soft); color: var(--text-sub); font-weight: 800; font-size: 12px; border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+.frost-table td { padding: 10px 12px; border-bottom: 1px solid #EEF1F6; vertical-align: middle; }
+.frost-table tr:hover td { background: #FAFBFD; }
+.badge-d1 { background: var(--emerald-soft); color: var(--emerald-dark); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.badge-d2 { background: var(--indigo-soft); color: var(--indigo); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+
+.empty-box { background: #fff; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-xl); padding: 36px 20px; text-align: center; color: var(--text-sub); }
+.empty-box h3 { margin: 0 0 6px; color: var(--text); }
+
+/* 页脚与弹窗 */
+.site-footer { border-top: 1px solid var(--border); background: #fff; padding: 14px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
+.footer-inner { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(20, 28, 44, 0.45); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal-card { width: 100%; max-width: 680px; max-height: 85vh; padding: 0; margin: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: var(--radius-xl); border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(20, 28, 44, 0.2); }
+.modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { margin: 0; font-size: 16px; }
+.modal-close { border: none; background: #EFF2F7; color: var(--text-sub); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+.modal-close:hover { background: #E1E7F0; color: var(--text); }
+.modal-body { padding: 18px 20px; overflow-y: auto; }
+.rule-card { background: var(--surface-soft); border: 1px solid var(--border); border-left: 3.5px solid var(--indigo); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+.rule-card h4 { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+.rule-card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-sub); }
+.rule-card li { margin-bottom: 5px; }
+.rule-card code { background: #E9EEF6; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--indigo); }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1E2430; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 200; box-shadow: 0 8px 22px rgba(20, 28, 44, 0.25); }
+
+@media (max-width: 960px) {
+  .kpi-grid, .goal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cap-cards-grid, .island-grid, .crop-tips-strip { grid-template-columns: 1fr; }
+  .flower-cell, .crop-cell { width: 42px; height: 42px; }
+}

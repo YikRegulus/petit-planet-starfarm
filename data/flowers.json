@@ -1,0 +1,2298 @@
+{
+  "TIER_META": {
+    "C": {
+      "label": "基础",
+      "short": "灰",
+      "color": "#8C857B",
+      "bg": "#F4F1EA",
+      "border": "#D9D2C5",
+      "badgeBg": "#ECE7DC",
+      "badgeText": "#696259"
+    },
+    "B": {
+      "label": "蓝品",
+      "short": "蓝",
+      "color": "#2B7BB9",
+      "bg": "#EDF6FD",
+      "border": "#9CC7E8",
+      "badgeBg": "#D8ECFA",
+      "badgeText": "#1F6399"
+    },
+    "A": {
+      "label": "紫品",
+      "short": "紫",
+      "color": "#8B4FD9",
+      "bg": "#F5EFFD",
+      "border": "#C9AEF0",
+      "badgeBg": "#EAE0FA",
+      "badgeText": "#6F34BC"
+    },
+    "S": {
+      "label": "金品",
+      "short": "金",
+      "color": "#D48806",
+      "bg": "#FFF9E6",
+      "border": "#F5CE62",
+      "badgeBg": "#FFF0BF",
+      "badgeText": "#A86700"
+    }
+  },
+  "COLOR_HEX": {
+    "white": {
+      "petal": "#FFFFFF",
+      "stroke": "#D4CFC3",
+      "center": "#F6C945",
+      "cellBg": "#FFFFFF",
+      "cellBorder": "#DED7C8",
+      "badge": "#1F6B7A"
+    },
+    "orange": {
+      "petal": "#F58220",
+      "stroke": "#D46208",
+      "center": "#FFE27A",
+      "cellBg": "#FFF4E8",
+      "cellBorder": "#F2AE72",
+      "badge": "#D95B00"
+    },
+    "red": {
+      "petal": "#E84A4A",
+      "stroke": "#B82929",
+      "center": "#FFD25A",
+      "cellBg": "#FFF0F0",
+      "cellBorder": "#F2A3A3",
+      "badge": "#C43131"
+    },
+    "yellow": {
+      "petal": "#F7C927",
+      "stroke": "#C99B08",
+      "center": "#E07A1C",
+      "cellBg": "#FFFBE8",
+      "cellBorder": "#EDD274",
+      "badge": "#B37D00"
+    },
+    "cream": {
+      "petal": "#FCE28B",
+      "stroke": "#CFA938",
+      "center": "#E89B2D",
+      "cellBg": "#FFFDF0",
+      "cellBorder": "#EBCE73",
+      "badge": "#9E7406"
+    },
+    "cyan": {
+      "petal": "#4AB8D8",
+      "stroke": "#238AA8",
+      "center": "#FFE27A",
+      "cellBg": "#EEF9FD",
+      "cellBorder": "#97D5E8",
+      "badge": "#1B7B99"
+    },
+    "blue": {
+      "petal": "#4C8DF5",
+      "stroke": "#2661C4",
+      "center": "#FFE27A",
+      "cellBg": "#EFF5FF",
+      "cellBorder": "#9BBDF5",
+      "badge": "#2661C4"
+    },
+    "sky": {
+      "petal": "#7EC4F8",
+      "stroke": "#3A90D4",
+      "center": "#FFF0A0",
+      "cellBg": "#F0F8FF",
+      "cellBorder": "#9FD0F5",
+      "badge": "#2576B8"
+    },
+    "purple": {
+      "petal": "#9B5DE5",
+      "stroke": "#6E32B8",
+      "center": "#FFD86B",
+      "cellBg": "#F6F0FF",
+      "cellBorder": "#C7A6F2",
+      "badge": "#7235BD"
+    },
+    "deepPurple": {
+      "petal": "#6A359C",
+      "stroke": "#451C6E",
+      "center": "#F5C451",
+      "cellBg": "#F3ECF9",
+      "cellBorder": "#B18BD6",
+      "badge": "#542382"
+    },
+    "pink": {
+      "petal": "#F78DA7",
+      "stroke": "#D15676",
+      "center": "#FFE07A",
+      "cellBg": "#FFF2F6",
+      "cellBorder": "#F5B5C6",
+      "badge": "#C74265"
+    },
+    "peach": {
+      "petal": "#FFB3A7",
+      "stroke": "#D97B6C",
+      "center": "#FFE38A",
+      "cellBg": "#FFF5F2",
+      "cellBorder": "#F5BFB6",
+      "badge": "#C46252"
+    },
+    "green": {
+      "petal": "#65BD5E",
+      "stroke": "#3B8F34",
+      "center": "#FCE068",
+      "cellBg": "#F1FAF0",
+      "cellBorder": "#A3D99E",
+      "badge": "#388532"
+    },
+    "gold": {
+      "petal": "#F5B82E",
+      "stroke": "#C28200",
+      "center": "#FFF4C2",
+      "cellBg": "#FFF9E3",
+      "cellBorder": "#F0C75E",
+      "badge": "#AD6B00"
+    },
+    "black": {
+      "petal": "#3D3744",
+      "stroke": "#1F1B24",
+      "center": "#E8A838",
+      "cellBg": "#F2F0F5",
+      "cellBorder": "#9E96A8",
+      "badge": "#3A3242"
+    }
+  },
+  "FLOWER_SPECIES": [
+    {
+      "id": "iceflower",
+      "name": "冰凌花",
+      "category": "gold",
+      "priorityRank": 1,
+      "featured": true,
+      "icon": "❄️",
+      "tag": "沐雪季限定 · 重点推荐",
+      "goldSummary": "金品 · 寒霜",
+      "shortDesc": "白+橙 → 奶黄(蓝) → 浅蓝(紫) → 金色品质「寒霜」｜支持多阶自动独立分区与支线开关",
+      "sourceTip": "沐雪季 H84 星屿采株：②雪莓屿(×4)、⑩雪原屿(×4)、⑦松泉屿(×3)、⑤路之屿(×3)、⑧海滩屿(×3)、⑨雪涛屿(×3)。",
+      "flowers": [
+        {
+          "id": "white",
+          "name": "白冰凌花",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "shared",
+          "defaultCount": 26,
+          "hint": "全阶共享核心亲本"
+        },
+        {
+          "id": "orange",
+          "name": "橙冰凌花",
+          "short": "橙",
+          "tier": "C",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 11,
+          "hint": "第 3 优先 · 冲奶黄(蓝)"
+        },
+        {
+          "id": "cream",
+          "name": "奶黄冰凌花",
+          "short": "奶黄",
+          "tier": "B",
+          "color": "cream",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "第 2 优先 · 冲浅蓝(紫)"
+        },
+        {
+          "id": "sky",
+          "name": "浅蓝冰凌花",
+          "short": "浅蓝",
+          "tier": "A",
+          "color": "sky",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "第 1 优先 · 冲寒霜(金)"
+        },
+        {
+          "id": "red",
+          "name": "红冰凌花",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线图鉴 · 冲奶桃(蓝，不出金)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "ice_s",
+          "a": "sky",
+          "b": "white",
+          "outName": "寒霜冰凌花",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "priority": 100,
+          "note": "最高优先！全力倾斜白花冲金"
+        },
+        {
+          "id": "ice_a",
+          "a": "cream",
+          "b": "white",
+          "outName": "浅蓝冰凌花",
+          "outTier": "A",
+          "outColor": "sky",
+          "mode": "cross",
+          "priority": 80,
+          "note": "紫品进阶区，不占每日 10 蓝上限"
+        },
+        {
+          "id": "ice_b1",
+          "a": "orange",
+          "b": "white",
+          "outName": "奶黄冰凌花",
+          "outTier": "B",
+          "outColor": "cream",
+          "mode": "cross",
+          "priority": 60,
+          "note": "冲金主线蓝品基础区"
+        },
+        {
+          "id": "ice_b2",
+          "a": "red",
+          "b": "white",
+          "outName": "奶桃冰凌花",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 20,
+          "optional": true,
+          "warn": "图鉴支线（无紫无金），出花后建议撤掉防抢每日 10 蓝上限"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 橙",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "orange"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶黄",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "cream"
+          },
+          {
+            "arrow": "+ 白"
+          },
+          {
+            "text": "浅蓝",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "sky"
+          },
+          {
+            "arrow": "+ 白"
+          },
+          {
+            "text": "寒霜 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ],
+        [
+          {
+            "text": "白 + 红（支线）",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "red"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶桃（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "peach"
+          }
+        ]
+      ],
+      "defaultActive": true
+    },
+    {
+      "id": "portulaca",
+      "name": "大花马齿苋",
+      "category": "gold",
+      "priorityRank": 2,
+      "icon": "🌿",
+      "tag": "双金 · 绮霞 / 霞粉",
+      "goldSummary": "双金 · 绮霞 / 霞粉",
+      "shortDesc": "塔法星海花 · 含绮霞（原炽霞）与奶桃自交霞粉双金路线，支持防串粉开关",
+      "sourceTip": "塔法 T31 夜岸屿/矿谷屿/小罐屿采株；丰饶宝箱：夜岸屿(3×5三色)、小罐屿(20黄)。",
+      "flowers": [
+        {
+          "id": "white",
+          "name": "白马齿苋",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "shared",
+          "defaultCount": 16,
+          "hint": "共享给嫣红(蓝)与奶桃(紫)"
+        },
+        {
+          "id": "purple",
+          "name": "紫马齿苋",
+          "short": "紫",
+          "tier": "C",
+          "color": "purple",
+          "role": "shared",
+          "defaultCount": 8,
+          "hint": "配白冲嫣红(蓝)主线"
+        },
+        {
+          "id": "yellow",
+          "name": "黄马齿苋",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "shared",
+          "defaultCount": 8,
+          "hint": "优先配奶桃冲绮霞(金)！"
+        },
+        {
+          "id": "red",
+          "name": "嫣红马齿苋",
+          "short": "嫣红",
+          "tier": "B",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配白冲奶桃(紫)"
+        },
+        {
+          "id": "peach",
+          "name": "奶桃马齿苋",
+          "short": "奶桃",
+          "tier": "A",
+          "color": "peach",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配黄冲绮霞(金) 或 自交冲霞粉(金)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "por_s1",
+          "a": "peach",
+          "b": "yellow",
+          "outName": "绮霞（原炽霞）",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "selfLeakOf": "peach",
+          "selfLeakOut": "霞粉(金)",
+          "priority": 100,
+          "note": "奶桃+黄出绮霞(金)；若允许奶桃相邻还会顺带自交出霞粉(金)双金同出！"
+        },
+        {
+          "id": "por_s2",
+          "a": "peach",
+          "b": "peach",
+          "outName": "霞粉大花马齿苋",
+          "outTier": "S",
+          "outColor": "pink",
+          "mode": "self",
+          "priority": 95,
+          "note": "无黄花时或专攻霞粉(金)时使用奶桃纯自交"
+        },
+        {
+          "id": "por_a",
+          "a": "red",
+          "b": "white",
+          "outName": "奶桃大花马齿苋",
+          "outTier": "A",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 80,
+          "note": "紫品跳板，白花优先给嫣红"
+        },
+        {
+          "id": "por_b1",
+          "a": "purple",
+          "b": "white",
+          "outName": "嫣红大花马齿苋",
+          "outTier": "B",
+          "outColor": "red",
+          "mode": "cross",
+          "priority": 60,
+          "note": "主线蓝品基础区"
+        },
+        {
+          "id": "por_b2",
+          "a": "yellow",
+          "b": "purple",
+          "outName": "炽橙大花马齿苋",
+          "outTier": "B",
+          "outColor": "orange",
+          "mode": "cross",
+          "priority": 15,
+          "optional": true,
+          "warn": "图鉴支线（无后续），默认关闭防抢白/紫与 10 蓝上限"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 紫",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "purple"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "嫣红",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "red"
+          },
+          {
+            "arrow": "+ 白"
+          },
+          {
+            "text": "奶桃",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "peach"
+          },
+          {
+            "arrow": "+ 黄 / 自交"
+          },
+          {
+            "text": "绮霞 / 霞粉 ★",
+            "sub": "双金 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ],
+        [
+          {
+            "text": "黄 + 紫（支线）",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "yellow"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "炽橙（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "orange"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "violet",
+      "name": "紫罗兰",
+      "category": "gold",
+      "priorityRank": 3,
+      "icon": "💜",
+      "tag": "双金 · 雾绒 / 星什",
+      "goldSummary": "双金 · 雾绒 / 星什",
+      "shortDesc": "禾夏/沐雪星海花 · 含嫣夜自交雾绒（原黑绒）与嫣夜+鹅黄出星什双金路线",
+      "sourceTip": "禾夏 H83 迷途小屋/滩岸小憩/篝夜屿、沐雪矿山/峡湾屿采株；丰饶宝箱：花园之屿(3×5三色)、灰矿屿(20青)。",
+      "flowers": [
+        {
+          "id": "purple",
+          "name": "紫罗兰",
+          "short": "紫",
+          "tier": "C",
+          "color": "purple",
+          "role": "shared",
+          "defaultCount": 14,
+          "hint": "共享给嫣红(蓝)与嫣夜(紫)"
+        },
+        {
+          "id": "pink",
+          "name": "粉紫罗兰",
+          "short": "粉",
+          "tier": "C",
+          "color": "pink",
+          "role": "shared",
+          "defaultCount": 10,
+          "hint": "配紫冲嫣红，余量配青冲鹅黄"
+        },
+        {
+          "id": "cyan",
+          "name": "青紫罗兰",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "input",
+          "defaultCount": 6,
+          "hint": "配粉冲鹅黄(蓝)"
+        },
+        {
+          "id": "red",
+          "name": "嫣红紫罗兰",
+          "short": "嫣红",
+          "tier": "B",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配紫冲嫣夜(紫)"
+        },
+        {
+          "id": "yellow",
+          "name": "鹅黄紫罗兰",
+          "short": "鹅黄",
+          "tier": "B",
+          "color": "yellow",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配嫣夜冲星什(金)"
+        },
+        {
+          "id": "night",
+          "name": "嫣夜紫罗兰",
+          "short": "嫣夜",
+          "tier": "A",
+          "color": "deepPurple",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "自交冲雾绒(金) / 配鹅黄冲星什(金)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "vio_s1",
+          "a": "night",
+          "b": "yellow",
+          "outName": "星什紫罗兰",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "selfLeakOf": "night",
+          "selfLeakOut": "雾绒(金)",
+          "priority": 100,
+          "note": "嫣夜+鹅黄冲星什(金)；若嫣夜相邻还会顺带自交出雾绒(金)！"
+        },
+        {
+          "id": "vio_s2",
+          "a": "night",
+          "b": "night",
+          "outName": "雾绒（原黑绒）",
+          "outTier": "S",
+          "outColor": "black",
+          "mode": "self",
+          "priority": 95,
+          "note": "无鹅黄时或专攻雾绒(金)时纯嫣夜自交"
+        },
+        {
+          "id": "vio_a",
+          "a": "red",
+          "b": "purple",
+          "outName": "嫣夜紫罗兰",
+          "outTier": "A",
+          "outColor": "deepPurple",
+          "mode": "cross",
+          "priority": 80,
+          "note": "紫罗兰优先供嫣红冲紫"
+        },
+        {
+          "id": "vio_b1",
+          "a": "purple",
+          "b": "pink",
+          "outName": "嫣红紫罗兰",
+          "outTier": "B",
+          "outColor": "red",
+          "mode": "cross",
+          "priority": 60,
+          "note": "主线蓝品（两条金花都靠它）"
+        },
+        {
+          "id": "vio_b2",
+          "a": "pink",
+          "b": "cyan",
+          "outName": "鹅黄紫罗兰",
+          "outTier": "B",
+          "outColor": "yellow",
+          "mode": "cross",
+          "priority": 45,
+          "note": "星什(金)副支路蓝品"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "紫 + 粉",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "purple"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "嫣红",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "red"
+          },
+          {
+            "arrow": "+ 紫"
+          },
+          {
+            "text": "嫣夜",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "deepPurple"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "雾绒 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "black"
+          }
+        ],
+        [
+          {
+            "text": "粉 + 青",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "鹅黄",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "yellow"
+          },
+          {
+            "arrow": "+ 嫣夜"
+          },
+          {
+            "text": "星什 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "bellflower",
+      "name": "风铃草",
+      "category": "gold",
+      "priorityRank": 4,
+      "icon": "🔔",
+      "tag": "金品 · 星漫",
+      "goldSummary": "金品 · 星漫",
+      "shortDesc": "禾夏/沐雪星海花 · 含白+白自交与双支路合成最终金品「星漫风铃草」",
+      "sourceTip": "禾夏 H83 屏水小聚/灰矿/蒜园屿、沐雪镜泊/游园屿采株；丰饶宝箱：蒜园屿(3×5三色)。",
+      "flowers": [
+        {
+          "id": "white",
+          "name": "白风铃草",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "input",
+          "defaultCount": 12,
+          "hint": "纯自交冲浅粉(蓝)"
+        },
+        {
+          "id": "yellow",
+          "name": "黄风铃草",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "shared",
+          "defaultCount": 10,
+          "hint": "共享给绯粉(紫)与淡蓝(蓝)"
+        },
+        {
+          "id": "cyan",
+          "name": "青风铃草",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "input",
+          "defaultCount": 8,
+          "hint": "配黄冲淡蓝(蓝)"
+        },
+        {
+          "id": "lpink",
+          "name": "浅粉风铃草",
+          "short": "浅粉",
+          "tier": "B",
+          "color": "peach",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配黄冲绯粉(紫)"
+        },
+        {
+          "id": "lblue",
+          "name": "淡蓝风铃草",
+          "short": "淡蓝",
+          "tier": "B",
+          "color": "sky",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配绯粉冲星漫(金)"
+        },
+        {
+          "id": "crimson",
+          "name": "绯粉风铃草",
+          "short": "绯粉",
+          "tier": "A",
+          "color": "pink",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配淡蓝冲星漫(金)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "bel_s",
+          "a": "crimson",
+          "b": "lblue",
+          "outName": "星漫风铃草",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "priority": 100,
+          "note": "最终金品冲刺区"
+        },
+        {
+          "id": "bel_a",
+          "a": "lpink",
+          "b": "yellow",
+          "outName": "绯粉风铃草",
+          "outTier": "A",
+          "outColor": "pink",
+          "mode": "cross",
+          "priority": 80,
+          "note": "黄风铃草优先供浅粉冲紫"
+        },
+        {
+          "id": "bel_b1",
+          "a": "white",
+          "b": "white",
+          "outName": "浅粉风铃草",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "self",
+          "priority": 60,
+          "note": "纯白自交区（推荐 3×3 单洞 / 斜空带）"
+        },
+        {
+          "id": "bel_b2",
+          "a": "cyan",
+          "b": "yellow",
+          "outName": "淡蓝风铃草",
+          "outTier": "B",
+          "outColor": "sky",
+          "mode": "cross",
+          "priority": 50,
+          "note": "双支路蓝品区"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 白",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "white"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "浅粉",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "peach"
+          },
+          {
+            "arrow": "+ 黄"
+          },
+          {
+            "text": "绯粉",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "pink"
+          },
+          {
+            "arrow": "+ 淡蓝"
+          },
+          {
+            "text": "星漫 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ],
+        [
+          {
+            "text": "青 + 黄",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "淡蓝",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "sky"
+          },
+          {
+            "arrow": "汇入终阶 ↗"
+          },
+          {
+            "text": "星漫 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "canna",
+      "name": "美人蕉",
+      "category": "gold",
+      "priorityRank": 5,
+      "icon": "🌺",
+      "tag": "金品 · 香槟",
+      "goldSummary": "金品 · 香槟",
+      "shortDesc": "塔法星海花 · 含黄+黄→炽金→玉金两连自交 + 红+橙→奶桃双线合体出金",
+      "sourceTip": "塔法 T31 夜市/高瀑/掌刺屿采株；丰饶宝箱：果园屿(3×5三色)、掌刺屿(20红)。",
+      "flowers": [
+        {
+          "id": "yellow",
+          "name": "黄美人蕉",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "input",
+          "defaultCount": 12,
+          "hint": "纯自交冲炽金(蓝)"
+        },
+        {
+          "id": "red",
+          "name": "红美人蕉",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 8,
+          "hint": "配橙冲奶桃(蓝)"
+        },
+        {
+          "id": "orange",
+          "name": "橙美人蕉",
+          "short": "橙",
+          "tier": "C",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 8,
+          "hint": "配红冲奶桃(蓝)"
+        },
+        {
+          "id": "炽金",
+          "name": "炽金美人蕉",
+          "short": "炽金",
+          "tier": "B",
+          "color": "gold",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲玉金(紫)"
+        },
+        {
+          "id": "peach",
+          "name": "奶桃美人蕉",
+          "short": "奶桃",
+          "tier": "B",
+          "color": "peach",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配玉金冲香槟(金)"
+        },
+        {
+          "id": "jade",
+          "name": "玉金美人蕉",
+          "short": "玉金",
+          "tier": "A",
+          "color": "cream",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配奶桃冲香槟(金)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "can_s",
+          "a": "jade",
+          "b": "peach",
+          "outName": "香槟（原淡粉）",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "priority": 100,
+          "note": "最终金品冲刺区"
+        },
+        {
+          "id": "can_a",
+          "a": "炽金",
+          "b": "炽金",
+          "outName": "玉金美人蕉",
+          "outTier": "A",
+          "outColor": "cream",
+          "mode": "self",
+          "priority": 80,
+          "note": "炽金纯自交区"
+        },
+        {
+          "id": "can_b1",
+          "a": "yellow",
+          "b": "yellow",
+          "outName": "炽金美人蕉",
+          "outTier": "B",
+          "outColor": "gold",
+          "mode": "self",
+          "priority": 60,
+          "note": "纯黄自交区"
+        },
+        {
+          "id": "can_b2",
+          "a": "red",
+          "b": "orange",
+          "outName": "奶桃美人蕉",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 50,
+          "note": "红橙异色区"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "黄 + 黄",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "yellow"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "炽金",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "gold"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "玉金",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "cream"
+          },
+          {
+            "arrow": "+ 奶桃"
+          },
+          {
+            "text": "香槟 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ],
+        [
+          {
+            "text": "红 + 橙",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "orange"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶桃",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "peach"
+          },
+          {
+            "arrow": "汇入终阶 ↗"
+          },
+          {
+            "text": "香槟 ★",
+            "sub": "金色 S",
+            "tier": "S",
+            "color": "gold"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "dahlia",
+      "name": "小丽花",
+      "category": "starsea_purple",
+      "icon": "🌼",
+      "tag": "星海双紫 · 嫣紫 / 奶桃",
+      "goldSummary": "双紫 · 无金品",
+      "shortDesc": "禾夏/沐雪星海花 · 最高紫品，含淡粉自交嫣紫与防串粉奶桃路线",
+      "sourceTip": "禾夏海滨/双滩/湖心屿、沐雪流水湖心/桥栈迷踪露屿；丰饶宝箱：秋风屿(3×5三色)、篝夜屿(20黄)。",
+      "flowers": [
+        {
+          "id": "yellow",
+          "name": "黄小丽花",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "shared",
+          "defaultCount": 12,
+          "hint": "共享给淡粉(蓝)与奶黄(蓝)"
+        },
+        {
+          "id": "orange",
+          "name": "橙小丽花",
+          "short": "橙",
+          "tier": "C",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 8,
+          "hint": "配黄冲淡粉(蓝)"
+        },
+        {
+          "id": "cyan",
+          "name": "青小丽花",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "input",
+          "defaultCount": 6,
+          "hint": "配黄冲奶黄(蓝)"
+        },
+        {
+          "id": "lpink",
+          "name": "淡粉小丽花",
+          "short": "淡粉",
+          "tier": "B",
+          "color": "pink",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "自交冲嫣紫(紫) / 配奶黄冲奶桃(紫)"
+        },
+        {
+          "id": "cream",
+          "name": "奶黄小丽花",
+          "short": "奶黄",
+          "tier": "B",
+          "color": "cream",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配淡粉冲奶桃(紫)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "dah_a1",
+          "a": "lpink",
+          "b": "cream",
+          "outName": "奶桃小丽花",
+          "outTier": "A",
+          "outColor": "peach",
+          "mode": "cross",
+          "selfLeakOf": "lpink",
+          "selfLeakOut": "嫣紫(紫)",
+          "priority": 85,
+          "note": "淡粉+奶黄出奶桃(紫)；开启防串粉可彻底避免淡粉自交串出嫣紫"
+        },
+        {
+          "id": "dah_a2",
+          "a": "lpink",
+          "b": "lpink",
+          "outName": "嫣紫小丽花",
+          "outTier": "A",
+          "outColor": "purple",
+          "mode": "self",
+          "priority": 80,
+          "note": "纯淡粉自交出嫣紫(紫)"
+        },
+        {
+          "id": "dah_b1",
+          "a": "yellow",
+          "b": "orange",
+          "outName": "淡粉小丽花",
+          "outTier": "B",
+          "outColor": "pink",
+          "mode": "cross",
+          "priority": 60,
+          "note": "两条紫花共同前置"
+        },
+        {
+          "id": "dah_b2",
+          "a": "yellow",
+          "b": "cyan",
+          "outName": "奶黄小丽花",
+          "outTier": "B",
+          "outColor": "cream",
+          "mode": "cross",
+          "priority": 50,
+          "note": "奶桃(紫)前置"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "黄 + 橙",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "orange"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "淡粉",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "pink"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "嫣紫",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "purple"
+          }
+        ],
+        [
+          {
+            "text": "黄 + 青",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶黄",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "cream"
+          },
+          {
+            "arrow": "+ 淡粉"
+          },
+          {
+            "text": "奶桃",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "peach"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "agapanthus",
+      "name": "百子莲",
+      "category": "starsea_purple",
+      "icon": "💠",
+      "tag": "星海双紫 · 摇蓝 / 黑绒",
+      "goldSummary": "双紫 · 无金品",
+      "shortDesc": "塔法星海花 · 白花共享给蓝白/奶桃/摇蓝三线，最高紫品",
+      "sourceTip": "塔法步梯向阳/港岸/灰崖蓝洞/陶罐之屿采株；丰饶宝箱：陶罐之屿(3×5三色)。",
+      "flowers": [
+        {
+          "id": "white",
+          "name": "白百子莲",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "shared",
+          "defaultCount": 16,
+          "hint": "核心共享：摇蓝/蓝白/奶桃均需白"
+        },
+        {
+          "id": "blue",
+          "name": "蓝百子莲",
+          "short": "蓝",
+          "tier": "C",
+          "color": "blue",
+          "role": "input",
+          "defaultCount": 6,
+          "hint": "配白冲蓝白(蓝)"
+        },
+        {
+          "id": "purple",
+          "name": "紫百子莲",
+          "short": "紫",
+          "tier": "C",
+          "color": "purple",
+          "role": "shared",
+          "defaultCount": 6,
+          "hint": "共享给黑绒(紫)与奶桃(蓝)"
+        },
+        {
+          "id": "bw",
+          "name": "蓝白百子莲",
+          "short": "蓝白",
+          "tier": "B",
+          "color": "sky",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配白冲摇蓝(紫)"
+        },
+        {
+          "id": "peach",
+          "name": "奶桃百子莲",
+          "short": "奶桃",
+          "tier": "B",
+          "color": "peach",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配紫冲黑绒(紫)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "aga_a1",
+          "a": "bw",
+          "b": "white",
+          "outName": "摇蓝百子莲",
+          "outTier": "A",
+          "outColor": "blue",
+          "mode": "cross",
+          "priority": 85,
+          "note": "白百子莲优先给蓝白冲紫"
+        },
+        {
+          "id": "aga_a2",
+          "a": "peach",
+          "b": "purple",
+          "outName": "黑绒百子莲",
+          "outTier": "A",
+          "outColor": "black",
+          "mode": "cross",
+          "priority": 80,
+          "note": "紫百子莲优先给奶桃冲紫"
+        },
+        {
+          "id": "aga_b1",
+          "a": "blue",
+          "b": "white",
+          "outName": "蓝白百子莲",
+          "outTier": "B",
+          "outColor": "sky",
+          "mode": "cross",
+          "priority": 60,
+          "note": "摇蓝前置蓝品"
+        },
+        {
+          "id": "aga_b2",
+          "a": "purple",
+          "b": "white",
+          "outName": "奶桃百子莲",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 55,
+          "note": "黑绒前置蓝品"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 蓝",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "blue"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "蓝白",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "sky"
+          },
+          {
+            "arrow": "+ 白"
+          },
+          {
+            "text": "摇蓝",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "blue"
+          }
+        ],
+        [
+          {
+            "text": "白 + 紫",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "purple"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶桃",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "peach"
+          },
+          {
+            "arrow": "+ 紫"
+          },
+          {
+            "text": "黑绒",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "black"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "daisy",
+      "name": "雏菊",
+      "category": "planet",
+      "icon": "🌼",
+      "tag": "星球常驻 · 紫品堇紫",
+      "goldSummary": "紫品 · 堇紫",
+      "shortDesc": "白+黄→淡粉(蓝) 与 青+青→青夏(蓝) 双蓝合体出紫品「堇紫雏菊」",
+      "sourceTip": "星球野外常驻基础花（注意：冲击星海金花时请收缩星球蓝花，避免抢占每日 10 蓝上限）。",
+      "flowers": [
+        {
+          "id": "lpink",
+          "name": "淡粉雏菊",
+          "short": "淡粉",
+          "tier": "B",
+          "color": "peach",
+          "role": "input",
+          "defaultCount": 8,
+          "hint": "配青夏冲堇紫(紫)"
+        },
+        {
+          "id": "qxia",
+          "name": "青夏雏菊",
+          "short": "青夏",
+          "tier": "B",
+          "color": "green",
+          "role": "input",
+          "defaultCount": 5,
+          "hint": "配淡粉冲堇紫(紫)"
+        },
+        {
+          "id": "white",
+          "name": "白雏菊",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配黄冲淡粉(蓝)"
+        },
+        {
+          "id": "yellow",
+          "name": "黄雏菊",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配白冲淡粉(蓝)"
+        },
+        {
+          "id": "cyan",
+          "name": "青雏菊",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲青夏(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "dai_a",
+          "a": "qxia",
+          "b": "lpink",
+          "outName": "堇紫雏菊",
+          "outTier": "A",
+          "outColor": "purple",
+          "mode": "cross",
+          "priority": 85,
+          "note": "紫品收官（不占 10 蓝上限）"
+        },
+        {
+          "id": "dai_b1",
+          "a": "white",
+          "b": "yellow",
+          "outName": "淡粉雏菊",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 50,
+          "note": "白黄异色蓝品"
+        },
+        {
+          "id": "dai_b2",
+          "a": "cyan",
+          "b": "cyan",
+          "outName": "青夏雏菊",
+          "outTier": "B",
+          "outColor": "green",
+          "mode": "self",
+          "priority": 50,
+          "note": "青雏菊自交蓝品"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 黄",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "yellow"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "淡粉",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "peach"
+          },
+          {
+            "arrow": "+ 青夏"
+          },
+          {
+            "text": "堇紫",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "purple"
+          }
+        ],
+        [
+          {
+            "text": "青 + 青",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "青夏",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "green"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "rose",
+      "name": "月季",
+      "category": "planet",
+      "icon": "🌹",
+      "tag": "星球常驻 · 紫品黑绒",
+      "goldSummary": "紫品 · 黑绒",
+      "shortDesc": "蓝+粉→紫霞(蓝) → 紫霞自交出紫品「黑绒月季」",
+      "sourceTip": "星球野外常驻基础花；紫霞月季纯自交只占紫花额度，不抢 10 蓝上限。",
+      "flowers": [
+        {
+          "id": "zixia",
+          "name": "紫霞月季",
+          "short": "紫霞",
+          "tier": "B",
+          "color": "purple",
+          "role": "input",
+          "defaultCount": 14,
+          "hint": "纯自交冲黑绒(紫)"
+        },
+        {
+          "id": "blue",
+          "name": "蓝月季",
+          "short": "蓝",
+          "tier": "C",
+          "color": "blue",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配粉冲紫霞(蓝)"
+        },
+        {
+          "id": "pink",
+          "name": "粉月季",
+          "short": "粉",
+          "tier": "C",
+          "color": "pink",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配蓝冲紫霞(蓝)"
+        },
+        {
+          "id": "cyan",
+          "name": "青月季",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线自交冲奶黄(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "ros_a",
+          "a": "zixia",
+          "b": "zixia",
+          "outName": "黑绒月季",
+          "outTier": "A",
+          "outColor": "black",
+          "mode": "self",
+          "priority": 85,
+          "note": "纯自交冲紫品，不占 10 蓝上限"
+        },
+        {
+          "id": "ros_b1",
+          "a": "blue",
+          "b": "pink",
+          "outName": "紫霞月季",
+          "outTier": "B",
+          "outColor": "purple",
+          "mode": "cross",
+          "priority": 50,
+          "note": "蓝粉异色前置"
+        },
+        {
+          "id": "ros_b2",
+          "a": "cyan",
+          "b": "cyan",
+          "outName": "奶黄月季",
+          "outTier": "B",
+          "outColor": "cream",
+          "mode": "self",
+          "priority": 20,
+          "optional": true,
+          "warn": "无后续紫品，纯开图鉴支线"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "蓝 + 粉",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "pink"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "紫霞",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "purple"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "黑绒",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "black"
+          }
+        ],
+        [
+          {
+            "text": "青 + 青（支线）",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "奶黄（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "cream"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "lily",
+      "name": "百合",
+      "category": "planet",
+      "icon": "⚜️",
+      "tag": "星球常驻 · 紫品黑绒",
+      "goldSummary": "紫品 · 黑绒",
+      "shortDesc": "青+青→紫霞(蓝) → 紫霞自交出紫品「黑绒百合」",
+      "sourceTip": "星球野外常驻基础花（高山青百合两连自交直达黑绒百合）。",
+      "flowers": [
+        {
+          "id": "zixia",
+          "name": "紫霞百合",
+          "short": "紫霞",
+          "tier": "B",
+          "color": "purple",
+          "role": "input",
+          "defaultCount": 6,
+          "hint": "纯自交冲黑绒(紫)"
+        },
+        {
+          "id": "cyan",
+          "name": "青百合",
+          "short": "青",
+          "tier": "C",
+          "color": "cyan",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲紫霞(蓝)"
+        },
+        {
+          "id": "yellow",
+          "name": "黄百合",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配白冲灿黄(蓝)"
+        },
+        {
+          "id": "white",
+          "name": "白百合",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配黄冲灿黄(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "lil_a",
+          "a": "zixia",
+          "b": "zixia",
+          "outName": "黑绒百合",
+          "outTier": "A",
+          "outColor": "black",
+          "mode": "self",
+          "priority": 85,
+          "note": "纯自交冲紫品"
+        },
+        {
+          "id": "lil_b1",
+          "a": "cyan",
+          "b": "cyan",
+          "outName": "紫霞百合",
+          "outTier": "B",
+          "outColor": "purple",
+          "mode": "self",
+          "priority": 50,
+          "note": "纯青自交前置"
+        },
+        {
+          "id": "lil_b2",
+          "a": "yellow",
+          "b": "white",
+          "outName": "灿黄百合",
+          "outTier": "B",
+          "outColor": "yellow",
+          "mode": "cross",
+          "priority": 20,
+          "optional": true,
+          "warn": "无后续紫品，纯图鉴支线"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "青 + 青",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "cyan"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "紫霞",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "purple"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "黑绒",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "black"
+          }
+        ],
+        [
+          {
+            "text": "黄 + 白（支线）",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "yellow"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "灿黄（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "yellow"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "sunflower",
+      "name": "向日葵",
+      "category": "planet",
+      "icon": "🌻",
+      "tag": "星球常驻 · 紫品淡粉",
+      "goldSummary": "紫品 · 淡粉",
+      "shortDesc": "黄+红→炽橙(蓝) 与 绿+绿→奶黄(蓝) 合体出紫品「淡粉向日葵」",
+      "sourceTip": "星球野外常驻基础花。",
+      "flowers": [
+        {
+          "id": "orange",
+          "name": "炽橙向日葵",
+          "short": "炽橙",
+          "tier": "B",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 3,
+          "hint": "配奶黄冲淡粉(紫)"
+        },
+        {
+          "id": "cream",
+          "name": "奶黄向日葵",
+          "short": "奶黄",
+          "tier": "B",
+          "color": "cream",
+          "role": "input",
+          "defaultCount": 1,
+          "hint": "配炽橙冲淡粉(紫)"
+        },
+        {
+          "id": "yellow",
+          "name": "黄向日葵",
+          "short": "黄",
+          "tier": "C",
+          "color": "yellow",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配红冲炽橙(蓝)"
+        },
+        {
+          "id": "red",
+          "name": "红向日葵",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配黄冲炽橙(蓝)"
+        },
+        {
+          "id": "green",
+          "name": "绿向日葵",
+          "short": "绿",
+          "tier": "C",
+          "color": "green",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲奶黄(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "sun_a",
+          "a": "cream",
+          "b": "orange",
+          "outName": "淡粉向日葵",
+          "outTier": "A",
+          "outColor": "pink",
+          "mode": "cross",
+          "priority": 85,
+          "note": "紫品收官区"
+        },
+        {
+          "id": "sun_b1",
+          "a": "yellow",
+          "b": "red",
+          "outName": "炽橙向日葵",
+          "outTier": "B",
+          "outColor": "orange",
+          "mode": "cross",
+          "priority": 50,
+          "note": "黄红异色蓝品"
+        },
+        {
+          "id": "sun_b2",
+          "a": "green",
+          "b": "green",
+          "outName": "奶黄向日葵",
+          "outTier": "B",
+          "outColor": "cream",
+          "mode": "self",
+          "priority": 50,
+          "note": "纯绿自交蓝品"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "黄 + 红",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "orange"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "炽橙",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "orange"
+          },
+          {
+            "arrow": "+ 奶黄"
+          },
+          {
+            "text": "淡粉",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "pink"
+          }
+        ],
+        [
+          {
+            "text": "绿 + 绿",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "green"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "奶黄",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "cream"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "amaryllis",
+      "name": "朱顶红",
+      "category": "planet",
+      "icon": "🌷",
+      "tag": "星球常驻 · 紫品青夏",
+      "goldSummary": "紫品 · 青夏",
+      "shortDesc": "橘+橘→雀黄(蓝) → 雀黄自交出紫品「青夏朱顶红」",
+      "sourceTip": "星球野外常驻基础花。",
+      "flowers": [
+        {
+          "id": "que",
+          "name": "雀黄朱顶红",
+          "short": "雀黄",
+          "tier": "B",
+          "color": "yellow",
+          "role": "input",
+          "defaultCount": 4,
+          "hint": "纯自交冲青夏(紫)"
+        },
+        {
+          "id": "orange",
+          "name": "橘朱顶红",
+          "short": "橘",
+          "tier": "C",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲雀黄(蓝)"
+        },
+        {
+          "id": "white",
+          "name": "白朱顶红",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配红冲奶桃(蓝)"
+        },
+        {
+          "id": "red",
+          "name": "红朱顶红",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配白冲奶桃(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "ama_a",
+          "a": "que",
+          "b": "que",
+          "outName": "青夏朱顶红",
+          "outTier": "A",
+          "outColor": "green",
+          "mode": "self",
+          "priority": 85,
+          "note": "纯自交冲紫品"
+        },
+        {
+          "id": "ama_b1",
+          "a": "orange",
+          "b": "orange",
+          "outName": "雀黄朱顶红",
+          "outTier": "B",
+          "outColor": "yellow",
+          "mode": "self",
+          "priority": 50,
+          "note": "橘自交前置"
+        },
+        {
+          "id": "ama_b2",
+          "a": "white",
+          "b": "red",
+          "outName": "奶桃朱顶红",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 20,
+          "optional": true,
+          "warn": "无后续紫品，纯图鉴支线"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "橘 + 橘",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "orange"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "雀黄",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "yellow"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "青夏",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "green"
+          }
+        ],
+        [
+          {
+            "text": "白 + 红（支线）",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "red"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶桃（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "peach"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "protea",
+      "name": "帝王花",
+      "category": "planet",
+      "icon": "🏵️",
+      "tag": "星球常驻 · 紫品炽霞",
+      "goldSummary": "紫品 · 炽霞",
+      "shortDesc": "红+红→瑰茶(蓝) → 瑰茶自交出紫品「炽霞帝王花」",
+      "sourceTip": "星球野外常驻基础花。",
+      "flowers": [
+        {
+          "id": "guicha",
+          "name": "瑰茶帝王花",
+          "short": "瑰茶",
+          "tier": "B",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 3,
+          "hint": "纯自交冲炽霞(紫)"
+        },
+        {
+          "id": "red",
+          "name": "红帝王花",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲瑰茶(蓝)"
+        },
+        {
+          "id": "white",
+          "name": "白帝王花",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配紫冲奶桃(蓝)"
+        },
+        {
+          "id": "purple",
+          "name": "紫帝王花",
+          "short": "紫",
+          "tier": "C",
+          "color": "purple",
+          "role": "optional",
+          "defaultCount": 0,
+          "hint": "支线配白冲奶桃(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "pro_a",
+          "a": "guicha",
+          "b": "guicha",
+          "outName": "炽霞帝王花",
+          "outTier": "A",
+          "outColor": "orange",
+          "mode": "self",
+          "priority": 85,
+          "note": "纯自交冲紫品"
+        },
+        {
+          "id": "pro_b1",
+          "a": "red",
+          "b": "red",
+          "outName": "瑰茶帝王花",
+          "outTier": "B",
+          "outColor": "red",
+          "mode": "self",
+          "priority": 50,
+          "note": "红自交前置"
+        },
+        {
+          "id": "pro_b2",
+          "a": "white",
+          "b": "purple",
+          "outName": "奶桃帝王花",
+          "outTier": "B",
+          "outColor": "peach",
+          "mode": "cross",
+          "priority": 20,
+          "optional": true,
+          "warn": "无后续紫品，纯图鉴支线"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "红 + 红",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "red"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "瑰茶",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "red"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "炽霞",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "orange"
+          }
+        ],
+        [
+          {
+            "text": "白 + 紫（支线）",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "purple"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "奶桃（无后续）",
+            "sub": "蓝色 B · 仅图鉴",
+            "tier": "B",
+            "color": "peach"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
+      "id": "custom",
+      "name": "自由通用排阵器",
+      "category": "custom",
+      "icon": "🧮",
+      "tag": "任意数量 · 同色/异色/防串粉",
+      "goldSummary": "通用求解器",
+      "shortDesc": "输入任意 A+A 纯自交 或 A+B 异色数量（甚至任意新赛季花种），实时全局寻优！",
+      "sourceTip": "直接调用与五大金花完全相同的底层有向边全局优化引擎，支持任意行列限制与防串粉棋盘求解。",
+      "flowers": [
+        {
+          "id": "flowerA",
+          "name": "花种 A（稀有/自交主花）",
+          "short": "A",
+          "tier": "A",
+          "color": "orange",
+          "role": "input",
+          "defaultCount": 11,
+          "hint": "若 B=0 则自动按纯 A+A 同色自交求解"
+        },
+        {
+          "id": "flowerB",
+          "name": "花种 B（常见/异色配花）",
+          "short": "B",
+          "tier": "C",
+          "color": "white",
+          "role": "input",
+          "defaultCount": 26,
+          "hint": "填 0 进入纯自交模式；填 ≥1 进入异色 A+B 模式"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "cus_cross",
+          "a": "flowerA",
+          "b": "flowerB",
+          "outName": "异色目标花",
+          "outTier": "S",
+          "outColor": "gold",
+          "mode": "cross",
+          "selfLeakOf": "flowerA",
+          "selfLeakOut": "A 自交串色",
+          "priority": 100,
+          "note": "A + B 异色杂交最优阵（可切换是否防 A+A 自交串粉）"
+        },
+        {
+          "id": "cus_self",
+          "a": "flowerA",
+          "b": "flowerA",
+          "outName": "同色自交花",
+          "outTier": "A",
+          "outColor": "purple",
+          "mode": "self",
+          "priority": 90,
+          "note": "纯 A + A 同色自交最优阵（当 B = 0 时自动启用）"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "模式 1：纯自交 (B = 0)",
+            "sub": "A + A → 目标",
+            "tier": "A",
+            "color": "purple"
+          },
+          {
+            "arrow": "或"
+          },
+          {
+            "text": "模式 2：异色杂交 (A ≥ 1, B ≥ 1)",
+            "sub": "A + B → 目标",
+            "tier": "S",
+            "color": "orange"
+          }
+        ]
+      ],
+      "defaultActive": false
+    }
+  ]
+}
