@@ -22,15 +22,19 @@
 
 ---
 
-## 🚀 在线使用与部署
+## 🚀 使用方式（在线直开 & 下载即用）
 
-### GitHub Pages（推荐，永久免费）
+### 方式 1：下载 ZIP 双击直接用（零环境、无需安装 Node.js）
+1. 点击本页右上角 **Code → Download ZIP** 下载并解压；
+2. 直接双击文件夹里的 **`index.html`**，浏览器秒开全部功能（支持离线使用、本地保存进度与导出高清 PNG 蓝图）。
+
+### 方式 2：GitHub Pages 在线访问（推荐，永久免费）
 1. Fork 或推送本仓库至 GitHub；
 2. 打开仓库 **Settings → Pages → Build and deployment**；
 3. Source 选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`，点击 Save；
 4. 约 30 秒即可通过 `https://<你的用户名>.github.io/petit-planet-starfarm/` 直接访问。
 
-### 本地运行预览（零依赖，仅需 Node.js）
+### 方式 3：开发者本地预览（修改 `data/*.json` 实时热更新）
 ```bash
 node server.js
 ```
@@ -51,7 +55,8 @@ petit-planet-starfarm/
 ├── data/
 │   ├── site_meta.json  # 站点标题、版本与更新日志
 │   ├── flowers.json    # 全 13 种鲜花图鉴与杂交配方数据
-│   └── crops.json      # 全 16 种农作物熟期、菜谱刚需与图标路径
+│   ├── crops.json      # 全 16 种农作物熟期、菜谱刚需与图标路径
+│   └── bundle.js       # 离线双击 index.html 自动加载的数据回退包（在线访问不会加载）
 └── assets/
     └── crops/          # 16 枚农作物中心图标（PNG）
 ```

@@ -109,10 +109,11 @@
   }
 
   function preloadCropImages() {
+    const inlineIcons = window.__STARFARM_ICONS__ || null;
     for (const c of CROP_LIST) {
       if (!c.icon || CROP_IMG_CACHE[c.id]) continue;
       const img = new Image();
-      img.src = c.icon;
+      img.src = (inlineIcons && inlineIcons[c.id]) ? inlineIcons[c.id] : c.icon;
       CROP_IMG_CACHE[c.id] = img;
     }
   }
@@ -236,24 +237,51 @@
     } catch (_) {}
   }
 
-  async function loadAllJSON() {
-    const bust = '?t=' + Date.now();
-    const opts = { cache: 'no-store' };
-    const [metaRes, flwRes, crpRes] = await Promise.all([
-      fetch('./data/site_meta.json' + bust, opts),
-      fetch('./data/flowers.json' + bust, opts),
-      fetch('./data/crops.json' + bust, opts),
-    ]);
-    if (!metaRes.ok || !flwRes.ok || !crpRes.ok) throw new Error('JSON load failed');
-    SITE_META = await metaRes.json();
-    const flwData = await flwRes.json();
-    const crpData = await crpRes.json();
+  function loadOfflineBundle() {
+    return new Promise((resolve, reject) => {
+      if (window.__STARFARM_DATA__) return resolve(window.__STARFARM_DATA__);
+      const s = document.createElement('script');
+      s.src = './data/bundle.js';
+      s.onload = () => {
+        if (window.__STARFARM_DATA__) resolve(window.__STARFARM_DATA__);
+        else reject(new Error('Offline bundle empty'));
+      };
+      s.onerror = () => reject(new Error('Offline bundle load failed'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function applyLoadedData(meta, flwData, crpData) {
+    SITE_META = meta;
     TIER_META = flwData.TIER_META;
     COLOR_HEX = flwData.COLOR_HEX;
     FLOWER_SPECIES = flwData.FLOWER_SPECIES;
     CROP_LIST = crpData.crops;
     CROP_TIPS = crpData.tips || [];
     preloadCropImages();
+  }
+
+  async function loadAllJSON() {
+    if (window.location.protocol === 'file:') {
+      const b = await loadOfflineBundle();
+      applyLoadedData(b.site_meta, b.flowers, b.crops);
+      return;
+    }
+    try {
+      const bust = '?t=' + Date.now();
+      const opts = { cache: 'no-store' };
+      const [metaRes, flwRes, crpRes] = await Promise.all([
+        fetch('./data/site_meta.json' + bust, opts),
+        fetch('./data/flowers.json' + bust, opts),
+        fetch('./data/crops.json' + bust, opts),
+      ]);
+      if (!metaRes.ok || !flwRes.ok || !crpRes.ok) throw new Error('JSON load failed');
+      const [meta, flwData, crpData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json()]);
+      applyLoadedData(meta, flwData, crpData);
+    } catch (_) {
+      const b = await loadOfflineBundle();
+      applyLoadedData(b.site_meta, b.flowers, b.crops);
+    }
   }
 
   function applySiteMeta() {
