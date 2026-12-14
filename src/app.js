@@ -13,6 +13,9 @@
   let FLOWER_SPECIES = [];
   let CROP_LIST = [];
   let CROP_TIPS = [];
+  let RECIPE_LIST = [];
+  let RECIPE_TIPS = [];
+  let INGREDIENT_GROUPS = {};
   const CROP_IMG_CACHE = {};
 
   const state = {
@@ -70,6 +73,16 @@
     cropSelectedCell: {},          // patchIdx -> { r, c }
     cropRefFilter: 'all',
     currentCropPlan: null,
+
+    // 菜谱图鉴 & 背包素材库存 & 缺料推荐
+    bagCrops: {},                  // cropId -> { n, p, g }
+    bagCollapsed: false,
+    pinnedRecipeIds: [],           // string[]
+    recipeSearch: '',
+    recipeLevelFilter: 'all',      // 'all' | 'simple' | 'sign' | 'banquet' | 'secret' | 'feast' | 'assorted'
+    recipeQualityFilter: 'all',    // 'all' | 'normal' | 'purple' | 'gold'
+    recipeStatusFilter: 'all',     // 'all' | 'ready' | 'missing' | 'pinned'
+    recipeBuffFilter: 'all',
   };
 
   // ==================== 工具函数 ====================
@@ -205,6 +218,9 @@
         remainderTarget: state.remainderTarget,
         fkSelectedIds: state.fkSelectedIds,
         fkCountsByCrop: state.fkCountsByCrop,
+        bagCrops: state.bagCrops,
+        bagCollapsed: state.bagCollapsed,
+        pinnedRecipeIds: state.pinnedRecipeIds,
       }));
     } catch (_) {}
   }
@@ -230,6 +246,7 @@
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
+        'bagCrops', 'bagCollapsed', 'pinnedRecipeIds',
       ];
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
@@ -251,36 +268,40 @@
     });
   }
 
-  function applyLoadedData(meta, flwData, crpData) {
+  function applyLoadedData(meta, flwData, crpData, recData) {
     SITE_META = meta;
     TIER_META = flwData.TIER_META;
     COLOR_HEX = flwData.COLOR_HEX;
     FLOWER_SPECIES = flwData.FLOWER_SPECIES;
     CROP_LIST = crpData.crops;
     CROP_TIPS = crpData.tips || [];
+    RECIPE_LIST = (recData && recData.recipes) ? recData.recipes : [];
+    RECIPE_TIPS = (recData && recData.tips) ? recData.tips : [];
+    INGREDIENT_GROUPS = (recData && recData.ingredientGroups) ? recData.ingredientGroups : {};
     preloadCropImages();
   }
 
   async function loadAllJSON() {
     if (window.location.protocol === 'file:') {
       const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops);
+      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes);
       return;
     }
     try {
       const bust = '?t=' + Date.now();
       const opts = { cache: 'no-store' };
-      const [metaRes, flwRes, crpRes] = await Promise.all([
+      const [metaRes, flwRes, crpRes, recRes] = await Promise.all([
         fetch('./data/site_meta.json' + bust, opts),
         fetch('./data/flowers.json' + bust, opts),
         fetch('./data/crops.json' + bust, opts),
+        fetch('./data/recipes.json' + bust, opts),
       ]);
-      if (!metaRes.ok || !flwRes.ok || !crpRes.ok) throw new Error('JSON load failed');
-      const [meta, flwData, crpData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json()]);
-      applyLoadedData(meta, flwData, crpData);
+      if (!metaRes.ok || !flwRes.ok || !crpRes.ok || !recRes.ok) throw new Error('JSON load failed');
+      const [meta, flwData, crpData, recData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json(), recRes.json()]);
+      applyLoadedData(meta, flwData, crpData, recData);
     } catch (_) {
       const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops);
+      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes);
     }
   }
 
@@ -307,6 +328,7 @@
     document.getElementById('tab-flowers').classList.toggle('hidden', tab !== 'flowers');
     document.getElementById('tab-island').classList.toggle('hidden', tab !== 'island');
     document.getElementById('tab-crops').classList.toggle('hidden', tab !== 'crops');
+    document.getElementById('tab-recipes').classList.toggle('hidden', tab !== 'recipes');
 
     if (tab === 'flowers') {
       renderSpeciesSelectorBar();
@@ -317,6 +339,8 @@
     } else if (tab === 'crops') {
       renderCropPlanner();
       renderCropRefTable();
+    } else if (tab === 'recipes') {
+      renderRecipesTab();
     }
     updateIslandBadge();
   }
@@ -1576,6 +1600,549 @@
       </tr>`).join('');
   }
 
+  // ==================== TAB 3：菜谱攻略 · 背包素材库存 · 缺料推荐种田 ====================
+
+  function getBag(cropId) {
+    if (!state.bagCrops[cropId]) state.bagCrops[cropId] = { n: 0, p: 0, g: 0 };
+    return state.bagCrops[cropId];
+  }
+
+  function getBagQty(cropId, quality) {
+    const b = getBag(cropId);
+    if (quality === 'gold') return b.g || 0;
+    if (quality === 'purple') return b.p || 0;
+    return b.n || 0;
+  }
+
+  function qualityShortLabel(q) {
+    if (q === 'gold') return '金';
+    if (q === 'purple') return '紫';
+    return '普';
+  }
+
+  function evaluateRecipeAgainstBag(recipe) {
+    // 合并相同 (name, quality) 食材槽，如 稻米+稻米 -> 需 2 份
+    const grouped = [];
+    const idxMap = {};
+    for (const ing of (recipe.ingredients || [])) {
+      const k = `${ing.name}:${ing.quality}`;
+      if (idxMap[k] !== undefined) {
+        grouped[idxMap[k]].qty++;
+      } else {
+        idxMap[k] = grouped.length;
+        grouped.push({ name: ing.name, quality: ing.quality, qty: 1 });
+      }
+    }
+
+    let hasFarmIngs = false;
+    let missingFarmSlots = 0;
+    const slotResults = grouped.map(slot => {
+      const grp = INGREDIENT_GROUPS[slot.name] || { crops: [], others: [] };
+      const crops = grp.crops || [];
+      const others = (slot.quality !== 'normal' && grp.purpleOnlyCrops) ? [] : (grp.others || []);
+      const isFarmable = crops.length > 0 && slot.name !== '素菜/荤菜';
+
+      if (!isFarmable) {
+        return { ...slot, crops, others, grp, isFarmable: false, satisfied: true, totalStock: 0 };
+      }
+
+      hasFarmIngs = true;
+      let totalStock = 0;
+      for (const cid of crops) totalStock += getBagQty(cid, slot.quality);
+      const satisfied = totalStock >= slot.qty;
+      if (!satisfied) missingFarmSlots++;
+      return { ...slot, crops, others, grp, isFarmable: true, satisfied, totalStock };
+    });
+
+    return {
+      hasFarmIngs,
+      missingFarmSlots,
+      allFarmReady: missingFarmSlots === 0,
+      slotResults,
+    };
+  }
+
+  function updateBagSummaryPill() {
+    let totalN = 0, totalP = 0, totalG = 0, kinds = 0;
+    for (const c of CROP_LIST) {
+      const b = getBag(c.id);
+      const sum = (b.n || 0) + (b.p || 0) + (b.g || 0);
+      if (sum > 0) kinds++;
+      totalN += b.n || 0;
+      totalP += b.p || 0;
+      totalG += b.g || 0;
+    }
+    const pill = document.getElementById('bag-summary-pill');
+    if (pill) pill.textContent = `已录 ${kinds}/16 种 · 普${totalN} / 紫${totalP} / 金${totalG}`;
+  }
+
+  function renderBagInventoryGrid() {
+    const grid = document.getElementById('bag-crops-grid');
+    const toggleBtn = document.getElementById('btn-toggle-bag');
+    toggleBtn.textContent = state.bagCollapsed ? '展开背包录入 ▾' : '收起背包 ▴';
+    grid.classList.toggle('hidden', !!state.bagCollapsed);
+    updateBagSummaryPill();
+    if (state.bagCollapsed) return;
+
+    grid.innerHTML = CROP_LIST.map(c => {
+      const b = getBag(c.id);
+      const hasStock = (b.n || 0) + (b.p || 0) + (b.g || 0) > 0;
+      return `
+        <div class="bag-crop-card ${hasStock ? 'has-stock' : ''}" data-bag-card="${c.id}">
+          <div class="bag-crop-head">
+            <span class="bag-crop-name">
+              <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" />
+              <span>${c.name}</span>
+            </span>
+            <span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}" style="font-size:10px;padding:1px 6px">${c.days}天</span>
+          </div>
+          <div class="bag-tier-row">
+            <label class="bag-tier-box t-normal" title="${c.name}普通品质库存">
+              <span class="bag-tier-lbl">普通</span>
+              <input type="text" inputmode="numeric" class="bag-tier-inp" value="${b.n || 0}" data-bag-inp="${c.id}:n" />
+            </label>
+            <label class="bag-tier-box t-purple" title="${c.name}紫品质（丰硕/奇异）库存">
+              <span class="bag-tier-lbl">🟣紫</span>
+              <input type="text" inputmode="numeric" class="bag-tier-inp" value="${b.p || 0}" data-bag-inp="${c.id}:p" />
+            </label>
+            <label class="bag-tier-box t-gold" title="${c.name}金品质（梦幻果王）库存">
+              <span class="bag-tier-lbl">🟡金</span>
+              <input type="text" inputmode="numeric" class="bag-tier-inp" value="${b.g || 0}" data-bag-inp="${c.id}:g" />
+            </label>
+          </div>
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('input[data-bag-inp]').forEach(inp => {
+      inp.addEventListener('focus', () => inp.select());
+      inp.addEventListener('input', () => {
+        const [cid, tier] = inp.dataset.bagInp.split(':');
+        const clean = inp.value.replace(/[^\d]/g, '');
+        if (inp.value !== clean) inp.value = clean;
+        const val = clean === '' ? 0 : Math.min(999, parseInt(clean, 10));
+        const b = getBag(cid);
+        b[tier] = val;
+        const card = grid.querySelector(`[data-bag-card="${cid}"]`);
+        if (card) card.classList.toggle('has-stock', (b.n || 0) + (b.p || 0) + (b.g || 0) > 0);
+        saveLocal();
+        updateBagSummaryPill();
+        renderRecipeGapAndRecommendations();
+        renderRecipesGridOnly();
+      });
+      inp.addEventListener('blur', () => {
+        const [cid, tier] = inp.dataset.bagInp.split(':');
+        inp.value = String(getBag(cid)[tier] || 0);
+      });
+    });
+  }
+
+  function computeCropShortages() {
+    const pinnedSet = new Set(state.pinnedRecipeIds || []);
+    const pinnedRecipes = RECIPE_LIST.filter(r => pinnedSet.has(r.id));
+    const isPinnedMode = pinnedRecipes.length > 0;
+
+    // shortage entries: key = `${cropId}:${quality}` -> { cropId, quality, need, have, deficit, recipes: Set }
+    const map = {};
+    const addNeed = (cid, q, amount, rName) => {
+      const k = `${cid}:${q}`;
+      if (!map[k]) {
+        map[k] = { cropId: cid, quality: q, need: 0, have: getBagQty(cid, q), deficit: 0, recipes: new Set() };
+      }
+      map[k].need += amount;
+      if (rName) map[k].recipes.add(rName);
+    };
+
+    if (isPinnedMode) {
+      // 模式 A：按玩家勾选的 ⭐ 备菜清单精确核算总缺口
+      const catDemands = {}; // `${slotName}:${quality}` -> { crops, qty, recipes }
+      for (const r of pinnedRecipes) {
+        const ev = evaluateRecipeAgainstBag(r);
+        for (const s of ev.slotResults) {
+          if (!s.isFarmable) continue;
+          if (s.crops.length === 1) {
+            addNeed(s.crops[0], s.quality, s.qty, r.name);
+          } else {
+            const ck = `${s.name}:${s.quality}`;
+            if (!catDemands[ck]) catDemands[ck] = { name: s.name, quality: s.quality, crops: s.crops, qty: 0, recipes: new Set() };
+            catDemands[ck].qty += s.qty;
+            catDemands[ck].recipes.add(r.name);
+          }
+        }
+      }
+      // 泛类槽先扣除该类可用作物总库存，不足部分按「1天熟优先」折算到代表作物
+      for (const cd of Object.values(catDemands)) {
+        let poolHave = 0;
+        for (const cid of cd.crops) poolHave += getBagQty(cid, cd.quality);
+        if (poolHave < cd.qty) {
+          const sortedCrops = cd.crops.slice().sort((a, b) => getCrop(a).days - getCrop(b).days);
+          const pick = sortedCrops[0];
+          const k = `${pick}:${cd.quality}`;
+          if (!map[k]) {
+            map[k] = { cropId: pick, quality: cd.quality, need: 0, have: getBagQty(pick, cd.quality), deficit: 0, recipes: new Set() };
+          }
+          map[k].need += (cd.qty - poolHave);
+          for (const rn of cd.recipes) map[k].recipes.add(`${rn}(${cd.name})`);
+        }
+      }
+      for (const entry of Object.values(map)) {
+        entry.deficit = Math.max(0, entry.need - entry.have);
+      }
+    } else {
+      // 模式 B：未勾选清单时，自动统计全菜谱对 16 种作物「紫品质」刚需，标出当前紫库存为 0 的缺口！
+      const purpleUse = {};
+      for (const r of RECIPE_LIST) {
+        if (r.level === 'assorted' || r.level === 'feast') continue;
+        for (const ing of (r.ingredients || [])) {
+          if (ing.quality !== 'purple') continue;
+          const grp = INGREDIENT_GROUPS[ing.name];
+          if (!grp || !grp.crops || grp.crops.length === 0) continue;
+          // 优先统计专属或 1~2 种窄口径紫色刚需（以及谷物）
+          const targets = grp.crops.length <= 3 ? grp.crops : [];
+          for (const cid of targets) {
+            if (!purpleUse[cid]) purpleUse[cid] = new Set();
+            purpleUse[cid].add(r.name);
+          }
+        }
+      }
+      for (const c of CROP_LIST) {
+        const haveP = getBagQty(c.id, 'purple');
+        const usedBy = purpleUse[c.id] || new Set();
+        if (haveP === 0 && usedBy.size > 0) {
+          map[`${c.id}:purple`] = {
+            cropId: c.id,
+            quality: 'purple',
+            need: Math.min(5, usedBy.size),
+            have: 0,
+            deficit: Math.min(5, usedBy.size),
+            recipes: usedBy,
+          };
+        }
+      }
+    }
+
+    const list = Object.values(map).filter(x => x.deficit > 0);
+    const qWeight = { gold: 3, purple: 2, normal: 1 };
+    list.sort((a, b) => (qWeight[b.quality] - qWeight[a.quality]) || (b.recipes.size - a.recipes.size) || (b.deficit - a.deficit));
+
+    return { isPinnedMode, pinnedCount: pinnedRecipes.length, shortages: list };
+  }
+
+  function applyFarmRecommendation(rec) {
+    state.cropGoal = rec.goal;
+    if (rec.singleId) state.cropSingleId = rec.singleId;
+    if (rec.exoticK && rec.exoticIds) {
+      state.exoticK = String(rec.exoticK);
+      state.cropExoticSelected[state.exoticK] = rec.exoticIds.slice(0, Number(rec.exoticK));
+    }
+    if (rec.fkIds && rec.fkIds.length) {
+      state.fkSelectedIds = rec.fkIds.slice();
+      for (const cid of state.fkSelectedIds) getFkCounts(cid);
+    }
+    state.cropCheckedRows = {};
+    state.cropSelectedCell = {};
+    saveLocal();
+    switchTab('crops');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`✅ 已一键套用「${rec.title}」到农田排阵！`);
+  }
+
+  function renderRecipeGapAndRecommendations() {
+    const slot = document.getElementById('recipe-gap-panel');
+    const { isPinnedMode, pinnedCount, shortages } = computeCropShortages();
+
+    const goldMissing = shortages.filter(x => x.quality === 'gold');
+    const purpleMissing = shortages.filter(x => x.quality === 'purple');
+    const normalMissing = shortages.filter(x => x.quality === 'normal');
+
+    if (shortages.length === 0) {
+      slot.innerHTML = `
+        <div class="info-banner" style="margin-bottom:0">
+          ✅ ${isPinnedMode
+            ? `你勾选的 <strong>${pinnedCount} 道备菜清单</strong>所需农田作物素材已全部满足！可直接进游戏开煮，或再勾选 9 级金菜 / 紫菜规划下一轮种植。`
+            : '当前背包 16 种作物的紫色高频菜谱素材已基本备齐！你可以勾选下方具体想做的菜（⭐ 加入备菜清单）进行精准缺料核算。'}
+        </div>`;
+      return;
+    }
+
+    const summaryText = isPinnedMode
+      ? `已选 <strong>${pinnedCount} 道备菜清单</strong> ｜ 共检出 <strong>${shortages.length} 项作物缺口</strong>（🟡缺金 ${goldMissing.length} · 🟣缺紫 ${purpleMissing.length} · 🟢缺普 ${normalMissing.length}）`
+      : `当前未选备菜清单，已自动扫描全菜谱高频紫菜缺口：背包有 <strong>${purpleMissing.length} 种</strong>紫色刚需作物库存为 0（按关联紫菜数排序）`;
+
+    const chipsHtml = shortages.slice(0, 16).map(item => {
+      const c = getCrop(item.cropId);
+      const qTxt = item.quality === 'gold' ? '缺金(果王)' : (item.quality === 'purple' ? '缺紫(丰/奇)' : '缺普通');
+      const rSample = Array.from(item.recipes).slice(0, 2).join('、') + (item.recipes.size > 2 ? ` 等${item.recipes.size}道` : '');
+      return `
+        <span class="gap-chip q-${item.quality}" title="关联菜谱：${Array.from(item.recipes).join('、')}">
+          <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" />
+          <span>${c.name}</span>
+          <strong>${qTxt} ×${item.deficit}</strong>
+          <span style="font-size:10.5px;opacity:0.78">(${rSample})</span>
+        </span>`;
+    }).join('');
+
+    // 生成智能农田推荐方案（可直接一键套用到 Tab 1！）
+    const recs = [];
+
+    if (goldMissing.length > 0) {
+      const fkIds = goldMissing.map(x => x.cropId).slice(0, 6);
+      const lackMotherNames = fkIds.filter(cid => getBagQty(cid, 'purple') < 2).map(cid => getCrop(cid).name);
+      recs.push({
+        cls: 'rec-gold',
+        title: `👑 梦幻果王专项冲击（${fkIds.length} 种金食材）`,
+        badge: '冲 9 级金菜首选',
+        desc: `清单缺 ${fkIds.map(id => getCrop(id).name).join('、')} 的金色果王食材。一键切入「多作物梦幻果王」按各自已有的丰硕+奇异母株排满 2×2 框！` +
+          (lackMotherNames.length ? ` （提示：${lackMotherNames.slice(0, 4).join('、')} 紫库存较少，若还没攒齐 1丰+1奇母株，建议先用下方方案刷紫母株）` : ''),
+        cropIds: fkIds,
+        actionLabel: '👑 一键套用到「冲击梦幻果王」→',
+        btnCls: 'btn-coral',
+        payload: { title: '多作物梦幻果王', goal: 'fruitking', fkIds },
+      });
+    }
+
+    // 收集所有急需刷紫的作物（含缺紫的，以及缺金但尚未凑齐紫母株的）
+    const purplePoolIds = [];
+    for (const x of purpleMissing) {
+      if (!purplePoolIds.includes(x.cropId)) purplePoolIds.push(x.cropId);
+    }
+    for (const x of goldMissing) {
+      if (getBagQty(x.cropId, 'purple') < 2 && !purplePoolIds.includes(x.cropId)) purplePoolIds.push(x.cropId);
+    }
+
+    if (purplePoolIds.length >= 4) {
+      const topSingle = purplePoolIds[0];
+      const allDay1 = purplePoolIds.every(id => getCrop(id).days === 1);
+      let k = 9;
+      if (allDay1 && purplePoolIds.length <= 5) k = 5;
+      else if (purplePoolIds.length <= 5) k = 4;
+      // 补足到 k 种（若缺 6~8 种则补进其余高频 2 天熟紫作物凑满 9 色 3×3 天花板！）
+      const exoticIds = purplePoolIds.slice(0, k);
+      const fallbackOrder = ['potato', 'pineapple', 'melon', 'carrot', 'cucumber', 'cabbage', 'strawberry', 'eggplant', 'tomato', 'blueberry', 'wheat', 'rice', 'chili', 'garlic', 'dragonfruit', 'corn'];
+      for (const fid of fallbackOrder) {
+        if (exoticIds.length >= k) break;
+        if (!exoticIds.includes(fid)) exoticIds.push(fid);
+      }
+
+      recs.push({
+        cls: 'rec-both',
+        title: `⚖️ 丰硕 + ${k} 色奇异双区齐刷（缺多种紫菜最优解）`,
+        badge: '综合紫产最高',
+        desc: `当前缺 ${purplePoolIds.length} 种紫色作物：推荐把需求最高的「<strong>${getCrop(topSingle).name}</strong>」单开纯种丰硕片，其余片铺「<strong>${k} 色零同类奇异阵</strong>」同步补齐多品种紫品质（内圈精品提质肥 + 外圈硕果肥，严禁速生肥！）。`,
+        cropIds: exoticIds,
+        actionLabel: `⚖️ 一键套用「丰硕 + ${k}色奇异」→`,
+        btnCls: 'btn-emerald',
+        payload: { title: `丰硕(${getCrop(topSingle).name}) + ${k}色奇异`, goal: 'both', singleId: topSingle, exoticK: k, exoticIds },
+      });
+
+      recs.push({
+        cls: 'rec-purple',
+        title: `🌈 全场 ${k} 色奇异混种阵（广撒网补齐紫图鉴/菜谱）`,
+        badge: '多品种同时出紫',
+        desc: `把 ${state.cropMaxPlots} 格全铺成 ${k} 色零同类混种（优先覆盖最缺的 ${purplePoolIds.slice(0, k).map(id => getCrop(id).name).join('、')}），每茬同时刷多种紫菜紫果！`,
+        cropIds: exoticIds,
+        actionLabel: `🌈 一键套用「${k}色奇异混种」→`,
+        btnCls: 'btn-soft-emerald',
+        payload: { title: `${k}色奇异混种`, goal: 'exotic', exoticK: k, exoticIds },
+      });
+    } else if (purplePoolIds.length >= 1) {
+      const topSingle = purplePoolIds[0];
+      recs.push({
+        cls: 'rec-purple',
+        title: `🏆 纯种丰硕定点冲紫：主攻「${getCrop(topSingle).name}」`,
+        badge: '单品出紫最快',
+        desc: `目前仅集中缺 ${purplePoolIds.map(id => getCrop(id).name).join('、')} 的紫色素材，单开纯种丰硕紧密连片（内圈 7/8～8/8 撒精品提质肥）定向出紫效率最高！`,
+        cropIds: purplePoolIds,
+        actionLabel: `🏆 一键套用「纯种丰硕 · ${getCrop(topSingle).name}」→`,
+        btnCls: 'btn-emerald',
+        payload: { title: `纯种丰硕 · ${getCrop(topSingle).name}`, goal: 'bountiful', singleId: topSingle },
+      });
+    } else if (normalMissing.length > 0) {
+      const topNorm = normalMissing[0].cropId;
+      recs.push({
+        cls: 'rec-purple',
+        title: `🌾 普通基础作物增产补库：优先种「${getCrop(topNorm).name}」`,
+        badge: '全撒硕果肥即可',
+        desc: `当前仅缺普通品质作物（${normalMissing.slice(0, 6).map(x => getCrop(x.cropId).name).join('、')}），无需消耗精品提质肥，种下后统一撒硕果累累肥快速补库存！`,
+        cropIds: normalMissing.map(x => x.cropId).slice(0, 6),
+        actionLabel: `🌾 一键套用到农田补种「${getCrop(topNorm).name}」→`,
+        btnCls: 'btn-emerald',
+        payload: { title: `补种 ${getCrop(topNorm).name}`, goal: 'bountiful', singleId: topNorm },
+      });
+    }
+
+    slot.innerHTML = `
+      <div class="gap-summary-bar">
+        <span>📊 ${summaryText}</span>
+        <span class="panel-note">点击下方方案按钮可直接跳转并填好第一栏「农田排阵」</span>
+      </div>
+      <div class="gap-chips-wrap">${chipsHtml}</div>
+      <div class="farm-rec-grid">
+        ${recs.map((rec, idx) => `
+          <div class="farm-rec-card ${rec.cls}">
+            <div class="farm-rec-title">
+              <span>${rec.title}</span>
+              <span class="meta-pill" style="font-size:11px">${rec.badge}</span>
+            </div>
+            <div class="farm-rec-desc">${rec.desc}</div>
+            <div class="farm-rec-crops">
+              ${rec.cropIds.map(cid => {
+                const c = getCrop(cid);
+                return `<span class="usable-crop-pill"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" />${c.name}</span>`;
+              }).join('')}
+            </div>
+            <div class="farm-rec-actions">
+              <button type="button" class="btn ${rec.btnCls} btn-sm" data-apply-rec="${idx}">${rec.actionLabel}</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+
+    slot.querySelectorAll('[data-apply-rec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = recs[parseInt(btn.dataset.applyRec, 10)];
+        if (rec) applyFarmRecommendation(rec.payload);
+      });
+    });
+  }
+
+  function matchesRecipeFilters(recipe, evalRes) {
+    const lv = state.recipeLevelFilter;
+    if (lv === 'simple' && !(typeof recipe.level === 'number' && recipe.level <= 4)) return false;
+    if (lv === 'sign' && !(typeof recipe.level === 'number' && recipe.level >= 5 && recipe.level <= 7)) return false;
+    if (lv === 'banquet' && !(typeof recipe.level === 'number' && recipe.level >= 8 && recipe.level <= 9)) return false;
+    if (lv === 'secret' && recipe.level !== 'secret') return false;
+    if (lv === 'feast' && recipe.level !== 'feast') return false;
+    if (lv === 'assorted' && recipe.level !== 'assorted') return false;
+
+    if (state.recipeQualityFilter !== 'all' && recipe.quality !== state.recipeQualityFilter) return false;
+    if (state.recipeBuffFilter !== 'all' && recipe.buffType !== state.recipeBuffFilter) return false;
+
+    const isPinned = (state.pinnedRecipeIds || []).includes(recipe.id);
+    if (state.recipeStatusFilter === 'ready' && !(evalRes.hasFarmIngs && evalRes.allFarmReady)) return false;
+    if (state.recipeStatusFilter === 'missing' && !(evalRes.hasFarmIngs && !evalRes.allFarmReady)) return false;
+    if (state.recipeStatusFilter === 'pinned' && !isPinned) return false;
+
+    const q = (state.recipeSearch || '').trim().toLowerCase();
+    if (q) {
+      const hay = [
+        recipe.name,
+        recipe.levelLabel,
+        recipe.tool,
+        recipe.buff,
+        recipe.source,
+        recipe.note,
+        ...(recipe.ingredients || []).map(i => {
+          const grp = INGREDIENT_GROUPS[i.name];
+          const cropNames = grp ? (grp.crops || []).map(cid => getCrop(cid).name).join(' ') : '';
+          const otherNames = grp ? (grp.others || []).join(' ') : '';
+          return `${i.name} ${cropNames} ${otherNames}`;
+        }),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function renderRecipesGridOnly() {
+    document.getElementById('recipe-tips-strip').innerHTML = RECIPE_TIPS.map(t => `<div class="crop-tip-item">🍳 ${t}</div>`).join('');
+    document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeLevelFilter));
+    document.querySelectorAll('#seg-recipe-quality .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeQualityFilter));
+    document.querySelectorAll('#seg-recipe-status .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeStatusFilter));
+    document.getElementById('sel-recipe-buff').value = state.recipeBuffFilter;
+
+    const pinnedSet = new Set(state.pinnedRecipeIds || []);
+    const matched = [];
+    for (const r of RECIPE_LIST) {
+      const ev = evaluateRecipeAgainstBag(r);
+      if (matchesRecipeFilters(r, ev)) matched.push({ r, ev });
+    }
+
+    document.getElementById('recipe-count-badge').textContent = `${matched.length} / ${RECIPE_LIST.length}`;
+    const grid = document.getElementById('recipes-grid');
+    if (matched.length === 0) {
+      grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1"><h3>🍳 没有符合筛选条件的菜谱</h3><p>试试清空搜索词或切换上方等级/状态筛选条件</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = matched.map(({ r, ev }) => {
+      const isPinned = pinnedSet.has(r.id);
+      const qLabel = r.quality === 'gold' ? '🟡 金菜' : (r.quality === 'purple' ? '🟣 紫菜' : '普通');
+
+      const ingsHtml = ev.slotResults.length > 0 ? ev.slotResults.map(s => {
+        const qTag = s.quality === 'gold' ? '【金】' : (s.quality === 'purple' ? '【紫】' : '');
+        const qtyTag = s.qty > 1 ? ` ×${s.qty}` : '';
+        let statusHtml = '<span class="ing-status-nonfarm">钓鱼/采集/商店</span>';
+        if (s.isFarmable) {
+          statusHtml = s.satisfied
+            ? `<span class="ing-status-ok">✅ 背包已有 ${s.totalStock}</span>`
+            : `<span class="ing-status-miss">⚠️ 缺 ${s.qty - s.totalStock}（有${s.totalStock}）</span>`;
+        }
+
+        // 展开每格全部可用具体食材（农田作物带真实裁剪图标 + 背包数量；非农田项带文字徽章）
+        const cropPills = (s.crops || []).map(cid => {
+          const c = getCrop(cid);
+          const have = getBagQty(cid, s.quality);
+          const cls = s.isFarmable ? (have >= s.qty ? 'has-it' : (have > 0 ? '' : 'lack-it')) : '';
+          return `<span class="usable-crop-pill ${cls}"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" />${c.name}${s.isFarmable ? `(${qualityShortLabel(s.quality)}:${have})` : ''}</span>`;
+        }).join('');
+        const otherPills = (s.others || []).map(o => `<span class="usable-other-pill">${o}</span>`).join('');
+        const purpleWarn = (s.quality !== 'normal' && s.grp && s.grp.purpleOnlyCrops && (s.grp.others || []).length > 0)
+          ? `<span style="font-size:10px;color:var(--violet);font-weight:700">※仅地里作物可变${qualityShortLabel(s.quality)}，果树不可</span>` : '';
+
+        return `
+          <div class="ing-slot-box iq-${s.quality}">
+            <div class="ing-slot-top">
+              <span>${s.name}${qTag}${qtyTag}</span>
+              ${statusHtml}
+            </div>
+            <div class="ing-usable-row">${cropPills}${otherPills}${purpleWarn}</div>
+          </div>`;
+      }).join('') : `<div class="ing-slot-box"><div class="ing-slot-top"><span>${r.note || '大宴席系列菜谱'}</span></div></div>`;
+
+      return `
+        <article class="recipe-card rq-${r.quality} ${isPinned ? 'is-pinned' : ''}">
+          <div class="recipe-card-head">
+            <div class="recipe-title-col">
+              <div class="recipe-title-row">
+                <span class="recipe-name">${r.name}</span>
+                <span class="q-badge q-${r.quality}">${qLabel}</span>
+                <span class="meta-pill" style="font-size:10.5px;padding:1px 7px">${r.levelLabel}</span>
+              </div>
+              <div class="recipe-meta-row">
+                <span>🍳 ${r.tool}</span>
+                ${r.stamina > 0 ? `<span class="stamina-badge">⚡ +${r.stamina} 力气</span>` : ''}
+                ${r.buff ? `<span class="buff-badge">✨ ${r.buff}</span>` : ''}
+                ${r.source ? `<span class="meta-pill" style="font-size:10.5px;padding:1px 7px">🎁 ${r.source}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" class="pin-btn ${isPinned ? 'pinned' : ''}" data-pin-recipe="${r.id}">
+              ${isPinned ? '★ 已备菜' : '☆ 备菜'}
+            </button>
+          </div>
+          <div class="recipe-ings-list">${ingsHtml}</div>
+          ${r.note && ev.slotResults.length > 0 ? `<div class="recipe-note-foot">💡 ${r.note}</div>` : ''}
+        </article>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-pin-recipe]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rid = btn.dataset.pinRecipe;
+        if (!state.pinnedRecipeIds) state.pinnedRecipeIds = [];
+        const idx = state.pinnedRecipeIds.indexOf(rid);
+        if (idx >= 0) state.pinnedRecipeIds.splice(idx, 1);
+        else state.pinnedRecipeIds.push(rid);
+        saveLocal();
+        renderRecipeGapAndRecommendations();
+        renderRecipesGridOnly();
+      });
+    });
+  }
+
+  function renderRecipesTab() {
+    renderBagInventoryGrid();
+    renderRecipeGapAndRecommendations();
+    renderRecipesGridOnly();
+  }
+
   // ==================== 2x 高清 PNG 导出（支持多片鲜花 & 多片农田！） ====================
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -1953,6 +2520,68 @@
       b.addEventListener('click', () => { state.cropRefFilter = b.dataset.val; renderCropRefTable(); });
     });
 
+    // Tab 3 菜谱攻略 & 背包素材 & 缺料推荐事件
+    document.getElementById('btn-toggle-bag').addEventListener('click', () => {
+      state.bagCollapsed = !state.bagCollapsed;
+      saveLocal();
+      renderBagInventoryGrid();
+    });
+    document.getElementById('btn-clear-bag').addEventListener('click', () => {
+      state.bagCrops = {};
+      saveLocal();
+      renderRecipesTab();
+      showToast('已清空背包作物库存');
+    });
+    document.getElementById('btn-pin-purple-core').addEventListener('click', () => {
+      const coreNames = ['外婆菜饭', '时蔬烧烤派对', '三色果米糕', '三色蔬焗饭', '鱼蔬大拉面', '握鱼大手卷', '火龙果芒酪酪', '蓝莓厚乳松饼'];
+      state.pinnedRecipeIds = RECIPE_LIST.filter(r => coreNames.includes(r.name)).map(r => r.id);
+      saveLocal();
+      renderRecipeGapAndRecommendations();
+      renderRecipesGridOnly();
+      showToast(`⭐ 已一键勾选 ${state.pinnedRecipeIds.length} 道常用紫菜刚需`);
+    });
+    document.getElementById('btn-pin-lv9-gold').addEventListener('click', () => {
+      state.pinnedRecipeIds = RECIPE_LIST.filter(r => r.level === 9).map(r => r.id);
+      saveLocal();
+      renderRecipeGapAndRecommendations();
+      renderRecipesGridOnly();
+      showToast(`👑 已一键勾选全部 ${state.pinnedRecipeIds.length} 道 9 级梦幻金菜`);
+    });
+    document.getElementById('btn-clear-pins').addEventListener('click', () => {
+      state.pinnedRecipeIds = [];
+      saveLocal();
+      renderRecipeGapAndRecommendations();
+      renderRecipesGridOnly();
+      showToast('已清空备菜清单');
+    });
+
+    const inpRecSearch = document.getElementById('inp-recipe-search');
+    const btnClearSearch = document.getElementById('btn-clear-recipe-search');
+    inpRecSearch.addEventListener('input', () => {
+      state.recipeSearch = inpRecSearch.value;
+      btnClearSearch.classList.toggle('hidden', !state.recipeSearch);
+      renderRecipesGridOnly();
+    });
+    btnClearSearch.addEventListener('click', () => {
+      state.recipeSearch = '';
+      inpRecSearch.value = '';
+      btnClearSearch.classList.add('hidden');
+      renderRecipesGridOnly();
+    });
+    document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => {
+      b.addEventListener('click', () => { state.recipeLevelFilter = b.dataset.val; renderRecipesGridOnly(); });
+    });
+    document.querySelectorAll('#seg-recipe-quality .seg-btn').forEach(b => {
+      b.addEventListener('click', () => { state.recipeQualityFilter = b.dataset.val; renderRecipesGridOnly(); });
+    });
+    document.querySelectorAll('#seg-recipe-status .seg-btn').forEach(b => {
+      b.addEventListener('click', () => { state.recipeStatusFilter = b.dataset.val; renderRecipesGridOnly(); });
+    });
+    document.getElementById('sel-recipe-buff').addEventListener('change', e => {
+      state.recipeBuffFilter = e.target.value;
+      renderRecipesGridOnly();
+    });
+
     // 导出与弹窗
     document.getElementById('btn-export-flower-png').addEventListener('click', exportFlowerPNG);
     document.getElementById('btn-export-crop-png').addEventListener('click', exportCropPNG);
@@ -1967,6 +2596,7 @@
     catch (_) {
       document.getElementById('tab-crops').classList.add('hidden');
       document.getElementById('tab-flowers').classList.add('hidden');
+      document.getElementById('tab-recipes').classList.add('hidden');
       document.getElementById('tab-island').classList.add('hidden');
       document.getElementById('boot-error').classList.remove('hidden');
       return;

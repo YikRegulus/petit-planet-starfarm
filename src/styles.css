@@ -92,7 +92,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .brand-area { display: flex; align-items: center; gap: 11px; }
@@ -125,9 +125,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   background: transparent;
   color: var(--text-sub);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 7px 15px;
+  padding: 6px 11px;
   border-radius: 10px;
   cursor: pointer;
   display: inline-flex;
@@ -140,6 +140,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .nav-tab.active[data-tab="flowers"] { background: #fff; color: var(--rose); box-shadow: 0 3px 10px rgba(214, 69, 118, 0.16); }
 .nav-tab.active[data-tab="island"]  { background: #fff; color: var(--violet); box-shadow: 0 3px 10px rgba(120, 72, 204, 0.16); }
 .nav-tab.active[data-tab="crops"]   { background: #fff; color: var(--emerald); box-shadow: 0 3px 10px rgba(30, 142, 98, 0.16); }
+.nav-tab.active[data-tab="recipes"] { background: #fff; color: var(--coral); box-shadow: 0 3px 10px rgba(224, 90, 60, 0.18); }
 
 .nav-badge {
   display: inline-flex;
@@ -180,6 +181,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .section-card.accent-violet  { border-top-color: var(--violet); }
 .section-card.accent-emerald { border-top-color: var(--emerald); }
 .section-card.accent-amber   { border-top-color: var(--amber); }
+.section-card.accent-coral   { border-top-color: var(--coral); }
 
 .panel-head {
   display: flex;
@@ -226,6 +228,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .btn-soft-violet { background: var(--violet-soft); border-color: #D7C2F7; color: var(--violet); }
 .btn-soft-violet:hover { background: #E9DDFC; }
+.btn-soft-amber { background: var(--amber-soft); border-color: #F0CA86; color: #9C5300; }
+.btn-soft-amber:hover { background: #FCECC8; }
+.btn-coral { background: linear-gradient(135deg, #EC6B4C, #D44C2D); color: #fff; box-shadow: 0 4px 12px rgba(224, 90, 60, 0.24); }
+.btn-coral:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: #F5C3C8; }
 .btn-soft-danger:hover { background: #FADCE0; }
 .btn-ghost { background: transparent; color: var(--text-sub); }
@@ -1208,6 +1214,311 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .rule-card code { background: #E9EEF6; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--indigo); }
 
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1E2430; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 200; box-shadow: 0 8px 22px rgba(20, 28, 44, 0.25); }
+
+/* ==================== TAB 3：菜谱攻略 · 背包素材库存 · 缺料推荐种田 ==================== */
+.bag-crops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px;
+}
+.bag-crop-card {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.14s, background 0.14s;
+}
+.bag-crop-card.has-stock {
+  background: #fff;
+  border-color: var(--border-strong);
+}
+.bag-crop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.bag-crop-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.bag-tier-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.bag-tier-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 3px;
+}
+.bag-tier-box.t-normal { border-color: #BFE0D1; background: #F7FCF9; }
+.bag-tier-box.t-purple { border-color: #D7C2F7; background: #FAF7FF; }
+.bag-tier-box.t-gold   { border-color: #F0CA86; background: #FFFBF0; }
+.bag-tier-lbl { font-size: 10px; font-weight: 800; color: var(--text-sub); }
+.bag-tier-box.t-normal .bag-tier-lbl { color: var(--emerald-dark); }
+.bag-tier-box.t-purple .bag-tier-lbl { color: var(--violet); }
+.bag-tier-box.t-gold   .bag-tier-lbl { color: #9C5300; }
+.bag-tier-inp {
+  width: 100%;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+.bag-tier-box:focus-within { box-shadow: 0 0 0 2px rgba(68, 88, 176, 0.25); }
+
+/* 缺料诊断与推荐种植卡 */
+.gap-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+.gap-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.gap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.gap-chip.q-gold   { border-color: #E8AE38; background: var(--amber-soft); color: #8A4A00; }
+.gap-chip.q-purple { border-color: #B992EC; background: var(--violet-soft); color: #54289E; }
+.gap-chip.q-normal { border-color: #9DD6BC; background: var(--emerald-soft); color: #146342; }
+
+.farm-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.farm-rec-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--emerald);
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+}
+.farm-rec-card.rec-gold   { border-left-color: var(--amber); }
+.farm-rec-card.rec-purple { border-left-color: var(--violet); }
+.farm-rec-card.rec-both   { border-left-color: var(--coral); }
+.farm-rec-title { font-size: 14.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.farm-rec-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.5; }
+.farm-rec-crops { display: flex; flex-wrap: wrap; gap: 6px; }
+.farm-rec-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+
+/* 菜谱搜索与筛选 */
+.recipe-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 280px;
+  flex: 0 1 340px;
+}
+.recipe-search-input {
+  width: 100%;
+  padding: 8px 30px 8px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+}
+.recipe-search-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(224, 90, 60, 0.12); }
+.recipe-search-clear {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: #EFF2F7;
+  color: var(--text-sub);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 11px;
+}
+.recipe-filters-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+}
+.seg-wrap { flex-wrap: wrap; }
+.clean-select {
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 菜谱卡片网格 */
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 12px;
+}
+.recipe-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-top: 3.5px solid #C8D2E1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 3px 12px rgba(24, 34, 56, 0.04);
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.recipe-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-hover); }
+.recipe-card.rq-purple { border-top-color: var(--violet); }
+.recipe-card.rq-gold   { border-top-color: var(--amber); }
+.recipe-card.is-pinned { box-shadow: 0 0 0 2px rgba(224, 90, 60, 0.35), var(--shadow-card); }
+
+.recipe-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recipe-title-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.recipe-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.recipe-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
+.recipe-meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-sub); }
+.q-badge { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; }
+.q-badge.q-normal { background: #EEF2F7; color: var(--text-sub); }
+.q-badge.q-purple { background: var(--violet-soft); color: var(--violet); }
+.q-badge.q-gold   { background: var(--amber-soft); color: #9C5300; }
+.buff-badge { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald-dark); }
+.stamina-badge { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); }
+
+.pin-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-sub);
+  border-radius: 9px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pin-btn:hover { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+.pin-btn.pinned { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+.recipe-ings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ing-slot-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ing-slot-box.iq-purple { background: #FAF7FF; border-color: #D7C2F7; }
+.ing-slot-box.iq-gold   { background: #FFFBF0; border-color: #F0CA86; }
+.ing-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ing-status-ok { font-size: 11px; font-weight: 800; color: var(--emerald-dark); }
+.ing-status-miss { font-size: 11px; font-weight: 800; color: var(--danger); }
+.ing-status-nonfarm { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+.ing-usable-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.usable-crop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.usable-crop-pill.has-it { border-color: #9DD6BC; background: #EFFBF4; color: #146342; }
+.usable-crop-pill.lack-it { border-color: #F5C3C8; background: #FFF5F6; color: #A62634; }
+.usable-other-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #EFF2F7;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.recipe-note-foot {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
 
 @media (max-width: 960px) {
   .kpi-grid, .goal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

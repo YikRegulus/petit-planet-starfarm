@@ -28,6 +28,7 @@
         <nav class="main-nav" aria-label="主功能切换">
           <button class="nav-tab active" data-tab="crops">🌾 农田排阵 &amp; 作物速查</button>
           <button class="nav-tab" data-tab="flowers">🌸 鲜花杂交排阵</button>
+          <button class="nav-tab" data-tab="recipes">🍳 菜谱攻略 &amp; 缺料配种</button>
           <button class="nav-tab" data-tab="island">🗺️ 全岛花圃总控台 <span id="island-active-badge" class="nav-badge">0</span></button>
         </nav>
 
@@ -146,6 +147,101 @@
 
       <!-- 5. 各独立纯净花区（支持多片渲染） -->
       <section id="zones-container" class="zones-stack"></section>
+    </main>
+
+    <!-- ==================== TAB 3：菜谱攻略 & 缺料配种 ==================== -->
+    <main id="tab-recipes" class="container hidden">
+      <!-- A. 背包作物素材录入 -->
+      <section class="section-card accent-amber">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🎒 背包作物素材库存（16 种农作物 · 普通 / 紫 / 金）</h2>
+            <p class="panel-desc">录入背包现有的普通、紫品质（丰硕/奇异）与金品质（果王）作物数量，下方菜谱自动标记<strong>可做/缺料</strong>并推荐最优种田方案。</p>
+          </div>
+          <div class="ctrl-row">
+            <span id="bag-summary-pill" class="meta-pill">已录入 0 株</span>
+            <button id="btn-toggle-bag" class="btn btn-outline btn-xs">收起背包 ▴</button>
+            <button id="btn-clear-bag" class="btn btn-soft-danger btn-xs">清空库存</button>
+          </div>
+        </div>
+        <div id="bag-crops-grid" class="bag-crops-grid"></div>
+      </section>
+
+      <!-- B. 缺失作物分析 & 一键推荐农田种植方案 -->
+      <section class="section-card accent-emerald">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🚜 缺料诊断 &amp; 推荐农田种植方案</h2>
+            <p class="panel-desc">勾选下方想做的菜加入<strong>⭐ 备菜清单</strong>可精准算缺口；未勾选时默认按全菜谱高需求紫色作物自动扫描缺口。</p>
+          </div>
+          <div class="ctrl-row">
+            <button id="btn-pin-purple-core" class="btn btn-soft-emerald btn-xs">⭐ 一键选常用紫菜刚需 (8道)</button>
+            <button id="btn-pin-lv9-gold" class="btn btn-soft-amber btn-xs">👑 一键选全 9 级金菜 (17道)</button>
+            <button id="btn-clear-pins" class="btn btn-ghost btn-xs">清空备菜</button>
+          </div>
+        </div>
+        <div id="recipe-gap-panel"></div>
+      </section>
+
+      <!-- C. 全 154 道菜谱图鉴（每道菜展开全部可用具体食材） -->
+      <section class="section-card accent-coral">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📖 全公测菜谱图鉴 &amp; 食材可用明细（<span id="recipe-count-badge">154</span> 道）</h2>
+            <p class="panel-desc">每道菜自动展开泛类食材（如谷物 / 红绿黄蓝水果 / 蔬菜）的<strong>全部可用具体作物</strong>，并实时对照你的背包库存。</p>
+          </div>
+          <div class="recipe-search-wrap">
+            <input id="inp-recipe-search" type="text" class="recipe-search-input" placeholder="🔍 搜菜名 / 食材 / 友邻（如：甜瓜、云果、翻土）" />
+            <button id="btn-clear-recipe-search" class="recipe-search-clear hidden" title="清空搜索">✕</button>
+          </div>
+        </div>
+
+        <div id="recipe-tips-strip" class="crop-tips-strip"></div>
+
+        <div class="recipe-filters-stack">
+          <div class="ctrl-row">
+            <span class="ctrl-label">📂 等级/系列：</span>
+            <div class="seg-control seg-wrap" id="seg-recipe-level">
+              <button class="seg-btn active" data-val="all">全部</button>
+              <button class="seg-btn" data-val="simple">LV.1~4 简单</button>
+              <button class="seg-btn" data-val="sign">LV.5~7 招牌</button>
+              <button class="seg-btn" data-val="banquet">LV.8~9 宴客</button>
+              <button class="seg-btn" data-val="secret">秘制菜 (18)</button>
+              <button class="seg-btn" data-val="feast">奇迹盛宴 (8)</button>
+              <button class="seg-btn" data-val="assorted">什锦系列 (9)</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">✨ 品质与状态：</span>
+            <div class="seg-control" id="seg-recipe-quality">
+              <button class="seg-btn active" data-val="all">全部品质</button>
+              <button class="seg-btn" data-val="normal">普通</button>
+              <button class="seg-btn" data-val="purple">🟣 紫菜</button>
+              <button class="seg-btn" data-val="gold">🟡 金菜</button>
+            </div>
+            <div class="seg-control" id="seg-recipe-status">
+              <button class="seg-btn active" data-val="all">全部状态</button>
+              <button class="seg-btn" data-val="ready">✅ 作物够做</button>
+              <button class="seg-btn" data-val="missing">⚠️ 缺作物</button>
+              <button class="seg-btn" data-val="pinned">⭐ 备菜清单</button>
+            </div>
+            <label class="compact-input-wrap" style="padding:3px 9px">
+              <span>⚡ 特效</span>
+              <select id="sel-recipe-buff" class="clean-select">
+                <option value="all">全部特效</option>
+                <option value="大力播洒">大力播洒（浇水）</option>
+                <option value="快速翻土">快速翻土（种地）</option>
+                <option value="大力敲伐">大力敲伐（砍树挖矿）</option>
+                <option value="钓鱼之力">钓鱼之力</option>
+                <option value="轻盈潜行">轻盈潜行（捉虫赶海）</option>
+                <option value="快乐传递">快乐传递</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="recipes-grid" class="recipes-grid"></div>
+      </section>
     </main>
 
     <!-- ==================== TAB 2：全岛花圃总控台 ==================== -->

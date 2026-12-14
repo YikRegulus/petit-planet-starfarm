@@ -1,0 +1,4383 @@
+{
+  "version": "2026-12-13 v1.0",
+  "tips": [
+    "公测防坑：未达升级条件但烹饪经验已满时，溢出经验不会累计到下一级，前 5 天不建议盲目猛解新菜谱。",
+    "紫水果只能靠农田种出丰硕/奇异的「火龙果、草莓、菠萝、甜瓜、蓝莓」，果树上摘的苹果/芒果等不能变紫！",
+    "易错分类：甜瓜、草莓属于水果，辣椒属于蔬菜；蓝色水果 = 蓝莓，黄色蔬菜 = 土豆/大蒜。",
+    "自由烹饪捷径：对应品质鱼 + 白花可出珍稀/梦幻什锦；榨汁机用紫/金贝类可出珍稀/梦幻什锦饮。"
+  ],
+  "ingredientGroups": {
+    "谷物": {
+      "crops": [
+        "wheat",
+        "rice",
+        "corn"
+      ],
+      "others": [],
+      "note": "小麦、水稻、玉米均可（需紫/金时用对应品质丰硕/奇异/果王）"
+    },
+    "水果": {
+      "crops": [
+        "dragonfruit",
+        "strawberry",
+        "pineapple",
+        "melon",
+        "blueberry"
+      ],
+      "others": [
+        "苹果",
+        "芒果",
+        "李子",
+        "牛油果",
+        "仙人掌果",
+        "百香果"
+      ],
+      "purpleOnlyCrops": true,
+      "note": "普通品质可用任意地里水果或果树果实；紫/金品质只能用地里种出的火龙果、草莓、菠萝、甜瓜、蓝莓（果树不可变紫！）"
+    },
+    "红色水果": {
+      "crops": [
+        "dragonfruit",
+        "strawberry"
+      ],
+      "others": [
+        "苹果"
+      ],
+      "purpleOnlyCrops": true,
+      "note": "普通可用火龙果/草莓/苹果；紫/金只能用火龙果或草莓"
+    },
+    "黄色水果": {
+      "crops": [
+        "pineapple"
+      ],
+      "others": [
+        "芒果",
+        "仙人掌果"
+      ],
+      "purpleOnlyCrops": true,
+      "note": "普通可用菠萝/芒果/仙人掌果；紫/金唯一农田来源为菠萝"
+    },
+    "绿色水果": {
+      "crops": [
+        "melon"
+      ],
+      "others": [],
+      "purpleOnlyCrops": true,
+      "note": "唯一来源：甜瓜"
+    },
+    "蓝色水果": {
+      "crops": [
+        "blueberry"
+      ],
+      "others": [],
+      "purpleOnlyCrops": true,
+      "note": "唯一来源：蓝莓（沐雪季解锁）"
+    },
+    "蔬菜": {
+      "crops": [
+        "chili",
+        "garlic",
+        "potato",
+        "carrot",
+        "cucumber",
+        "cabbage",
+        "eggplant",
+        "tomato"
+      ],
+      "others": [
+        "竹笋"
+      ],
+      "note": "8 种农田蔬菜或竹笋均可（需紫/金时用对应品质奇异/丰硕/果王）"
+    },
+    "红色蔬菜": {
+      "crops": [
+        "chili",
+        "tomato"
+      ],
+      "others": [],
+      "note": "辣椒（1天熟）或番茄（2天3茬）"
+    },
+    "绿色蔬菜": {
+      "crops": [
+        "cabbage"
+      ],
+      "others": [
+        "竹笋"
+      ],
+      "note": "卷心菜或竹笋"
+    },
+    "黄色蔬菜": {
+      "crops": [
+        "potato",
+        "garlic"
+      ],
+      "others": [],
+      "note": "土豆（2天3茬）或大蒜（1天熟）"
+    },
+    "水果/鲜花": {
+      "crops": [
+        "dragonfruit",
+        "strawberry",
+        "pineapple",
+        "melon",
+        "blueberry"
+      ],
+      "others": [
+        "苹果",
+        "芒果",
+        "李子",
+        "任意鲜花"
+      ],
+      "note": "任意水果或鲜花均可"
+    },
+    "海鲜": {
+      "crops": [],
+      "others": [
+        "虾类",
+        "蟹类",
+        "贝类",
+        "龙虾",
+        "海胆"
+      ],
+      "note": "赶海获取的海岸生物（虾/蟹/贝/龙虾/海胆）"
+    },
+    "鱼类": {
+      "crops": [],
+      "others": [
+        "淡水鱼",
+        "海鱼"
+      ],
+      "note": "任意钓鱼获取的淡水鱼或海鱼"
+    },
+    "淡水鱼": {
+      "crops": [],
+      "others": [
+        "淡水鱼"
+      ],
+      "note": "河/湖钓取的淡水鱼"
+    },
+    "海鱼": {
+      "crops": [],
+      "others": [
+        "海鱼"
+      ],
+      "note": "海边钓取的海鱼"
+    },
+    "荤菜": {
+      "crops": [],
+      "others": [
+        "肉",
+        "鱼类",
+        "海鲜",
+        "蛋"
+      ],
+      "note": "任意肉/鱼/海鲜/蛋类荤食材"
+    },
+    "素菜/荤菜": {
+      "crops": [
+        "wheat",
+        "rice",
+        "chili",
+        "garlic",
+        "dragonfruit",
+        "potato",
+        "carrot",
+        "cucumber",
+        "pineapple",
+        "cabbage",
+        "melon",
+        "strawberry",
+        "corn",
+        "eggplant",
+        "tomato",
+        "blueberry"
+      ],
+      "others": [
+        "任意鱼类",
+        "任意海鲜",
+        "鲜花",
+        "蘑菇",
+        "果树果实",
+        "肉/蛋/奶"
+      ],
+      "note": "自由烹饪捷径：对应品质鱼 + 白花即可出对应品质什锦；榨汁机用紫/金贝类可出珍稀/梦幻什锦饮"
+    },
+    "稻米": {
+      "crops": [
+        "rice"
+      ],
+      "others": [],
+      "aliasOf": "rice",
+      "note": "即农田作物「水稻」"
+    },
+    "水稻": {
+      "crops": [
+        "rice"
+      ],
+      "others": [],
+      "aliasOf": "rice"
+    },
+    "小麦": {
+      "crops": [
+        "wheat"
+      ],
+      "others": [],
+      "aliasOf": "wheat"
+    },
+    "辣椒": {
+      "crops": [
+        "chili"
+      ],
+      "others": [],
+      "aliasOf": "chili"
+    },
+    "大蒜": {
+      "crops": [
+        "garlic"
+      ],
+      "others": [],
+      "aliasOf": "garlic"
+    },
+    "火龙果": {
+      "crops": [
+        "dragonfruit"
+      ],
+      "others": [],
+      "aliasOf": "dragonfruit"
+    },
+    "土豆": {
+      "crops": [
+        "potato"
+      ],
+      "others": [],
+      "aliasOf": "potato"
+    },
+    "胡萝卜": {
+      "crops": [
+        "carrot"
+      ],
+      "others": [],
+      "aliasOf": "carrot"
+    },
+    "黄瓜": {
+      "crops": [
+        "cucumber"
+      ],
+      "others": [],
+      "aliasOf": "cucumber"
+    },
+    "菠萝": {
+      "crops": [
+        "pineapple"
+      ],
+      "others": [],
+      "aliasOf": "pineapple"
+    },
+    "卷心菜": {
+      "crops": [
+        "cabbage"
+      ],
+      "others": [],
+      "aliasOf": "cabbage"
+    },
+    "甜瓜": {
+      "crops": [
+        "melon"
+      ],
+      "others": [],
+      "aliasOf": "melon"
+    },
+    "草莓": {
+      "crops": [
+        "strawberry"
+      ],
+      "others": [],
+      "aliasOf": "strawberry"
+    },
+    "玉米": {
+      "crops": [
+        "corn"
+      ],
+      "others": [],
+      "aliasOf": "corn"
+    },
+    "茄子": {
+      "crops": [
+        "eggplant"
+      ],
+      "others": [],
+      "aliasOf": "eggplant"
+    },
+    "番茄": {
+      "crops": [
+        "tomato"
+      ],
+      "others": [],
+      "aliasOf": "tomato"
+    },
+    "蓝莓": {
+      "crops": [
+        "blueberry"
+      ],
+      "others": [],
+      "aliasOf": "blueberry"
+    },
+    "螃蟹": {
+      "crops": [],
+      "others": [
+        "蟹类"
+      ],
+      "note": "赶海获取蟹类"
+    },
+    "蟹类": {
+      "crops": [],
+      "others": [
+        "蟹类"
+      ],
+      "note": "赶海获取蟹类"
+    },
+    "虾类": {
+      "crops": [],
+      "others": [
+        "虾类"
+      ],
+      "note": "赶海获取虾类"
+    },
+    "贝类": {
+      "crops": [],
+      "others": [
+        "贝类"
+      ],
+      "note": "赶海获取贝类"
+    },
+    "龙虾": {
+      "crops": [],
+      "others": [
+        "龙虾"
+      ],
+      "note": "赶海获取龙虾"
+    },
+    "海胆": {
+      "crops": [],
+      "others": [
+        "海胆"
+      ],
+      "note": "赶海获取海胆"
+    },
+    "蘑菇": {
+      "crops": [],
+      "others": [
+        "蘑菇"
+      ],
+      "note": "星球采集蘑菇"
+    },
+    "竹笋": {
+      "crops": [],
+      "others": [
+        "竹笋"
+      ],
+      "note": "竹林采集竹笋（归属绿色蔬菜）"
+    },
+    "鲜花": {
+      "crops": [],
+      "others": [
+        "任意鲜花"
+      ],
+      "note": "花圃采摘鲜花（紫品质需用紫花）"
+    },
+    "肉": {
+      "crops": [],
+      "others": [
+        "肉"
+      ],
+      "note": "商店购买或采集肉类"
+    },
+    "蛋": {
+      "crops": [],
+      "others": [
+        "蛋"
+      ],
+      "note": "商店购买或采集蛋类"
+    },
+    "鸡蛋": {
+      "crops": [],
+      "others": [
+        "蛋"
+      ],
+      "note": "商店购买或采集蛋类"
+    },
+    "奶": {
+      "crops": [],
+      "others": [
+        "奶"
+      ],
+      "note": "商店购买奶类"
+    },
+    "苹果": {
+      "crops": [],
+      "others": [
+        "苹果"
+      ],
+      "note": "果树采摘（仅普通品质）"
+    },
+    "芒果": {
+      "crops": [],
+      "others": [
+        "芒果"
+      ],
+      "note": "果树采摘（仅普通品质）"
+    },
+    "李子": {
+      "crops": [],
+      "others": [
+        "李子"
+      ],
+      "note": "果树采摘（仅普通品质）"
+    },
+    "牛油果": {
+      "crops": [],
+      "others": [
+        "牛油果"
+      ],
+      "note": "果树采摘（仅普通品质）"
+    },
+    "仙人掌果": {
+      "crops": [],
+      "others": [
+        "仙人掌果"
+      ],
+      "note": "仙人掌采摘（仅普通品质）"
+    },
+    "百香果": {
+      "crops": [],
+      "others": [
+        "百香果"
+      ],
+      "note": "星海/特殊果树采摘（9级梦幻百香溢满杯需金百香果）"
+    }
+  },
+  "recipes": [
+    {
+      "id": "r001",
+      "name": "馥郁瓜果茶",
+      "quality": "normal",
+      "level": 1,
+      "levelLabel": "LV.01",
+      "tool": "煮锅",
+      "stamina": 30,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r002",
+      "name": "和煦花果茶",
+      "quality": "normal",
+      "level": 1,
+      "levelLabel": "LV.01",
+      "tool": "煮锅",
+      "stamina": 30,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果/鲜花",
+          "quality": "normal"
+        },
+        {
+          "name": "鲜花",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r003",
+      "name": "菌菇汤",
+      "quality": "normal",
+      "level": 1,
+      "levelLabel": "LV.01",
+      "tool": "煮锅",
+      "stamina": 30,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r004",
+      "name": "天然沙拉",
+      "quality": "normal",
+      "level": 1,
+      "levelLabel": "LV.01",
+      "tool": "煮锅",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果/鲜花",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r005",
+      "name": "时鱼汤",
+      "quality": "normal",
+      "level": 1,
+      "levelLabel": "LV.01",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r006",
+      "name": "蒸海鲜",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        },
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r007",
+      "name": "谷物粥",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r008",
+      "name": "炒蟹贝",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蟹类",
+          "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r009",
+      "name": "靓仔鱼虾汤",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "quality": "normal"
+        },
+        {
+          "name": "虾类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r010",
+      "name": "菌菇鲜鱼羹",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r011",
+      "name": "海鲜粥",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r012",
+      "name": "汤汁番茄鱼",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "淡水鱼",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r013",
+      "name": "鲜果叻沙海鲜",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r014",
+      "name": "海胆龙虾汤",
+      "quality": "normal",
+      "level": 2,
+      "levelLabel": "LV.02",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "海胆",
+          "quality": "normal"
+        },
+        {
+          "name": "龙虾",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r015",
+      "name": "炒鲜蔬",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r016",
+      "name": "番茄龙虾汤",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "龙虾",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r017",
+      "name": "乡野粥",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r018",
+      "name": "拾贝粥",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "贝类",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r019",
+      "name": "果香鱼壶",
+      "quality": "purple",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r020",
+      "name": "海鲜大铺面",
+      "quality": "purple",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "轻盈潜行 一阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r021",
+      "name": "暖暖阳汤面",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r022",
+      "name": "乡蔬小麦面",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "煮锅",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r023",
+      "name": "绚烂果汁",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "榨汁机",
+      "stamina": 30,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r024",
+      "name": "恬恬米果酿",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r025",
+      "name": "青蔬果汁",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r026",
+      "name": "甘蔬米酪",
+      "quality": "normal",
+      "level": 3,
+      "levelLabel": "LV.03",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r027",
+      "name": "肉饼煎蛋",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r028",
+      "name": "胡萝卜炖肉",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 50,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "胡萝卜",
+          "quality": "purple"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r029",
+      "name": "菠萝烩饭",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "菠萝",
+          "quality": "purple"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r030",
+      "name": "蒜山土豆泥",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quality": "purple"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r031",
+      "name": "沁凉水果面",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r032",
+      "name": "四时蔬果汤",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "煮锅",
+      "stamina": 50,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "purple"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r033",
+      "name": "绵绵麦奶",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "榨汁机",
+      "stamina": 50,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r034",
+      "name": "花果罐罐奶",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "水果/鲜花",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r035",
+      "name": "烈火萝萝",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "胡萝卜",
+          "quality": "normal"
+        },
+        {
+          "name": "菠萝",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r036",
+      "name": "果酥烤鱼",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r037",
+      "name": "菠香烤鱼串",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "菠萝",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r038",
+      "name": "鱼香焗饭",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r039",
+      "name": "蔬风烤鱼",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r040",
+      "name": "海烩焗饭",
+      "quality": "purple",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "轻盈潜行 一阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "purple"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r041",
+      "name": "炽汁多果烤串",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 30,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r042",
+      "name": "麦烘蛋糕",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r043",
+      "name": "烤米布丁",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r044",
+      "name": "番茄烤薯饼",
+      "quality": "normal",
+      "level": 4,
+      "levelLabel": "LV.04",
+      "tool": "烤箱",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "土豆",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r045",
+      "name": "握鱼大手卷",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r046",
+      "name": "晶彩蒸鱼饭",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "钓鱼之力 二阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "quality": "purple"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r047",
+      "name": "裹裹虾炸鱼",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "虾类",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r048",
+      "name": "恰卡贝羹",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "贝类",
+          "quality": "purple"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r049",
+      "name": "莎莎酱辣卷饼",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "辣椒",
+          "quality": "purple"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r050",
+      "name": "鱼蔬大拉面",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r051",
+      "name": "漫香果麦奶",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "榨汁机",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r052",
+      "name": "禾夏米麦奶",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "榨汁机",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r053",
+      "name": "多彩萃蔬汁",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "榨汁机",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "红色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "绿色蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "黄色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r054",
+      "name": "珍蔬麦饮",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "榨汁机",
+      "stamina": 70,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r055",
+      "name": "炙鱼烤虾贝",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "quality": "purple"
+        },
+        {
+          "name": "虾类",
+          "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r056",
+      "name": "番茄炸鱼披萨",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 60,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r057",
+      "name": "海岸风情烤串",
+      "quality": "purple",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "轻盈潜行 一阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "purple"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r058",
+      "name": "蘑菇果蔬烤串",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r059",
+      "name": "香米糕",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 50,
+      "buff": "快乐传递 一阶",
+      "buffType": "快乐传递",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r060",
+      "name": "果味爆米花",
+      "quality": "normal",
+      "level": 5,
+      "levelLabel": "LV.05",
+      "tool": "烤箱",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "玉米",
+          "quality": "normal"
+        },
+        {
+          "name": "红色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "黄色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r061",
+      "name": "甜瓜珍色花茶",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "甜瓜",
+          "quality": "normal"
+        },
+        {
+          "name": "鲜花",
+          "quality": "purple"
+        },
+        {
+          "name": "甜瓜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r062",
+      "name": "满满大烩菜",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "玉米",
+          "quality": "purple"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r063",
+      "name": "花香蜜瓜派",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "甜瓜",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "鲜花",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r064",
+      "name": "鲜笃鱼汤",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "钓鱼之力 一阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "鱼类",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r065",
+      "name": "珍蟹腌笃鲜",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "蟹类",
+          "quality": "purple"
+        },
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r066",
+      "name": "茄茄擂辣饭",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "茄子",
+          "quality": "purple"
+        },
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r067",
+      "name": "健康金玉沙拉",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "黄瓜",
+          "quality": "purple"
+        },
+        {
+          "name": "卷心菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r068",
+      "name": "无敌卷心脆汤锅",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "卷心菜",
+          "quality": "purple"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "大蒜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r069",
+      "name": "辣龙虾过海",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "轻盈潜行 二阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        },
+        {
+          "name": "龙虾",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r070",
+      "name": "禾夏果米酿",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "榨汁机",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "苹果",
+          "quality": "normal"
+        },
+        {
+          "name": "李子",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r071",
+      "name": "禾夏果一杯",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "榨汁机",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "苹果",
+          "quality": "normal"
+        },
+        {
+          "name": "李子",
+          "quality": "normal"
+        },
+        {
+          "name": "甜瓜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r072",
+      "name": "莓莓花乳",
+      "quality": "purple",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "榨汁机",
+      "stamina": 60,
+      "buff": "快乐传递 一阶",
+      "buffType": "快乐传递",
+      "ingredients": [
+        {
+          "name": "草莓",
+          "quality": "purple"
+        },
+        {
+          "name": "鲜花",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r073",
+      "name": "塔法果一杯",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "榨汁机",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "仙人掌果",
+          "quality": "normal"
+        },
+        {
+          "name": "牛油果",
+          "quality": "normal"
+        },
+        {
+          "name": "芒果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r074",
+      "name": "草莓奶蛋糕",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "烤箱",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "草莓",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r075",
+      "name": "田园蔬荟披萨",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "烤箱",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "黄瓜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r076",
+      "name": "酥脆筋盒",
+      "quality": "normal",
+      "level": 6,
+      "levelLabel": "LV.06",
+      "tool": "烤箱",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "茄子",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r077",
+      "name": "果蔬沙拉",
+      "quality": "normal",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "黄瓜",
+          "quality": "normal"
+        },
+        {
+          "name": "胡萝卜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": "⚠ 友邻萨飞里反感雷区，切勿送给他"
+    },
+    {
+      "id": "r078",
+      "name": "刺锅海胆蒸蛋",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "轻盈潜行 一阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "海胆",
+          "quality": "purple"
+        },
+        {
+          "name": "蟹类",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r079",
+      "name": "梦幻锦绣香蔬宴",
+      "quality": "gold",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 140,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "gold"
+        },
+        {
+          "name": "鲜花",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r080",
+      "name": "梦幻三仙过海鱼",
+      "quality": "gold",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 130,
+      "buff": "钓鱼之力 三阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "quality": "gold"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "番茄",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r081",
+      "name": "番笋红宋汤",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "quality": "purple"
+        },
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "土豆",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r082",
+      "name": "莓果拌拌碗",
+      "quality": "normal",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "煮锅",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "火龙果",
+          "quality": "normal"
+        },
+        {
+          "name": "蓝莓",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r083",
+      "name": "火龙果芒酪酪",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "榨汁机",
+      "stamina": 60,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "火龙果",
+          "quality": "purple"
+        },
+        {
+          "name": "芒果",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r084",
+      "name": "美味海风披萨",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "烤箱",
+      "stamina": 110,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r085",
+      "name": "梦幻奇迹蒜龙虾",
+      "quality": "gold",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "烤箱",
+      "stamina": 140,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "quality": "gold"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "大蒜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r086",
+      "name": "蓝莓厚乳松饼",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "快速翻土 一阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "蓝莓",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r087",
+      "name": "蒜香流心奶面包",
+      "quality": "purple",
+      "level": 7,
+      "levelLabel": "LV.07",
+      "tool": "烤箱",
+      "stamina": 50,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "quality": "purple"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r088",
+      "name": "奇迹盛宴大锅炖",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：炖菜（全金大宴席菜谱）"
+    },
+    {
+      "id": "r089",
+      "name": "奇迹盛宴甜点塔",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：甜点（全金大宴席菜谱）"
+    },
+    {
+      "id": "r090",
+      "name": "奇迹盛宴大烤串",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：烧烤（全金大宴席菜谱）"
+    },
+    {
+      "id": "r091",
+      "name": "奇迹盛宴瓦罐汤",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：汤羹（全金大宴席菜谱）"
+    },
+    {
+      "id": "r092",
+      "name": "奇迹盛宴丰年饭",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：主食（全金大宴席菜谱）"
+    },
+    {
+      "id": "r093",
+      "name": "奇迹盛宴炸串碗",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：炸物（全金大宴席菜谱）"
+    },
+    {
+      "id": "r094",
+      "name": "奇迹盛宴极火炒",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：炒菜（全金大宴席菜谱）"
+    },
+    {
+      "id": "r095",
+      "name": "奇迹盛宴畅饮桶",
+      "quality": "gold",
+      "level": "feast",
+      "levelLabel": "奇迹盛宴",
+      "tool": "宴席",
+      "stamina": 0,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [],
+      "source": "奇迹盛宴",
+      "note": "对应分类：饮品（全金大宴席菜谱）"
+    },
+    {
+      "id": "r096",
+      "name": "鲜风龙虾锅",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 120,
+      "buff": "钓鱼之力 二阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "quality": "purple"
+        },
+        {
+          "name": "淡水鱼",
+          "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r097",
+      "name": "梦幻海岸虾鱼筵",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 170,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "虾类",
+          "quality": "gold"
+        },
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r098",
+      "name": "多果流彩捞饭",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 110,
+      "buff": "快乐传递 二阶",
+      "buffType": "快乐传递",
+      "ingredients": [
+        {
+          "name": "黄色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "绿色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "红色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r099",
+      "name": "梦幻双色升鱼筵",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 140,
+      "buff": "钓鱼之力 三阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "quality": "gold"
+        },
+        {
+          "name": "绿色蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "红色蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r100",
+      "name": "梦幻海贝海鲜烩",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "烤箱",
+      "stamina": 170,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "蟹类",
+          "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r101",
+      "name": "外婆菜饭",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 160,
+      "buff": "快速翻土 三阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "胡萝卜",
+          "quality": "normal"
+        },
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "卷心菜",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": "友邻「云果」最爱礼物之一，纯农作物高力气！"
+    },
+    {
+      "id": "r102",
+      "name": "梦幻鱼鲜寿司",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 180,
+      "buff": "钓鱼之力 三阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "gold"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r103",
+      "name": "梦幻海胆丛林筵",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 150,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "土豆",
+          "quality": "normal"
+        },
+        {
+          "name": "海胆",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r104",
+      "name": "梦幻蒜辣蟹肉煲",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 190,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "quality": "normal"
+        },
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蟹类",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r105",
+      "name": "树果一号派对",
+      "quality": "normal",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "榨汁机",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "芒果",
+          "quality": "normal"
+        },
+        {
+          "name": "李子",
+          "quality": "normal"
+        },
+        {
+          "name": "牛油果",
+          "quality": "normal"
+        },
+        {
+          "name": "苹果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r106",
+      "name": "梦幻水果烤虾拼盘",
+      "quality": "gold",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "烤箱",
+      "stamina": 120,
+      "buff": "轻盈潜行 二阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "gold"
+        },
+        {
+          "name": "虾类",
+          "quality": "normal"
+        },
+        {
+          "name": "虾类",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r107",
+      "name": "三色果米糕",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "烤箱",
+      "stamina": 100,
+      "buff": "大力播洒 二阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "水稻",
+          "quality": "purple"
+        },
+        {
+          "name": "绿色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "红色水果",
+          "quality": "normal"
+        },
+        {
+          "name": "黄色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r108",
+      "name": "三色蔬焗饭",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "烤箱",
+      "stamina": 110,
+      "buff": "大力播洒 二阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "水稻",
+          "quality": "purple"
+        },
+        {
+          "name": "绿色蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "红色蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "黄色蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r109",
+      "name": "时蔬烧烤派对",
+      "quality": "purple",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "烤箱",
+      "stamina": 100,
+      "buff": "快速翻土 三阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quality": "purple"
+        },
+        {
+          "name": "番茄",
+          "quality": "purple"
+        },
+        {
+          "name": "胡萝卜",
+          "quality": "purple"
+        },
+        {
+          "name": "黄瓜",
+          "quality": "purple"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r110",
+      "name": "年糕蔬菇面",
+      "quality": "normal",
+      "level": 8,
+      "levelLabel": "LV.08",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r111",
+      "name": "梦幻胡萝卜浓汤",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 170,
+      "buff": "快速翻土 三阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quality": "normal"
+        },
+        {
+          "name": "番茄",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "胡萝卜",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r112",
+      "name": "梦幻茄盏丸子宴",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 170,
+      "buff": "大力敲伐 三阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "茄子",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r113",
+      "name": "梦幻金玉满堂饭",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 170,
+      "buff": "快速翻土 三阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "水稻",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r114",
+      "name": "梦幻卷心仙春卷",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 160,
+      "buff": "钓鱼之力 三阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "卷心菜",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r115",
+      "name": "梦幻炝爆辣鲜饭",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 190,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "稻米",
+          "quality": "normal"
+        },
+        {
+          "name": "辣椒",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r116",
+      "name": "梦幻全家福塔可",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 180,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "虾类",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "normal"
+        },
+        {
+          "name": "玉米",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r117",
+      "name": "梦幻舒身沙拉",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 180,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        },
+        {
+          "name": "虾类",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "黄瓜",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r118",
+      "name": "梦幻百香溢满杯",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "榨汁机",
+      "stamina": 170,
+      "buff": "大力播洒 二阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "蓝莓",
+          "quality": "normal"
+        },
+        {
+          "name": "芒果",
+          "quality": "normal"
+        },
+        {
+          "name": "甜瓜",
+          "quality": "normal"
+        },
+        {
+          "name": "百香果",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r119",
+      "name": "梦幻甜瓜莓梦汁",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "榨汁机",
+      "stamina": 170,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "草莓",
+          "quality": "normal"
+        },
+        {
+          "name": "蓝莓",
+          "quality": "normal"
+        },
+        {
+          "name": "苹果",
+          "quality": "normal"
+        },
+        {
+          "name": "甜瓜",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r120",
+      "name": "梦幻草莓奶蛋糕",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 170,
+      "buff": "大力敲伐 三阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "草莓",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r121",
+      "name": "梦幻冲击土豆派",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 180,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        },
+        {
+          "name": "土豆",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r122",
+      "name": "梦幻流心菠萝挞",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 180,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "菠萝",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r123",
+      "name": "梦幻流心火蛋糕",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 180,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "火龙果",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r124",
+      "name": "梦幻麦千层汉堡",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 170,
+      "buff": "大力播洒 三阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "卷心菜",
+          "quality": "normal"
+        },
+        {
+          "name": "蛋",
+          "quality": "normal"
+        },
+        {
+          "name": "肉",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r125",
+      "name": "梦幻蒜蓉海鲜咖",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 170,
+      "buff": "轻盈潜行 三阶",
+      "buffType": "轻盈潜行",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "quality": "normal"
+        },
+        {
+          "name": "海鲜",
+          "quality": "normal"
+        },
+        {
+          "name": "蟹类",
+          "quality": "normal"
+        },
+        {
+          "name": "大蒜",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r126",
+      "name": "梦幻星莓漫游派",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "烤箱",
+      "stamina": 170,
+      "buff": "大力敲伐 三阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        },
+        {
+          "name": "贝类",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "蓝莓",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r127",
+      "name": "梦幻番茄汤汁面",
+      "quality": "gold",
+      "level": 9,
+      "levelLabel": "LV.09",
+      "tool": "煮锅",
+      "stamina": 190,
+      "buff": "快速翻土 三阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "番茄",
+          "quality": "gold"
+        }
+      ],
+      "source": "",
+      "note": ""
+    },
+    {
+      "id": "r128",
+      "name": "鲜莓慕雪蛋糕",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 90,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "草莓",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "玩家生日",
+      "note": ""
+    },
+    {
+      "id": "r129",
+      "name": "阳光菠萝蛋糕",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 90,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "菠萝",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "玩家生日",
+      "note": ""
+    },
+    {
+      "id": "r130",
+      "name": "原香醇麦蛋糕",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 90,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "玩家生日",
+      "note": ""
+    },
+    {
+      "id": "r131",
+      "name": "庆祝时刻蛋糕",
+      "quality": "normal",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 50,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "normal"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "友邻生日",
+      "note": ""
+    },
+    {
+      "id": "r132",
+      "name": "竹香苹果冰",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "煮锅",
+      "stamina": 60,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "purple"
+        }
+      ],
+      "source": "云果",
+      "note": ""
+    },
+    {
+      "id": "r133",
+      "name": "独角仙米面包",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "大力敲伐 一阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "quality": "purple"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "伊佐奇",
+      "note": ""
+    },
+    {
+      "id": "r134",
+      "name": "冬虫夏草煲",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "竹笋",
+          "quality": "normal"
+        },
+        {
+          "name": "蔬菜",
+          "quality": "purple"
+        }
+      ],
+      "source": "多杰朗",
+      "note": ""
+    },
+    {
+      "id": "r135",
+      "name": "卡拉红汁炖肉",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "快速翻土 二阶",
+      "buffType": "快速翻土",
+      "ingredients": [
+        {
+          "name": "荤菜",
+          "quality": "purple"
+        },
+        {
+          "name": "谷物",
+          "quality": "normal"
+        }
+      ],
+      "source": "哈佩诺",
+      "note": ""
+    },
+    {
+      "id": "r136",
+      "name": "露营方便烤鱼",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 90,
+      "buff": "钓鱼之力 二阶",
+      "buffType": "钓鱼之力",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "quality": "purple"
+        },
+        {
+          "name": "鱼类",
+          "quality": "normal"
+        }
+      ],
+      "source": "萨飞里",
+      "note": ""
+    },
+    {
+      "id": "r137",
+      "name": "百果甜甜圈",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "快乐传递 二阶",
+      "buffType": "快乐传递",
+      "ingredients": [
+        {
+          "name": "水果",
+          "quality": "purple"
+        },
+        {
+          "name": "小麦",
+          "quality": "normal"
+        }
+      ],
+      "source": "缇卡",
+      "note": ""
+    },
+    {
+      "id": "r138",
+      "name": "红穗绯桃包",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "红色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "蛮蛮",
+      "note": ""
+    },
+    {
+      "id": "r139",
+      "name": "云朵小饼干",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "奶",
+          "quality": "normal"
+        }
+      ],
+      "source": "绵朵莉",
+      "note": ""
+    },
+    {
+      "id": "r140",
+      "name": "地三鲜",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "煮锅",
+      "stamina": 80,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quality": "normal"
+        },
+        {
+          "name": "茄子",
+          "quality": "purple"
+        },
+        {
+          "name": "辣椒",
+          "quality": "normal"
+        }
+      ],
+      "source": "鹤玉",
+      "note": ""
+    },
+    {
+      "id": "r141",
+      "name": "轰炸大菇肉",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "煮锅",
+      "stamina": 90,
+      "buff": "大力敲伐 二阶",
+      "buffType": "大力敲伐",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "quality": "normal"
+        },
+        {
+          "name": "海鲜",
+          "quality": "purple"
+        }
+      ],
+      "source": "热贝尔",
+      "note": ""
+    },
+    {
+      "id": "r142",
+      "name": "橙香桃包",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "大力播洒 一阶",
+      "buffType": "大力播洒",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "黄色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "蛮蛮切磋",
+      "note": ""
+    },
+    {
+      "id": "r143",
+      "name": "斑斓桃包",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "绿色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "蛮蛮切磋",
+      "note": ""
+    },
+    {
+      "id": "r144",
+      "name": "蓝莓桃包",
+      "quality": "purple",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "烤箱",
+      "stamina": 80,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "purple"
+        },
+        {
+          "name": "蓝色水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "蛮蛮切磋",
+      "note": ""
+    },
+    {
+      "id": "r145",
+      "name": "甜饼果茶",
+      "quality": "normal",
+      "level": "secret",
+      "levelLabel": "秘制菜",
+      "tool": "榨汁机",
+      "stamina": 35,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "quality": "normal"
+        },
+        {
+          "name": "水果",
+          "quality": "normal"
+        }
+      ],
+      "source": "Day 9 任务",
+      "note": ""
+    },
+    {
+      "id": "r146",
+      "name": "家常什锦砂锅",
+      "quality": "normal",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "煮锅",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "任意两份普通素菜/荤菜"
+    },
+    {
+      "id": "r147",
+      "name": "珍稀什锦砂锅",
+      "quality": "purple",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "煮锅",
+      "stamina": 70,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：紫色品质鱼 + 白花"
+    },
+    {
+      "id": "r148",
+      "name": "梦幻什锦砂锅",
+      "quality": "gold",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "煮锅",
+      "stamina": 110,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：金色品质鱼 + 白花"
+    },
+    {
+      "id": "r149",
+      "name": "家常什锦饮",
+      "quality": "normal",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "榨汁机",
+      "stamina": 40,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "任意两份普通素菜/荤菜"
+    },
+    {
+      "id": "r150",
+      "name": "珍稀什锦饮",
+      "quality": "purple",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "榨汁机",
+      "stamina": 60,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：可用紫色贝类制作"
+    },
+    {
+      "id": "r151",
+      "name": "梦幻什锦饮",
+      "quality": "gold",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "榨汁机",
+      "stamina": 100,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：可用金色贝类制作"
+    },
+    {
+      "id": "r152",
+      "name": "家常什锦烧烤",
+      "quality": "normal",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "烤箱",
+      "stamina": 45,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "normal"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "任意两份普通素菜/荤菜"
+    },
+    {
+      "id": "r153",
+      "name": "珍稀什锦烧烤",
+      "quality": "purple",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "烤箱",
+      "stamina": 70,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "purple"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：紫色品质鱼 + 白花"
+    },
+    {
+      "id": "r154",
+      "name": "梦幻什锦烧烤",
+      "quality": "gold",
+      "level": "assorted",
+      "levelLabel": "什锦系列",
+      "tool": "烤箱",
+      "stamina": 110,
+      "buff": "",
+      "buffType": "",
+      "ingredients": [
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        },
+        {
+          "name": "素菜/荤菜",
+          "quality": "gold"
+        }
+      ],
+      "source": "自由烹饪",
+      "note": "捷径：金色品质鱼 + 白花"
+    }
+  ]
+}
