@@ -32,7 +32,7 @@
 1. 点击仓库右上角 **Code → Download ZIP** 下载并解压（或 `git clone`）；
 2. 直接双击文件夹里的 **`index.html`**，浏览器打开即可使用全部功能（支持离线导出高清 PNG 蓝图）。
 
-> 开发者如需修改 `data/*.json` 并实时热更新预览，可在根目录运行 `node server.js` 后访问 `http://localhost:8765/`。
+> 开发者如需修改 `data/*.json` 并实时热更新预览，可在根目录运行 `node scripts/server.js` 后访问 `http://localhost:8765/`；更新数据后运行 `node scripts/sync-data.js` 即可一键同步离线包 `data/bundle.js`。
 
 ---
 
@@ -40,22 +40,25 @@
 
 ```text
 petit-planet-starfarm/
-├── index.html          # 主界面结构
-├── styles.css          # 视觉样式（雪白净底 + 主题色顶条分区）
-├── app.js              # 前端状态管理、双向联动与 2x Canvas PNG 导出
-├── solver.js           # 鲜花杂交有向判定与多片最优求解引擎
-├── crop_solver.js      # 农田变异（丰硕 / 奇异 / 双区 / 多作物果王）求解引擎
-├── server.js           # 零依赖本地静态预览服务器
-├── data/
-│   ├── site_meta.json  # 站点标题、版本与更新日志
-│   ├── flowers.json    # 全 13 种鲜花图鉴与杂交配方数据
-│   ├── crops.json      # 全 16 种农作物熟期、菜谱刚需与图标路径
-│   └── bundle.js       # 离线双击 index.html 自动加载的数据回退包（在线访问不会加载）
-└── assets/
-    └── crops/          # 16 枚农作物中心图标（PNG）
+├── index.html             # 入口页（在线托管与本地双击直开均由此进入）
+├── src/                   # 前端界面与核心算法源码
+│   ├── styles.css         # 视觉样式（雪白净底 + 主题色顶条分区）
+│   ├── app.js             # 前端状态管理、双向联动与 2x Canvas PNG 导出
+│   ├── solver.js          # 鲜花杂交有向判定与多片最优求解引擎
+│   └── crop_solver.js     # 农田变异（丰硕 / 奇异 / 双区 / 多作物果王）求解引擎
+├── data/                  # 数据层（游戏新增花卉/作物/菜谱时仅需改此处）
+│   ├── site_meta.json     # 站点标题、版本与更新日志
+│   ├── flowers.json       # 全 13 种鲜花图鉴与杂交配方数据
+│   ├── crops.json         # 全 16 种农作物熟期、菜谱刚需与图标路径
+│   └── bundle.js          # 离线双击 index.html 自动加载的数据回退包（由 sync-data.js 生成）
+├── assets/
+│   └── crops/             # 16 枚农作物中心图标（PNG）
+└── scripts/               # 零依赖本地辅助脚本
+    ├── server.js          # 本地静态预览服务（node scripts/server.js）
+    └── sync-data.js       # 校验 JSON 并同步离线包（node scripts/sync-data.js）
 ```
 
-> 后续游戏新增花卉、作物或调整菜谱时，修改 `data/*.json` 并同步更新 `data/bundle.js` 即可。
+> 后续游戏新增花卉、作物或调整菜谱时，修改 `data/*.json` → 运行 `node scripts/sync-data.js` → `git push`，在线版与下载离线版即同步更新。
 
 ---
 
