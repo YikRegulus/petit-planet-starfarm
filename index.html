@@ -610,5 +610,18 @@
   <script src="src/solver.js"></script>
   <script src="src/crop_solver.js"></script>
   <script src="src/app.js"></script>
+  <!-- Cloudflare Web Analytics（仅公网域名生效，本地调试与离线包不统计） -->
+  <script>
+    (function () {
+      var h = window.location.hostname;
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+      if (!h || h === 'localhost' || h === '127.0.0.1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|198\.18\.)/.test(h)) return;
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.setAttribute('data-cf-beacon', '{"token": "d9060b805c98479e8a5a3b7f673c49d0"}');
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>
