@@ -221,13 +221,14 @@ function buildCrossStrip4(nA, nB) {
     if (remB > 0 && !grid[3][c]) { grid[3][c] = 'B'; remB--; }
   }
 
-  // 若仍有剩余 B，尝试安全塞入不闷死 A 的外侧空位
+  // 若仍有剩余 B，在右侧隔开 1 空列安全排列（避免紧贴末列闷死原有花，且每 3 列留中空防自身闷死）
   if (remB > 0) {
-    // 扩展外圈放剩余 B（不阻塞 A 的唯一空地）
-    const extraCols = Math.ceil(remB / 2);
+    const extraCols = 1 + Math.ceil(remB / 3) + 2;
     const g2 = Array.from({ length: 4 }, (_, r) => [...grid[r], ...Array(extraCols).fill(null)]);
-    for (let c = cols; c < g2[0].length && remB > 0; c++) {
+    for (let c = cols + 1; c < g2[0].length && remB > 0; c++) {
+      const leaveMidGap = (c - (cols + 1)) % 3 === 1;
       for (let r = 0; r < 4 && remB > 0; r++) {
+        if (leaveMidGap && (r === 1 || r === 2)) continue;
         g2[r][c] = 'B';
         remB--;
       }
@@ -245,6 +246,76 @@ function buildCrossStrip4(nA, nB) {
     }
   }
   return trimGrid(grid);
+}
+
+/**
+ * 构造模板 1B：高配比七围一串联阵（每株稀有 A 周围最多 7 株 B + 1 空位，达 14×nA 理论极限！）
+ * 例如：1A+7B -> 3×3(14次)，2A+11B -> 3×5(28次)，3A+15B -> 3×7(42次)，4A+19B -> 5×5(56次)
+ */
+function buildCrossSevenRings(nA, nB) {
+  if (nA <= 0 || nB <= 0) return [];
+  const results = [];
+
+  // 变体 1：3 行单排七围一串联（宽 2*nA + 1，容量 4*nA + 3 株 B）
+  if (nB <= 4 * nA + 3) {
+    const cols = nA * 2 + 1;
+    const g = Array.from({ length: 3 }, () => Array(cols).fill(null));
+    for (let i = 0; i < nA; i++) g[1][i * 2 + 1] = 'A';
+    const slots = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (g[r][c]) continue;
+        // 保留每株 A 正下方 (2, 2i+1) 为空地，保证 0 闷死
+        if (r === 2 && c % 2 === 1) continue;
+        let adjA = 0;
+        for (const [dr, dc] of DIRS8) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 3 && nc >= 0 && nc < cols && g[nr][nc] === 'A') adjA++;
+        }
+        slots.push({ r, c, adjA });
+      }
+    }
+    slots.sort((x, y) => y.adjA - x.adjA || x.c - y.c || x.r - y.r);
+    if (slots.length >= nB) {
+      for (let i = 0; i < nB; i++) g[slots[i].r][slots[i].c] = 'B';
+      results.push(trimGrid(g));
+    }
+  }
+
+  // 变体 2：5 行双排镜像七围一（nA >= 4，共用中行空带，容量 7*m + 5 株 B）
+  if (nA >= 4) {
+    const m = Math.ceil(nA / 2);
+    const cols = m * 2 + 1;
+    if (nB <= 7 * m + 5) {
+      const g = Array.from({ length: 5 }, () => Array(cols).fill(null));
+      let remA = nA;
+      for (let i = 0; i < m && remA > 0; i++) {
+        g[1][i * 2 + 1] = 'A'; remA--;
+        if (remA > 0) { g[3][i * 2 + 1] = 'A'; remA--; }
+      }
+      const slots = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (g[r][c]) continue;
+          // 保留中行奇数列 (2, 2i+1) 为共用空地，上下两排 A 与中列 B 全部 0 闷死
+          if (r === 2 && c % 2 === 1) continue;
+          let adjA = 0;
+          for (const [dr, dc] of DIRS8) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 5 && nc >= 0 && nc < cols && g[nr][nc] === 'A') adjA++;
+          }
+          slots.push({ r, c, adjA });
+        }
+      }
+      slots.sort((x, y) => y.adjA - x.adjA || x.c - y.c || x.r - y.r);
+      if (slots.length >= nB) {
+        for (let i = 0; i < nB; i++) g[slots[i].r][slots[i].c] = 'B';
+        results.push(trimGrid(g));
+      }
+    }
+  }
+
+  return results;
 }
 
 /**
@@ -589,7 +660,36 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
   }
 
   let bestObj = -1e12;
-  let bestGrid = null;
+  const bestRawG = new Uint8Array(N);
+  let hasBest = false;
+  const seen = new Int32Array(N);
+  const aff = new Int32Array(24);
+  let stamp = 1;
+
+  function evalDeltaMove(g, a, b) {
+    stamp++;
+    let affLen = 0;
+    seen[a] = stamp; aff[affLen++] = a;
+    if (seen[b] !== stamp) { seen[b] = stamp; aff[affLen++] = b; }
+    const na = nbs[a];
+    for (let i = 0; i < na.length; i++) {
+      const x = na[i];
+      if (seen[x] !== stamp) { seen[x] = stamp; aff[affLen++] = x; }
+    }
+    const nb = nbs[b];
+    for (let i = 0; i < nb.length; i++) {
+      const x = nb[i];
+      if (seen[x] !== stamp) { seen[x] = stamp; aff[affLen++] = x; }
+    }
+    let oldS = 0;
+    for (let i = 0; i < affLen; i++) oldS += cellScore(g, aff[i]);
+    const va = g[a], vb = g[b];
+    g[a] = vb; g[b] = va;
+    let newS = 0;
+    for (let i = 0; i < affLen; i++) newS += cellScore(g, aff[i]);
+    g[a] = va; g[b] = vb;
+    return newS - oldS;
+  }
 
   for (let tr = 0; tr < trials; tr++) {
     const g = new Uint8Array(N);
@@ -608,10 +708,14 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
     let curObj = 0;
     for (let i = 0; i < N; i++) curObj += cellScore(g, i);
 
+    if (curObj > bestObj) {
+      bestObj = curObj;
+      bestRawG.set(g);
+      hasBest = true;
+    }
+
     const hasEmpty = posE.length > 0;
     const canSwapAB = !selfMode && nA > 0 && nB > 0;
-    const seen = new Int32Array(N);
-    let stamp = 1;
 
     for (let st = 0; st < steps; st++) {
       const progress = st / steps;
@@ -625,68 +729,99 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
         const ei = Math.floor(rng() * posE.length);
         const a = arr[ai], b = posE[ei];
 
-        stamp++;
-        const aff = [];
-        const addAff = (x) => { if (seen[x] !== stamp) { seen[x] = stamp; aff.push(x); } };
-        addAff(a); addAff(b);
-        for (const x of nbs[a]) addAff(x);
-        for (const x of nbs[b]) addAff(x);
-
-        let oldS = 0;
-        for (let i = 0; i < aff.length; i++) oldS += cellScore(g, aff[i]);
-        g[b] = g[a]; g[a] = 0;
-        let newS = 0;
-        for (let i = 0; i < aff.length; i++) newS += cellScore(g, aff[i]);
-
-        const delta = newS - oldS;
+        const delta = evalDeltaMove(g, a, b);
         if (delta >= 0 || rng() < Math.exp(delta / T)) {
+          g[b] = g[a]; g[a] = 0;
           curObj += delta;
           arr[ai] = b;
           posE[ei] = a;
-        } else {
-          g[a] = g[b]; g[b] = 0;
+          if (curObj > bestObj) {
+            bestObj = curObj;
+            bestRawG.set(g);
+            hasBest = true;
+          }
         }
       } else if (canSwapAB) {
         const ai = Math.floor(rng() * nA);
         const bi = Math.floor(rng() * nB);
         const a = posA[ai], b = posB[bi];
 
-        stamp++;
-        const aff = [];
-        const addAff = (x) => { if (seen[x] !== stamp) { seen[x] = stamp; aff.push(x); } };
-        addAff(a); addAff(b);
-        for (const x of nbs[a]) addAff(x);
-        for (const x of nbs[b]) addAff(x);
-
-        let oldS = 0;
-        for (let i = 0; i < aff.length; i++) oldS += cellScore(g, aff[i]);
-        g[a] = 2; g[b] = 1;
-        let newS = 0;
-        for (let i = 0; i < aff.length; i++) newS += cellScore(g, aff[i]);
-
-        const delta = newS - oldS;
+        const delta = evalDeltaMove(g, a, b);
         if (delta >= 0 || rng() < Math.exp(delta / T)) {
+          g[a] = 2; g[b] = 1;
           curObj += delta;
           posA[ai] = b;
           posB[bi] = a;
-        } else {
-          g[a] = 1; g[b] = 2;
+          if (curObj > bestObj) {
+            bestObj = curObj;
+            bestRawG.set(g);
+            hasBest = true;
+          }
         }
       }
     }
-
-    if (curObj > bestObj) {
-      bestObj = curObj;
-      const mat = Array.from({ length: H }, (_, r) =>
-        Array.from({ length: W }, (_, c) => {
-          const v = g[r * W + c];
-          return v === 1 ? 'A' : (v === 2 ? 'B' : null);
-        })
-      );
-      bestGrid = trimGrid(mat);
-    }
   }
-  return bestGrid;
+
+  if (!hasBest) return null;
+
+  // 仅对全局最优解做一次确定性局部贪心爬山精炼（零内存分配、极快且消除未收敛抖动）
+  const g = bestRawG;
+  const pA = [], pB = [], pE = [];
+  for (let i = 0; i < N; i++) {
+    if (g[i] === 1) pA.push(i);
+    else if (g[i] === 2) pB.push(i);
+    else pE.push(i);
+  }
+  const canSwapAB = !selfMode && pA.length > 0 && pB.length > 0;
+  for (let pass = 0; pass < 3; pass++) {
+    let improved = false;
+    if (pE.length > 0) {
+      for (let ai = 0; ai < pA.length; ai++) {
+        for (let ei = 0; ei < pE.length; ei++) {
+          const d = evalDeltaMove(g, pA[ai], pE[ei]);
+          if (d > 0) {
+            const a = pA[ai], b = pE[ei];
+            g[b] = 1; g[a] = 0;
+            pA[ai] = b; pE[ei] = a;
+            improved = true;
+          }
+        }
+      }
+      for (let bi = 0; bi < pB.length; bi++) {
+        for (let ei = 0; ei < pE.length; ei++) {
+          const d = evalDeltaMove(g, pB[bi], pE[ei]);
+          if (d > 0) {
+            const a = pB[bi], b = pE[ei];
+            g[b] = 2; g[a] = 0;
+            pB[bi] = b; pE[ei] = a;
+            improved = true;
+          }
+        }
+      }
+    }
+    if (canSwapAB) {
+      for (let ai = 0; ai < pA.length; ai++) {
+        for (let bi = 0; bi < pB.length; bi++) {
+          const d = evalDeltaMove(g, pA[ai], pB[bi]);
+          if (d > 0) {
+            const a = pA[ai], b = pB[bi];
+            g[a] = 2; g[b] = 1;
+            pA[ai] = b; pB[bi] = a;
+            improved = true;
+          }
+        }
+      }
+    }
+    if (!improved) break;
+  }
+
+  const mat = Array.from({ length: H }, (_, r) =>
+    Array.from({ length: W }, (_, c) => {
+      const v = g[r * W + c];
+      return v === 1 ? 'A' : (v === 2 ? 'B' : null);
+    })
+  );
+  return trimGrid(mat);
 }
 
 /**
@@ -727,6 +862,7 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
       pushCand(buildCrossStrictChecker(a, b, maxC, maxR), 'tpl_strict_r');
     }
   } else {
+    for (const g of buildCrossSevenRings(a, b)) pushCand(g, 'tpl_seven');
     pushCand(buildCrossStrip4(a, b), 'tpl_strip4');
     pushCand(buildCrossStrip3(a, b), 'tpl_strip3');
     pushCand(buildCrossAlternatingHoles(a, b, maxR, maxC), 'tpl_alt');
@@ -778,6 +914,14 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
       const sg = runFastSA(h, w, a, mode === 'self' ? 0 : b, mode, optStyle, trials, steps, seed);
       if (sg) pushCand(sg, 'sa');
     }
+    // 极限判定模式严格包含规整防抢洞的 SA 候选池，从机制上保证 极限判定 >= 规整防抢洞
+    if (optStyle === 'max') {
+      for (const [h, w] of uniqBoxes.slice(0, 2)) {
+        const seedNeat = a * 1009 + b * 9173 + h * 37 + w * 13 + 7;
+        const sgNeat = runFastSA(h, w, a, mode === 'self' ? 0 : b, mode, 'neat', trials, steps, seedNeat);
+        if (sgNeat) pushCand(sgNeat, 'sa_neat');
+      }
+    }
   }
 
   if (candidates.length === 0) {
@@ -796,23 +940,27 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
   function rankCandidate(cand) {
     const ev = evaluateGrid(cand.grid, mode);
     if (ev.countA !== a || (mode !== 'self' && ev.countB !== b)) return -1e15;
-    let score = ev.totalRolls * 1000;
-    if (mode === 'cross_strict') score -= ev.selfLeakRolls * 50000;
-    score -= ev.buried * 300;
     if (optStyle === 'neat') {
+      let score = ev.totalRolls * 1000;
+      if (mode === 'cross_strict') score -= ev.selfLeakRolls * 50000;
+      score -= ev.buried * 300;
       // 规整防抢洞模式：给规整长条/斜空带模板明显加权，并惩罚高抢洞拥挤度
       if (cand.tag.startsWith('tpl_')) score += 2600;
       score -= ev.maxHoleLoad * 120;
       score -= ev.singleEmptyCount * 15;
+      if (ev.W >= ev.H) score += 20;
+      return score;
     } else {
-      // 极限判定模式：同分下优先更紧凑、规整模板、更少抢洞
+      // 极限判定模式：严格以 totalRolls 为第一目标（防串粉模式下先保 0 串粉），次要指标绝不反超判定数
+      let score = ev.totalRolls * 100000;
+      if (mode === 'cross_strict') score -= ev.selfLeakRolls * 5000000;
+      score -= ev.buried * 300;
       if (cand.tag.startsWith('tpl_')) score += 80;
       score -= ev.H * ev.W * 2;
       score -= ev.maxHoleLoad * 15;
+      if (ev.W >= ev.H) score += 20;
+      return score;
     }
-    // 同分下默认横向展示（宽 >= 高）更贴合桌面屏幕视觉
-    if (ev.W >= ev.H) score += 20;
-    return score;
   }
 
   let bestCand = null;
@@ -963,6 +1111,45 @@ function solveZoneMultiPatch({ nA, nB, mode, patchR, patchC, customPatchCount = 
     numPatches: patches.length,
     cap,
   };
+}
+
+/**
+ * 图鉴支线异色配对：按较少一方数量 nSmall，计算另一方最多有效株数（每株小边花拉满 7 邻=14 次判定，再多纯溢出）
+ */
+function calcMaxUsefulCrossPartner(nSmall) {
+  if (nSmall <= 0) return 0;
+  if (nSmall <= 4) return 4 * nSmall + 3; // 1->7, 2->11, 3->15, 4->19
+  return Math.min(4 * nSmall + 3, Math.ceil(nSmall * 3.5) + 5);
+}
+
+/**
+ * 清理支线花区中 0 异色邻花的纯溢出花株（绝不降低总判定，只省格提效）
+ */
+function pruneZeroPartnerCells(grid, mode, targetSymbol) {
+  const otherSymbol = targetSymbol === 'A' ? 'B' : 'A';
+  let cur = grid.map(row => row.slice());
+  let removed = 0;
+  const H = cur.length;
+  const W = H > 0 ? cur[0].length : 0;
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      if (cur[r][c] !== targetSymbol) continue;
+      let hasPartner = false;
+      for (const [dr, dc] of DIRS8) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < H && nc >= 0 && nc < W && cur[nr][nc] === otherSymbol) {
+          hasPartner = true;
+          break;
+        }
+      }
+      if (!hasPartner) {
+        cur[r][c] = null;
+        removed++;
+      }
+    }
+  }
+  if (removed > 0) cur = trimGrid(cur);
+  return { grid: cur, removed, eval: evaluateGrid(cur, mode) };
 }
 
 /**
@@ -1127,6 +1314,27 @@ function planSpecies(species, rawCounts, options = {}) {
       }
     }
 
+    // 图鉴支线异色配对：按数量较少的一方决定上限，裁剪多余溢出花（不强行种完无增益的溢出株）
+    let optTrimMeta = null;
+    if (r.optional && !isSelf) {
+      const aSmaller = nA <= nB;
+      const nSmall = aSmaller ? nA : nB;
+      const nLarge = aSmaller ? nB : nA;
+      const capLarge = calcMaxUsefulCrossPartner(nSmall);
+      optTrimMeta = {
+        aSmaller,
+        nSmall,
+        origLarge: nLarge,
+        largeSym: aSmaller ? 'B' : 'A',
+        smallKey: aSmaller ? aKey : bKey,
+        largeKey: aSmaller ? bKey : aKey,
+      };
+      if (nLarge > capLarge) {
+        if (aSmaller) nB = capLarge;
+        else nA = capLarge;
+      }
+    }
+
     let patches = [];
     let minPatches = 1;
     let maxValidPatches = 1;
@@ -1170,6 +1378,29 @@ function planSpecies(species, rawCounts, options = {}) {
       }];
     }
 
+    // 支线再做一次 0 邻花后清理（防止极窄规格下残留无效花株）
+    let trimmedInfo = null;
+    if (optTrimMeta) {
+      for (const p of patches) {
+        const pr = pruneZeroPartnerCells(p.grid, solveMode, optTrimMeta.largeSym);
+        if (pr.removed > 0 && pr.grid.length > 0) {
+          p.grid = pr.grid;
+          p.eval = pr.eval;
+          p.nA = pr.eval.countA;
+          p.nB = pr.eval.countB;
+        }
+      }
+      nA = patches.reduce((s, p) => s + p.nA, 0);
+      nB = patches.reduce((s, p) => s + p.nB, 0);
+      const usedLarge = optTrimMeta.aSmaller ? nB : nA;
+      const trimmedCount = optTrimMeta.origLarge - usedLarge;
+      if (trimmedCount > 0) {
+        const smallName = flowerMap[optTrimMeta.smallKey].short;
+        const largeName = flowerMap[optTrimMeta.largeKey].short;
+        trimmedInfo = `按 ${optTrimMeta.nSmall} 朵${smallName}上限仅需 ${usedLarge} 朵${largeName}，已自动省去 ${trimmedCount} 朵溢出花`;
+      }
+    }
+
     const zoneTotalRolls = patches.reduce((s, p) => s + p.eval.totalRolls, 0);
     const zoneBuried = patches.reduce((s, p) => s + p.eval.buried, 0);
 
@@ -1186,6 +1417,7 @@ function planSpecies(species, rawCounts, options = {}) {
       totalRolls: zoneTotalRolls,
       totalBuried: zoneBuried,
       hasLeakRisk,
+      trimmedInfo,
       // 保留向后兼容主网格引用（第 1 片）
       grid: patches[0].grid,
       eval: patches[0].eval,
@@ -1195,14 +1427,20 @@ function planSpecies(species, rawCounts, options = {}) {
   let totalRolls = 0;
   const rollsByTier = { B: 0, A: 0, S: 0 };
   const flowersByTier = { B: 0, A: 0, S: 0 };
+  const used = {};
+  for (const f of species.flowers) used[f.id] = 0;
   for (const z of zones) {
     totalRolls += z.totalRolls;
     rollsByTier[z.recipe.outTier] = (rollsByTier[z.recipe.outTier] || 0) + z.totalRolls;
     flowersByTier[z.recipe.outTier] = (flowersByTier[z.recipe.outTier] || 0) + z.nA + z.nB;
+    used[z.flowerA.id] = (used[z.flowerA.id] || 0) + z.nA;
+    if (z.flowerB) used[z.flowerB.id] = (used[z.flowerB.id] || 0) + z.nB;
   }
 
-  const used = {};
-  for (const f of species.flowers) used[f.id] = (counts[f.id] || 0) - (remaining[f.id] || 0);
+  const finalRemaining = {};
+  for (const f of species.flowers) {
+    finalRemaining[f.id] = Math.max(0, (counts[f.id] || 0) - (used[f.id] || 0));
+  }
 
   return {
     zones,
@@ -1210,7 +1448,7 @@ function planSpecies(species, rawCounts, options = {}) {
     rollsByTier,
     flowersByTier,
     used,
-    remaining,
+    remaining: finalRemaining,
     counts,
     layoutMode,
     patchR,

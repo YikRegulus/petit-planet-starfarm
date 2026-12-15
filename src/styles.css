@@ -48,6 +48,15 @@
 
 * { box-sizing: border-box; }
 
+html, body {
+  overflow-x: clip;
+}
+
+button, input, select, label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -74,95 +83,190 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
 
-/* 顶部洁白玻璃导航栏 */
+/* 顶部双层洁白玻璃导航栏（PC 端 4 张独立彩色功能大卡） */
 .glass-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 12px rgba(24, 34, 56, 0.04);
+  box-shadow: 0 3px 14px rgba(24, 34, 56, 0.045);
 }
 .header-inner {
-  max-width: 1260px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 10px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.header-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
 }
-.brand-area { display: flex; align-items: center; gap: 11px; }
+.brand-area { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-emblem {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   background: linear-gradient(135deg, #EC6B93 0%, #7C5CE6 100%);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 19px;
+  flex-shrink: 0;
   box-shadow: 0 5px 14px rgba(124, 92, 230, 0.24);
 }
-.brand-title { font-size: 16px; font-weight: 800; color: var(--text); }
-.brand-sub { font-size: 11.5px; color: var(--text-muted); }
+.brand-text { min-width: 0; }
+.brand-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.25; }
+.brand-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* 三大主模块导航（各自带鲜明选中色！） */
+.header-nav-row { width: 100%; }
+
+/* 4 张独立彩色大功能卡片 Tab（一眼看懂可切换！） */
 .main-nav {
-  display: inline-flex;
-  background: #EFF2F7;
-  border: 1px solid var(--border);
-  padding: 4px;
-  border-radius: 13px;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
 }
 .nav-tab {
-  border: none;
-  background: transparent;
+  position: relative;
+  border: 1.5px solid var(--border-strong);
+  background: #fff;
   color: var(--text-sub);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 6px 11px;
-  border-radius: 10px;
+  padding: 8px 12px;
+  border-radius: 13px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 6px rgba(24, 34, 56, 0.035);
+  overflow: hidden;
+}
+.nav-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: transparent;
+  transition: background 0.16s ease;
+}
+.nav-tab:hover {
+  transform: translateY(-1px);
+  border-color: #9FB0C9;
+  box-shadow: 0 6px 16px rgba(24, 34, 56, 0.08);
+}
+.nav-tab-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+  background: #F1F4F9;
+  transition: all 0.16s ease;
+}
+.nav-tab[data-tab="crops"] .nav-tab-icon   { background: var(--emerald-soft); }
+.nav-tab[data-tab="flowers"] .nav-tab-icon { background: var(--rose-soft); }
+.nav-tab[data-tab="recipes"] .nav-tab-icon { background: var(--coral-soft); }
+.nav-tab[data-tab="island"] .nav-tab-icon  { background: var(--violet-soft); }
+
+.nav-tab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.nav-tab-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.16s ease;
-  white-space: nowrap;
+  line-height: 1.25;
 }
-.nav-tab:hover { background: rgba(255, 255, 255, 0.7); color: var(--text); }
-.nav-tab.active[data-tab="flowers"] { background: #fff; color: var(--rose); box-shadow: 0 3px 10px rgba(214, 69, 118, 0.16); }
-.nav-tab.active[data-tab="island"]  { background: #fff; color: var(--violet); box-shadow: 0 3px 10px rgba(120, 72, 204, 0.16); }
-.nav-tab.active[data-tab="crops"]   { background: #fff; color: var(--emerald); box-shadow: 0 3px 10px rgba(30, 142, 98, 0.16); }
-.nav-tab.active[data-tab="recipes"] { background: #fff; color: var(--coral); box-shadow: 0 3px 10px rgba(224, 90, 60, 0.18); }
+.nav-tab-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.nav-tab.active[data-tab="crops"] {
+  border-color: var(--emerald);
+  background: linear-gradient(135deg, #FFFFFF 0%, #ECF9F3 100%);
+  box-shadow: 0 5px 16px rgba(30, 142, 98, 0.16);
+}
+.nav-tab.active[data-tab="crops"]::after { background: var(--emerald); }
+.nav-tab.active[data-tab="crops"] .nav-tab-icon { background: var(--emerald); color: #fff; }
+.nav-tab.active[data-tab="crops"] .nav-tab-title { color: var(--emerald-dark); }
+
+.nav-tab.active[data-tab="flowers"] {
+  border-color: var(--rose);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FDF0F5 100%);
+  box-shadow: 0 5px 16px rgba(214, 69, 118, 0.16);
+}
+.nav-tab.active[data-tab="flowers"]::after { background: var(--rose); }
+.nav-tab.active[data-tab="flowers"] .nav-tab-icon { background: var(--rose); color: #fff; }
+.nav-tab.active[data-tab="flowers"] .nav-tab-title { color: var(--rose-dark); }
+
+.nav-tab.active[data-tab="recipes"] {
+  border-color: var(--coral);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF1EE 100%);
+  box-shadow: 0 5px 16px rgba(224, 90, 60, 0.16);
+}
+.nav-tab.active[data-tab="recipes"]::after { background: var(--coral); }
+.nav-tab.active[data-tab="recipes"] .nav-tab-icon { background: var(--coral); color: #fff; }
+.nav-tab.active[data-tab="recipes"] .nav-tab-title { color: #C24124; }
+
+.nav-tab.active[data-tab="island"] {
+  border-color: var(--violet);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4EFFD 100%);
+  box-shadow: 0 5px 16px rgba(120, 72, 204, 0.16);
+}
+.nav-tab.active[data-tab="island"]::after { background: var(--violet); }
+.nav-tab.active[data-tab="island"] .nav-tab-icon { background: var(--violet); color: #fff; }
+.nav-tab.active[data-tab="island"] .nav-tab-title { color: var(--violet); }
 
 .nav-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   border-radius: 999px;
   background: var(--violet);
   color: #fff;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
 }
-.header-utils { display: flex; align-items: center; gap: 8px; }
+.header-utils { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 /* 主容器与醒目分区卡片（顶部彩色锚点条） */
 .container {
   width: 100%;
-  max-width: 1260px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 20px 20px 46px;
+  padding: 18px 22px 46px;
   flex: 1;
 }
 
@@ -230,6 +334,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .btn-soft-violet:hover { background: #E9DDFC; }
 .btn-soft-amber { background: var(--amber-soft); border-color: #F0CA86; color: #9C5300; }
 .btn-soft-amber:hover { background: #FCECC8; }
+.btn-soft-indigo { background: var(--indigo-soft); border-color: #C4CEEF; color: var(--indigo); }
+.btn-soft-indigo:hover { background: #DFE6FA; }
+.drawer-toggle-btn.is-open { background: var(--text); color: #fff; border-color: var(--text); }
 .btn-coral { background: linear-gradient(135deg, #EC6B4C, #D44C2D); color: #fff; box-shadow: 0 4px 12px rgba(224, 90, 60, 0.24); }
 .btn-coral:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: #F5C3C8; }
@@ -450,6 +557,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .seg-control {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   background: #EFF2F7;
   border: 1px solid var(--border);
   padding: 3px;
@@ -623,18 +732,30 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .patch-subtitle { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
 
+/* 安全的网格横滑包装容器（桌面居中，手机完整横滑不截断左边） */
+.grid-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 6px;
+}
+.grid-scroll-inner {
+  width: max-content;
+  margin: 0 auto;
+}
+
 /* 外围出芽地面提示框 */
 .grid-outer-frame {
   padding: 12px 16px 14px 12px;
   border-radius: 15px;
   border: 1.5px dashed rgba(30, 142, 98, 0.45);
   background: rgba(236, 249, 243, 0.48);
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  max-width: 100%;
-  overflow-x: auto;
+  width: max-content;
+  margin: 0 auto;
 }
 .outer-ring-tag {
   font-size: 11.5px;
@@ -1520,8 +1641,325 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-top: 1px dashed var(--border);
 }
 
-@media (max-width: 960px) {
-  .kpi-grid, .goal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ==================== v2.4 桌面端左右两栏工作台 + 菜谱搜索置顶 + 移动端 App 栏 ==================== */
+.workbench-split {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.workbench-split.sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workbench-split.sidebar-collapsed .split-left {
+  display: none;
+}
+.split-left {
+  position: sticky;
+  top: 138px;
+  max-height: calc(100vh - 154px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD4E3 transparent;
+}
+.split-left::-webkit-scrollbar { width: 5px; }
+.split-left::-webkit-scrollbar-thumb { background: #CBD4E3; border-radius: 999px; }
+.split-panel-card {
+  margin-bottom: 0;
+  padding: 16px 17px;
+}
+.split-left-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.split-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.right-action-bar {
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.right-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.right-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flower-right-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.flower-right-meta .source-pill {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+/* 左侧边栏内的紧凑自适应 */
+.split-left .goal-cards-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.split-left .goal-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+}
+.split-left .goal-icon { font-size: 19px; }
+.split-left .goal-name { font-size: 13.5px; }
+.split-left .goal-desc { font-size: 11px; line-height: 1.35; }
+.split-left .crop-picker-panel { padding: 11px 12px 13px; margin-bottom: 0; }
+.split-left .crop-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.split-left .fk-mothers-panel { margin-top: 10px; margin-bottom: 0; padding: 11px 12px; }
+.split-left .fk-mothers-grid { grid-template-columns: 1fr; }
+.split-left .flower-inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.split-left .flower-input-card { padding: 9px 10px; }
+.split-left .sp-group-label { min-width: 56px; }
+
+/* 菜谱页首屏大搜索框 & 工具抽屉条 */
+.recipe-hero-card { padding: 16px 20px; margin-bottom: 14px; }
+.recipe-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.recipe-hero-search {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: none;
+}
+.recipe-hero-search .recipe-search-input {
+  height: 44px;
+  font-size: 14.5px;
+  border-width: 2px;
+  border-color: #F2BEB2;
+  padding: 8px 34px 8px 15px;
+}
+.recipe-hero-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recipe-count-pill {
+  background: var(--coral-soft);
+  border: 1px solid #F3C3B8;
+  color: #B4391C;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.mobile-only-filter-btn { display: none; }
+.recipe-extra-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.recipe-tools-dock {
+  padding: 11px 18px;
+  margin-bottom: 14px;
+}
+.tools-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tools-dock-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dock-summary-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.tools-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.drawer-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+/* 手机端底部 App 导航栏与智能跳转浮标（桌面默认隐藏） */
+.mobile-bottom-nav { display: none; }
+.mobile-jump-fab { display: none; }
+
+@media (max-width: 1220px) and (min-width: 1024px) {
+  .workbench-split { grid-template-columns: 370px minmax(0, 1fr); }
+}
+
+@media (max-width: 1023px) {
+  .workbench-split { grid-template-columns: minmax(0, 1fr); }
+  .split-left { position: static; max-height: none; overflow: visible; }
+  .desktop-only-btn, #btn-expand-crop-sidebar, #btn-expand-flower-sidebar { display: none !important; }
+  .split-left .crop-picker-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+  .split-left .flower-inputs-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .split-left .fk-mothers-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cap-cards-grid, .island-grid, .crop-tips-strip { grid-template-columns: 1fr; }
-  .flower-cell, .crop-cell { width: 42px; height: 42px; }
+}
+
+@media (max-width: 767px) {
+  .header-inner { padding: 8px 14px; gap: 0; }
+  .header-nav-row, .brand-sub { display: none; }
+  .brand-emblem { width: 32px; height: 32px; font-size: 17px; border-radius: 9px; }
+  .brand-title { font-size: 15px; }
+  .header-utils .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  .container { padding: 12px 12px 26px; }
+  .section-card { padding: 13px 14px; border-radius: 15px; margin-bottom: 13px; }
+  .right-action-bar { padding: 12px 14px; }
+  .zone-header { padding: 11px 14px; }
+  .zone-subbar { padding: 8px 14px; }
+  .patches-wrap { padding: 12px 10px 14px; }
+  .patch-subcard { padding: 11px 10px; }
+
+  /* 手机端防 iOS 自动放大 + 大触控热区 */
+  .recipe-search-input,
+  .stepper .clean-num-input,
+  .bag-tier-inp { font-size: 16px; }
+  .stepper-btn { width: 36px; height: 34px; font-size: 18px; }
+  .mini-btn { width: 28px; height: 28px; }
+  .flower-cell, .crop-cell { width: 44px; height: 44px; border-radius: 10px; }
+  .crop-cell-icon { width: 24px; height: 24px; }
+  .row-check { width: 28px; height: 28px; }
+  .grid-table { border-spacing: 4px; }
+
+  /* 菜谱页手机端：分类横滑 + 次级筛选默认收起 */
+  .recipe-hero-card { padding: 12px 13px; }
+  .recipe-hero-top { margin-bottom: 10px; }
+  .recipe-hero-side { width: 100%; justify-content: space-between; }
+  .mobile-only-filter-btn { display: inline-flex; }
+  .recipe-extra-filters.mobile-collapsed { display: none; }
+  .recipe-dishtype-row { flex-wrap: nowrap; }
+  .recipe-dishtype-row .ctrl-label { flex-shrink: 0; }
+  #seg-recipe-dishtype {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  #seg-recipe-dishtype::-webkit-scrollbar { display: none; }
+  .recipes-grid { grid-template-columns: 1fr; }
+  .bag-crops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .farm-rec-grid { grid-template-columns: 1fr; }
+  .tools-dock-bar { flex-direction: column; align-items: stretch; }
+  .tools-dock-actions { justify-content: space-between; }
+  .tools-dock-actions .btn { flex: 1; }
+
+  /* 手机端底部固定 App 4 栏 Tab 导航 */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(24, 34, 56, 0.08);
+  }
+  .mobile-nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    padding: 5px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    min-height: 48px;
+  }
+  .mobile-nav-icon { position: relative; font-size: 19px; line-height: 1.1; }
+  .mobile-nav-label { font-size: 11px; font-weight: 800; line-height: 1.1; }
+  .mobile-nav-badge {
+    position: absolute;
+    top: -4px;
+    right: -12px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-nav-tab.active[data-tab="crops"]   { background: var(--emerald-soft); color: var(--emerald-dark); }
+  .mobile-nav-tab.active[data-tab="flowers"] { background: var(--rose-soft); color: var(--rose-dark); }
+  .mobile-nav-tab.active[data-tab="recipes"] { background: var(--coral-soft); color: #C24124; }
+  .mobile-nav-tab.active[data-tab="island"]  { background: var(--violet-soft); color: var(--violet); }
+
+  /* 右下角智能跳转浮标 */
+  .mobile-jump-fab {
+    position: fixed;
+    right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 55;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(30, 36, 48, 0.9);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(20, 28, 44, 0.25);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+
+  .site-footer { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(74px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); text-align: center; }
+
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal-card { border-radius: 20px 20px 0 0; max-height: 86dvh; padding-bottom: env(safe-area-inset-bottom); }
 }

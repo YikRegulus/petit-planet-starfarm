@@ -30,8 +30,8 @@
 ## 🚀 快速使用
 
 ### 方式 1：直接在线使用（手机 / 电脑即点即用）
-👉 **在线入口**：https://yikregulus.github.io/petit-planet-starfarm/  
-无需下载安装，打开网页即可使用，所有填过的花株和农田配置自动保存在你的本地浏览器中。
+👉 **在线入口**：https://yikplanet.cn/ （备用地址：https://yikregulus.github.io/petit-planet-starfarm/）  
+桌面端支持左参右图两栏工作台，手机端自带底部 App 风格导航栏与横滑排阵网格，所有填过的花株、背包库存和农田配置自动保存在你的本地浏览器中。
 
 ### 方式 2：下载到本地离线使用（零环境）
 1. 点击仓库右上角 **Code → Download ZIP** 下载并解压（或 `git clone`）；

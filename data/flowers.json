@@ -179,7 +179,7 @@
           "tier": "C",
           "color": "white",
           "role": "shared",
-          "defaultCount": 26,
+          "defaultCount": 0,
           "hint": "全阶共享核心亲本"
         },
         {
@@ -189,7 +189,7 @@
           "tier": "C",
           "color": "orange",
           "role": "input",
-          "defaultCount": 11,
+          "defaultCount": 0,
           "hint": "第 3 优先 · 冲奶黄(蓝)"
         },
         {
