@@ -604,28 +604,55 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .chip-check-white { background: #fff; }
 .chip-check input { margin: 0; accent-color: var(--rose); }
 
-/* KPI 网格（带各自左侧色彩锚点） */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.kpi-card {
+/* 紧凑指标摘要条（PC 单行轻条，手机端紧凑 2×2 单卡） */
+.kpi-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   background: #fff;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--indigo);
-  border-radius: var(--radius-lg);
-  padding: 13px 16px;
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(24, 34, 56, 0.035);
 }
-.kpi-card.c-rose    { border-left-color: var(--rose); }
-.kpi-card.c-emerald { border-left-color: var(--emerald); }
-.kpi-card.c-violet  { border-left-color: var(--violet); }
-.kpi-card.c-amber   { border-left-color: var(--amber); }
-.kpi-card.c-sky     { border-left-color: var(--sky); }
-.kpi-val { font-size: 21px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.kpi-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 14px;
+  border-right: 1px solid var(--border);
+}
+.kpi-card:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.kpi-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.kpi-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-left: 2px;
+}
 .kpi-val.rose    { color: var(--rose); }
 .kpi-val.emerald { color: var(--emerald); }
 .kpi-val.violet  { color: var(--violet); }
 .kpi-val.amber   { color: var(--amber); }
 .kpi-val.sky     { color: var(--sky); }
-.kpi-label { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
 
 /* 提示横幅 & 工具栏 */
 .info-banner {
@@ -1857,7 +1884,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .split-left .crop-picker-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
   .split-left .flower-inputs-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
   .split-left .fk-mothers-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cap-cards-grid, .island-grid, .crop-tips-strip { grid-template-columns: 1fr; }
 }
 
@@ -1941,6 +1967,25 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .zone-subbar { padding: 9px 14px; }
   .patches-wrap { padding: 12px 10px 14px; gap: 12px; }
   .patch-subcard { padding: 11px 10px; }
+
+  /* 手机端紧凑 2×2 单容器指标条 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+  .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding-right: 0;
+    border-right: none;
+  }
+  .kpi-label { font-size: 11px; }
+  .kpi-val { font-size: 13.5px; white-space: normal; }
+  .kpi-sub { font-size: 10.5px; }
 
   /* 硬指标 1：所有输入框/下拉框 font-size >= 16px 防 iOS Safari 自动缩放 */
   input[type="text"],
@@ -2345,7 +2390,29 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
   /* Tab 3 菜谱页手机端 */
   .recipe-hero-card { padding: 12px 13px; }
-  .recipe-hero-top { margin-bottom: 10px; }
+  .recipe-hero-top { margin-bottom: 0; }
+  .recipe-filters-stack {
+    margin-top: 8px;
+    margin-bottom: 0;
+    padding: 9px 10px;
+    gap: 6px;
+  }
+  .recipe-filters-stack.mobile-collapsed { display: none; }
+  .recipe-filters-stack .ctrl-row { gap: 5px; }
+  .recipe-filters-stack .ctrl-label { font-size: 11.5px; }
+  .recipe-filters-stack .seg-control {
+    width: 100%;
+    gap: 3px;
+    padding: 3px;
+  }
+  .recipe-filters-stack .seg-btn {
+    min-height: 32px;
+    min-width: auto;
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+  .recipe-extra-filters { gap: 6px; }
   .recipe-hero-search .recipe-search-input {
     height: 46px;
     padding: 8px 48px 8px 14px;
@@ -2362,21 +2429,13 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   }
   .recipe-hero-side { width: 100%; justify-content: space-between; }
   .mobile-only-filter-btn { display: inline-flex; }
-  .recipe-extra-filters.mobile-collapsed { display: none; }
-  .recipe-dishtype-row { flex-wrap: nowrap; }
-  .recipe-dishtype-row .ctrl-label { flex-shrink: 0; }
-  #seg-recipe-dishtype {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    max-width: 100%;
-  }
-  #seg-recipe-dishtype::-webkit-scrollbar { display: none; }
-  #seg-recipe-dishtype .seg-btn { flex: none; }
   #recipe-extra-filters .compact-input-wrap {
     width: 100%;
+    min-height: 36px;
     justify-content: space-between;
+  }
+  #recipe-extra-filters .clean-select {
+    min-height: 36px;
   }
   .recipes-grid { grid-template-columns: 1fr; }
   .bag-crops-grid { grid-template-columns: 1fr; gap: 8px; }

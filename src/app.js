@@ -395,16 +395,17 @@
       btnGap.textContent = state.gapDrawerOpen ? '🚜 收起缺料推荐 ▴' : '🚜 缺料诊断与推荐种田 ▾';
     }
 
-    const extraFilters = document.getElementById('recipe-extra-filters');
+    const filtersStack = document.getElementById('recipe-filters-stack');
     const btnMobFilter = document.getElementById('btn-toggle-mobile-recipe-filters');
-    if (extraFilters && btnMobFilter) {
+    if (filtersStack && btnMobFilter) {
       const activeExtraCount = [
+        state.recipeDishTypeFilter !== 'all',
         state.recipeLevelFilter !== 'all',
         state.recipeQualityFilter !== 'all',
         state.recipeStatusFilter !== 'all',
         state.recipeBuffFilter !== 'all',
       ].filter(Boolean).length;
-      extraFilters.classList.toggle('mobile-collapsed', !state.mobileRecipeFilterOpen);
+      filtersStack.classList.toggle('mobile-collapsed', !state.mobileRecipeFilterOpen);
       btnMobFilter.classList.toggle('is-open', !!state.mobileRecipeFilterOpen);
       const countTxt = activeExtraCount > 0 ? ` (${activeExtraCount})` : '';
       btnMobFilter.textContent = state.mobileRecipeFilterOpen ? `🎛️ 收起筛选${countTxt} ▴` : `🎛️ 更多筛选${countTxt} ▾`;
@@ -856,20 +857,20 @@
     const flwDimText = formatDimPair(state.flowerPatchC, state.flowerPatchR);
     document.getElementById('flower-kpi-row').innerHTML = `
       <div class="kpi-card c-rose">
-        <div class="kpi-val rose">${realTotalRolls} 次</div>
-        <div class="kpi-label">总有效有向判定（株均 ${avgRolls} 次）</div>
+        <span class="kpi-label">有效判定</span>
+        <span class="kpi-val rose">${realTotalRolls} 次<span class="kpi-sub">均${avgRolls}</span></span>
       </div>
       <div class="kpi-card c-emerald">
-        <div class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : `${plan.zones.length} 个区`}</div>
-        <div class="kpi-label">${state.flowerLayoutMode === 'patch' ? (isExactFlowerPatch ? '按单片模组多片铺设' : `单边/不限布局（${flwDimText}）`) : '纯自由最大期望'}</div>
+        <span class="kpi-label">排阵分区</span>
+        <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : `${plan.zones.length} 个区`}</span>
       </div>
       <div class="kpi-card c-sky">
-        <div class="kpi-val sky">${sharedUsed} / ${sharedTotal} 朵</div>
-        <div class="kpi-label">${sharedFlower.name}已分配 / 总数</div>
+        <span class="kpi-label">${sharedFlower.name}</span>
+        <span class="kpi-val sky">${sharedUsed} / ${sharedTotal} 朵</span>
       </div>
       <div class="kpi-card c-amber">
-        <div class="kpi-val amber">${topGoal}</div>
-        <div class="kpi-label">当前最高冲击目标</div>
+        <span class="kpi-label">最高目标</span>
+        <span class="kpi-val amber">${topGoal}</span>
       </div>`;
 
     const bar = document.getElementById('flower-status-bar');
@@ -1758,20 +1759,20 @@
 
     document.getElementById('crop-kpi-row').innerHTML = `
       <div class="kpi-card ${plan.overCap ? 'c-rose' : 'c-emerald'}">
-        <div class="kpi-val ${plan.overCap ? 'rose' : 'emerald'}">${s.totalPlots} / ${plan.maxPlots} 格</div>
-        <div class="kpi-label">${plotsSub}</div>
+        <span class="kpi-label">已排耕地</span>
+        <span class="kpi-val ${plan.overCap ? 'rose' : 'emerald'}">${s.totalPlots}/${plan.maxPlots} 格<span class="kpi-sub">${plan.overCap ? `超${s.totalPlots - plan.maxPlots}格` : `${plan.patches.length}片`}</span></span>
       </div>
       <div class="kpi-card c-amber">
-        <div class="kpi-val amber">${plan.goal === 'fruitking' ? `${totalBoxes} 个框` : `${s.totalFull8} 格`}</div>
-        <div class="kpi-label">${plan.goal === 'fruitking' ? `${fkItems.length} 种作物合计合法 2×2 梦幻果王框` : `满 8/8 核心格（另含 7/8 核心 ${s.totalNear7} 格）`}</div>
+        <span class="kpi-label">${plan.goal === 'fruitking' ? '果王框' : '满8/8核心'}</span>
+        <span class="kpi-val amber">${plan.goal === 'fruitking' ? `${totalBoxes} 个框` : `${s.totalFull8} 格`}${plan.goal !== 'fruitking' && s.totalNear7 > 0 ? `<span class="kpi-sub">+${s.totalNear7}个7/8</span>` : ''}</span>
       </div>
       <div class="kpi-card c-violet">
-        <div class="kpi-val violet">${s.totalPremium} 袋</div>
-        <div class="kpi-label">${plan.goal === 'fruitking' ? '普通幼苗全撒「精品提质肥」' : '全场建议「精品提质肥」（内圈核心）'}</div>
+        <span class="kpi-label">精品提质肥</span>
+        <span class="kpi-val violet">${s.totalPremium} 袋</span>
       </div>
       <div class="kpi-card c-sky">
-        <div class="kpi-val sky">${s.totalBountifulFert} 袋</div>
-        <div class="kpi-label">${plan.goal === 'fruitking' ? '成熟母株无需再施肥' : '全场建议「硕果累累肥」（外圈增产）'}</div>
+        <span class="kpi-label">硕果累累肥</span>
+        <span class="kpi-val sky">${s.totalBountifulFert} 袋</span>
       </div>`;
 
     const container = document.getElementById('crop-patches-container');
