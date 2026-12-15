@@ -20,7 +20,7 @@
   const CROP_IMG_CACHE = {};
 
   const state = {
-    activeTab: 'crops',            // 'crops' | 'flowers' | 'island'
+    activeTab: 'flowers',          // 'flowers' | 'crops' | 'recipes' | 'island'
     speciesId: 'iceflower',
     countsBySpecies: {},           // speciesId -> { flowerId: number }
     activeSpeciesMap: {},          // speciesId -> boolean (true=正在种, false=已封地)
@@ -33,6 +33,7 @@
     optStyle: 'max',               // 'max' | 'neat'
     includeOptional: false,
     strictAntiLeak: false,
+    mixSharedHub: true,
     showHoleHeat: false,
 
     // 鲜花分片交互状态（key = `${speciesId}:${recipeId}:${patchIdx}`）
@@ -221,6 +222,7 @@
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
       strictAntiLeak: state.strictAntiLeak,
+      mixSharedHub: state.mixSharedHub,
       showHoleHeat: state.showHoleHeat,
       islandView: state.islandView,
       cropGoal: state.cropGoal,
@@ -270,7 +272,7 @@
       const keys = [
         'activeTab', 'speciesId', 'countsBySpecies', 'activeSpeciesMap',
         'flowerLayoutMode', 'flowerPatchR', 'flowerPatchC', 'customPatchCounts',
-        'optStyle', 'includeOptional', 'strictAntiLeak', 'showHoleHeat', 'islandView',
+        'optStyle', 'includeOptional', 'strictAntiLeak', 'mixSharedHub', 'showHoleHeat', 'islandView',
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
@@ -396,18 +398,143 @@
     const extraFilters = document.getElementById('recipe-extra-filters');
     const btnMobFilter = document.getElementById('btn-toggle-mobile-recipe-filters');
     if (extraFilters && btnMobFilter) {
+      const activeExtraCount = [
+        state.recipeLevelFilter !== 'all',
+        state.recipeQualityFilter !== 'all',
+        state.recipeStatusFilter !== 'all',
+        state.recipeBuffFilter !== 'all',
+      ].filter(Boolean).length;
       extraFilters.classList.toggle('mobile-collapsed', !state.mobileRecipeFilterOpen);
       btnMobFilter.classList.toggle('is-open', !!state.mobileRecipeFilterOpen);
-      btnMobFilter.textContent = state.mobileRecipeFilterOpen ? '🎛️ 收起筛选 ▴' : '🎛️ 更多筛选 ▾';
+      const countTxt = activeExtraCount > 0 ? ` (${activeExtraCount})` : '';
+      btnMobFilter.textContent = state.mobileRecipeFilterOpen ? `🎛️ 收起筛选${countTxt} ▴` : `🎛️ 更多筛选${countTxt} ▾`;
     }
+  }
+
+  let activeMobileSheet = null; // 'flower' | 'crop' | null
+
+  function openMobileSheet(which) {
+    if (window.innerWidth > 768) return;
+    closeMobileSheet();
+    const el = document.getElementById(which === 'flower' ? 'flower-split-left' : 'crop-split-left');
+    const backdrop = document.getElementById('mobile-sheet-backdrop');
+    if (!el || !backdrop) return;
+    activeMobileSheet = which;
+    el.classList.add('mobile-sheet-open');
+    backdrop.classList.remove('hidden');
+    document.body.classList.add('sheet-open');
+    const closeBtn = el.querySelector('.sheet-close-btn');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeMobileSheet() {
+    if (!activeMobileSheet) return;
+    const flw = document.getElementById('flower-split-left');
+    const crp = document.getElementById('crop-split-left');
+    const backdrop = document.getElementById('mobile-sheet-backdrop');
+    if (flw) flw.classList.remove('mobile-sheet-open');
+    if (crp) crp.classList.remove('mobile-sheet-open');
+    if (backdrop) backdrop.classList.add('hidden');
+    document.body.classList.remove('sheet-open');
+    activeMobileSheet = null;
+  }
+
+  function updateMobileSummaryBars() {
+    // 1. 鲜花摘要条 + 抽屉底栏
+    const flwSum = document.getElementById('mobile-flower-summary');
+    const flwFoot = document.getElementById('flower-sheet-footer-meta');
+    if (flwSum || flwFoot) {
+      const sp = getSpecies(state.speciesId);
+      const total = speciesTotalFlowers(sp);
+      const layoutShort = state.flowerLayoutMode === 'patch' ? formatDimPair(state.flowerPatchC, state.flowerPatchR) : '纯自由';
+      const islandTxt = sp.id === 'custom' ? '自由计算' : (isSpeciesActiveOnIsland(sp) ? '在种中' : '已封地');
+      const rolls = state.currentPlan
+        ? state.currentPlan.zones.reduce((s, z) => s + z.patches.reduce((ps, p) => ps + getPatchDisplayed(sp, z, p).ev.totalRolls, 0), 0)
+        : 0;
+      if (flwSum) {
+        flwSum.innerHTML = `<span class="mwb-title">${sp.icon} ${sp.name} · ${total} 株</span><span class="mwb-meta">${layoutShort} · ${rolls} 次判定 · ${islandTxt}</span>`;
+      }
+      if (flwFoot) flwFoot.textContent = `${sp.name} · ${total}株 · ${rolls}次`;
+    }
+
+    // 2. 农田摘要条 + 抽屉底栏
+    const crpSum = document.getElementById('mobile-crop-summary');
+    const crpFoot = document.getElementById('crop-sheet-footer-meta');
+    if (crpSum || crpFoot) {
+      const goalLabels = {
+        bountiful: '🏆 只要丰硕',
+        exotic: '🌈 只要奇异',
+        both: '⚖️ 丰硕+奇异',
+        fruitking: '👑 梦幻果王',
+      };
+      const goalTxt = goalLabels[state.cropGoal] || '农田排阵';
+      const dimTxt = state.cropLayoutMode === 'patch' ? formatDimPair(state.cropPatchC, state.cropPatchR) : '纯自由';
+      let cropDesc = '';
+      if (state.cropGoal === 'bountiful') {
+        cropDesc = getCrop(state.cropSingleId).name;
+      } else if (state.cropGoal === 'exotic') {
+        cropDesc = `${state.exoticK}色混种`;
+      } else if (state.cropGoal === 'both') {
+        cropDesc = `${getCrop(state.cropSingleId).name}+${state.exoticK}色`;
+      } else {
+        cropDesc = `${(state.fkSelectedIds || []).length}种果王`;
+      }
+      if (crpSum) {
+        crpSum.innerHTML = `<span class="mwb-title">${goalTxt} · ${state.cropMaxPlots}格</span><span class="mwb-meta">${dimTxt} · ${cropDesc}</span>`;
+      }
+      if (crpFoot) crpFoot.textContent = `${state.cropMaxPlots}格 · ${cropDesc}`;
+    }
+  }
+
+  function updateHScrollEdges(el) {
+    const canLeft = el.scrollLeft > 4;
+    const canRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    el.classList.toggle('can-scroll-left', canLeft);
+    el.classList.toggle('can-scroll-right', canRight);
+  }
+
+  function syncScrollHints() {
+    document.querySelectorAll('.grid-scroll-wrap').forEach(el => {
+      const scrollable = el.scrollWidth > el.clientWidth + 4;
+      el.classList.toggle('is-scrollable', scrollable);
+      const prev = el.previousElementSibling;
+      if (prev && prev.classList.contains('grid-scroll-hint')) {
+        prev.classList.toggle('hidden', !scrollable);
+      }
+      if (scrollable) {
+        updateHScrollEdges(el);
+        if (!el.dataset.hintBound) {
+          el.dataset.hintBound = '1';
+          el.addEventListener('scroll', () => updateHScrollEdges(el), { passive: true });
+        }
+      } else {
+        el.classList.remove('can-scroll-left', 'can-scroll-right');
+      }
+    });
+
+    ['seg-recipe-dishtype', 'seg-crop-filter'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const scrollable = el.scrollWidth > el.clientWidth + 4;
+      el.classList.toggle('is-scrollable', scrollable);
+      if (scrollable) {
+        updateHScrollEdges(el);
+        if (!el.dataset.hintBound) {
+          el.dataset.hintBound = '1';
+          el.addEventListener('scroll', () => updateHScrollEdges(el), { passive: true });
+        }
+      } else {
+        el.classList.remove('can-scroll-left', 'can-scroll-right');
+      }
+    });
   }
 
   function updateMobileJumpFab() {
     const fab = document.getElementById('mobile-jump-fab');
     if (!fab) return;
-    const isNarrow = window.innerWidth <= 1023;
+    const isTablet = window.innerWidth >= 769 && window.innerWidth <= 1023;
     const isTargetTab = state.activeTab === 'crops' || state.activeTab === 'flowers';
-    if (!isNarrow || !isTargetTab) {
+    if (!isTablet || !isTargetTab) {
       fab.classList.add('hidden');
       return;
     }
@@ -420,9 +547,20 @@
   }
 
   function switchTab(tab) {
+    closeMobileSheet();
     state.activeTab = tab;
-    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.querySelectorAll('.mobile-nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.nav-tab').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.mobile-nav-tab').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
     document.getElementById('tab-flowers').classList.toggle('hidden', tab !== 'flowers');
     document.getElementById('tab-island').classList.toggle('hidden', tab !== 'island');
     document.getElementById('tab-crops').classList.toggle('hidden', tab !== 'crops');
@@ -441,8 +579,10 @@
       renderRecipesTab();
     }
     syncWorkbenchUI();
+    updateMobileSummaryBars();
     updateMobileJumpFab();
-    if (window.innerWidth <= 767) {
+    requestAnimationFrame(syncScrollHints);
+    if (window.innerWidth <= 768) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     saveLocal();
@@ -608,6 +748,17 @@
     syncFlowerPresetButtons();
 
     document.querySelectorAll('#seg-opt-style .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.optStyle));
+    const hasSharedCrossHub = (() => {
+      const freq = {};
+      for (const r of sp.recipes) {
+        if (r.mode === 'self') continue;
+        freq[r.a] = (freq[r.a] || 0) + 1;
+        freq[r.b] = (freq[r.b] || 0) + 1;
+      }
+      return Object.values(freq).some(c => c >= 2);
+    })();
+    document.getElementById('wrap-mixhub-toggle').classList.toggle('hidden', !hasSharedCrossHub);
+    document.getElementById('chk-mixhub').checked = state.mixSharedHub;
     document.getElementById('wrap-optional-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.optional));
     document.getElementById('chk-optional').checked = state.includeOptional;
     document.getElementById('wrap-antileak-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.selfLeakOf));
@@ -631,12 +782,22 @@
     card.style.borderColor = val > 0 ? t.border : 'var(--border)';
   }
 
+  function resolveZoneFlower(z, cellSym) {
+    if (!cellSym) return null;
+    if (z.isHubMix) {
+      if (cellSym === 'H') return z.hubFlower;
+      const pm = z.partners.find(p => p.sym === cellSym);
+      return pm ? pm.flower : z.hubFlower;
+    }
+    return cellSym === 'A' ? z.flowerA : z.flowerB;
+  }
+
   function getPatchDisplayed(sp, z, p) {
     const pk = patchKey(sp.id, z.recipe.id, p.patchIdx);
     const isManual = !!state.manualGrids[pk];
     let grid = isManual ? state.manualGrids[pk] : p.grid;
     if (!isManual && state.patchRotations[pk]) grid = rotateGrid90(grid);
-    const ev = evaluateGrid(grid, z.mode);
+    const ev = z.isHubMix ? evaluateMixedGrid(grid, z.partners) : evaluateGrid(grid, z.mode);
     return { pk, grid, ev, isManual };
   }
 
@@ -649,6 +810,10 @@
       const k = `${sp.id}:${r.id}`;
       if (state.customPatchCounts[k]) perRecipePatchCounts[r.id] = state.customPatchCounts[k];
     }
+    for (const f of sp.flowers) {
+      const mk = `${sp.id}:hub_mix_${f.id}`;
+      if (state.customPatchCounts[mk]) perRecipePatchCounts[`hub_mix_${f.id}`] = state.customPatchCounts[mk];
+    }
 
     const plan = planSpecies(sp, counts, {
       layoutMode: state.flowerLayoutMode,
@@ -658,6 +823,7 @@
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
       strictAntiLeak: state.strictAntiLeak,
+      mixSharedHub: state.mixSharedHub,
     });
 
     state.currentPlan = plan;
@@ -718,10 +884,11 @@
       if (isExactFlowerPatch) {
         parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设（前片优先塞满高判定，余量成末片），共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
       } else if (state.flowerLayoutMode === 'patch') {
-        parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个纯净花区`);
+        parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        parts.push(`当前为 <strong>纯自由最大期望</strong> 模式，共 ${plan.zones.length} 个纯净花区`);
+        parts.push(`当前为 <strong>纯自由最大期望</strong> 模式，共 ${plan.zones.length} 个花区`);
       }
+      if (plan.mixSharedHub) parts.push('🔀 <strong>已启用共用母本混排</strong>（同排母本同时服务多阶无串粉搭档，取消勾选可对比拆区）');
       parts.push(remParts.length ? `未用结余：${remParts.join('、')}` : '全部输入花株已 100% 用完');
       if (hasOpt) parts.push('<strong>⚠ 已开启图鉴支线，出花后请撤掉防抢每日 10 蓝上限</strong>');
       bar.innerHTML = `${hasOpt ? '⚠️' : '✅'} ${parts.join(' ｜ ')}`;
@@ -730,6 +897,7 @@
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
       container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>支持「纯自由最大期望」与「按单片花圃（如多片 6×3）自动拆片」</p></div>`;
+      updateMobileSummaryBars();
       return;
     }
 
@@ -740,9 +908,11 @@
       const zoneRolls = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.totalRolls, 0);
       const zoneBuried = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.buried, 0);
 
-      const titleText = isSelf
-        ? `${z.nA} 朵${z.flowerA.short}（纯自交）→ 冲「${r.outName}」`
-        : `${z.nA} 朵${z.flowerA.short} + ${z.nB} 朵${z.flowerB.short} → 冲「${r.outName}」`;
+      const titleText = z.isHubMix
+        ? `${z.nH} 朵${z.hubFlower.short}（共用母本）+ ${z.partners.map(pm => `${pm.count} 朵${pm.flower.short}`).join(' + ')} → 混排冲「${r.outName}」`
+        : (isSelf
+          ? `${z.nA} 朵${z.flowerA.short}（纯自交）→ 冲「${r.outName}」`
+          : `${z.nA} 朵${z.flowerA.short} + ${z.nB} 朵${z.flowerB.short} → 冲「${r.outName}」`);
 
       // 仅当宽高均指定时提供「手动调拆片数 −/+」控件
       const patchCtrlHtml = isExactFlowerPatch ? `
@@ -768,9 +938,19 @@
             : `<span class="meta-pill leak-warn">⚡ 顺带自交 ${r.selfLeakOut}：${ev.selfLeakRolls} 次</span>`;
         }
 
-        const pTitle = z.patches.length > 1
-          ? `第 ${pi + 1} 片${pi === z.patches.length - 1 && p.nA + p.nB < z.patches[0].nA + z.patches[0].nB ? '（余量末片）' : ''}：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
-          : `占地 ${ev.H}×${ev.W} ｜ ${isSelf ? `${ev.edges} 条边` : `${z.flowerA.short}${ev.rollsA} + ${z.flowerB.short}${ev.rollsB}`}`;
+        const pTitle = z.isHubMix
+          ? (() => {
+            const breakdown = z.partners.map((pm, k) => {
+              const outShort = pm.recipe.outName.replace(sp.name, '') || pm.recipe.outName;
+              return `${outShort}${ev.rollsByPartner[k] || 0}次`;
+            }).join(' + ');
+            return z.patches.length > 1
+              ? `第 ${pi + 1} 片：${p.nH}朵${z.hubFlower.short}混排 ｜ ${breakdown}`
+              : `占地 ${ev.H}×${ev.W} ｜ ${breakdown}`;
+          })()
+          : (z.patches.length > 1
+            ? `第 ${pi + 1} 片${pi === z.patches.length - 1 && p.nA + p.nB < z.patches[0].nA + z.patches[0].nB ? '（余量末片）' : ''}：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
+            : `占地 ${ev.H}×${ev.W} ｜ ${isSelf ? `${ev.edges} 条边` : `${z.flowerA.short}${ev.rollsA} + ${z.flowerB.short}${ev.rollsB}`}`);
 
         const colHeads = `<tr><th></th>${Array.from({ length: ev.W }, (_, c) => `<th class="grid-col-head">${colLabel(c)}</th>`).join('')}</tr>`;
         const bodyRows = grid.map((row, rIdx) => {
@@ -781,14 +961,19 @@
             const inRange = !isEdit && sel && Math.abs(sel.r - rIdx) <= 1 && Math.abs(sel.c - cIdx) <= 1 && !isSel;
             let isPartner = false;
             if (inRange && sel && grid[sel.r][sel.c] && cell) {
-              isPartner = isSelf ? (cell === 'A') : (cell !== grid[sel.r][sel.c]);
+              if (z.isHubMix) {
+                const sv = grid[sel.r][sel.c];
+                isPartner = (sv === 'H' && cell !== 'H') || (sv !== 'H' && cell === 'H');
+              } else {
+                isPartner = isSelf ? (cell === 'A') : (cell !== grid[sel.r][sel.c]);
+              }
             }
             if (!cell) {
               const load = ev.holeLoad[rIdx][cIdx];
               const hot = state.showHoleHeat && load >= 5;
               return `<td><div class="flower-cell empty ${hot ? 'hot-hole' : ''} ${isSel ? 'selected' : ''} ${isPicked ? 'swap-picked' : ''} ${inRange ? 'in-range' : ''}" data-pk="${pk}" data-r="${rIdx}" data-c="${cIdx}">·${state.showHoleHeat && load > 0 ? `<span class="hole-load-tag">${load}花</span>` : ''}</div></td>`;
             }
-            const f = cell === 'A' ? z.flowerA : z.flowerB;
+            const f = resolveZoneFlower(z, cell);
             const pal = COLOR_HEX[f.color] || COLOR_HEX.white;
             const rolls = ev.cellRolls[rIdx][cIdx];
             const buried = ev.cellBuried[rIdx][cIdx];
@@ -834,7 +1019,8 @@
               </div>
             </div>
 
-            <div class="grid-scroll-wrap">
+            <div class="grid-scroll-hint hidden" aria-hidden="true">↔ 左右滑动查看完整排阵</div>
+            <div class="grid-scroll-wrap" tabindex="0" role="region" aria-label="花圃排阵蓝图网格">
               <div class="grid-scroll-inner">
                 <div class="grid-outer-frame">
                   <span class="outer-ring-tag">🌱 四周虚线外围请预留 1 格可出芽地面（草地 / 幼苗图标沙土路，新花会直接刷在外围）</span>
@@ -942,6 +1128,8 @@
         }
       });
     });
+    updateMobileSummaryBars();
+    requestAnimationFrame(syncScrollHints);
   }
 
   function buildFlowerInspector(z, grid, ev, sel, isEdit, picked) {
@@ -949,7 +1137,8 @@
       if (!picked) return '✋ <strong>手动挪花模式</strong>：点任意一格抓起，再点目标格立即互换/挪动，实时重算每格判定数';
       const coord = `${colLabel(picked.c)}${picked.r + 1}`;
       const pv = grid[picked.r][picked.c];
-      return `✋ 已抓起 <strong>${coord}（${pv ? (pv === 'A' ? z.flowerA.name : z.flowerB.name) : '空位'}）</strong> → 点目标格互换（再点自身取消）`;
+      const pf = resolveZoneFlower(z, pv);
+      return `✋ 已抓起 <strong>${coord}（${pf ? pf.name : '空位'}）</strong> → 点目标格互换（再点自身取消）`;
     }
     if (!sel) return '👆 点任意花朵看<strong>九宫格判定范围</strong>；点空位看<strong>抢洞热力</strong>；点左侧行号<strong>逐行打勾</strong>';
     const { r, c } = sel;
@@ -959,7 +1148,7 @@
       const load = ev.holeLoad[r][c];
       return `📍 空位 <strong>${coord}</strong>：周围 <strong>${load} 株</strong>花可能向此出芽${load >= 5 ? '（🔥 较热门空位，次日及时铲新芽！）' : '（空位宽裕）'}`;
     }
-    const f = v === 'A' ? z.flowerA : z.flowerB;
+    const f = resolveZoneFlower(z, v);
     if (ev.cellBuried[r][c]) return `⚠️ <strong>${coord} · ${f.name}</strong>：周围 8 格全满（<strong>0 空地闷死</strong>），判定 <strong>0 次</strong>！请用「✋ 挪花」腾出空位。`;
     return `🌸 <strong>${coord} · ${f.name}</strong>：向外判定 <strong>${ev.cellRolls[r][c]} 次</strong>（橙框为合法邻花）｜ 周围可用空地 <strong>${ev.cellEmpties[r][c]} 格</strong>`;
   }
@@ -979,14 +1168,21 @@
       optStyle: state.optStyle,
       includeOptional: sp.flowers.some(f => f.role === 'optional' && (cnt[f.id] || 0) > 0),
       strictAntiLeak: state.strictAntiLeak,
+      mixSharedHub: state.mixSharedHub,
     });
     const rollsByTier = { B: 0, A: 0, S: 0 };
     let totalRolls = 0;
     for (const z of plan.zones) {
       for (const p of z.patches) {
-        const r = getPatchDisplayed(sp, z, p).ev.totalRolls;
-        totalRolls += r;
-        rollsByTier[z.recipe.outTier] += r;
+        const ev = getPatchDisplayed(sp, z, p).ev;
+        totalRolls += ev.totalRolls;
+        if (z.isHubMix && ev.rollsByTier) {
+          rollsByTier.B += ev.rollsByTier.B || 0;
+          rollsByTier.A += ev.rollsByTier.A || 0;
+          rollsByTier.S += ev.rollsByTier.S || 0;
+        } else {
+          rollsByTier[z.recipe.outTier] += ev.totalRolls;
+        }
       }
     }
     return {
@@ -1668,7 +1864,8 @@
           </div>
           <div class="zone-subbar"><span>💡 ${p.note}</span></div>
           <div class="patches-wrap" style="align-items:center">
-            <div class="grid-scroll-wrap">
+            <div class="grid-scroll-hint hidden" aria-hidden="true">↔ 左右滑动查看完整排阵</div>
+            <div class="grid-scroll-wrap" tabindex="0" role="region" aria-label="农田排阵蓝图网格">
               <div class="grid-scroll-inner">
                 <table class="grid-table">
                   <thead>${colHeads}</thead>
@@ -1702,6 +1899,8 @@
         recomputeCropGridsOnly();
       });
     });
+    updateMobileSummaryBars();
+    requestAnimationFrame(syncScrollHints);
   }
 
   function renderCropRefTable() {
@@ -1716,11 +1915,11 @@
     });
     document.getElementById('crop-ref-tbody').innerHTML = filtered.map(c => `
       <tr>
-        <td><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
-        <td><span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}">${c.days} 天熟 · ${c.harvests} 茬</span></td>
-        <td>${c.type}株</td>
-        <td><strong>${c.colorGroup}</strong></td>
-        <td style="color:var(--text-sub);font-size:12.5px">${c.recipes}</td>
+        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
+        <td data-label="熟期与茬数"><span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}">${c.days} 天熟 · ${c.harvests} 茬</span></td>
+        <td data-label="植株分类">${c.type}株</td>
+        <td data-label="菜谱颜色"><strong>${c.colorGroup}</strong></td>
+        <td data-label="核心紫/金菜谱刚需" style="color:var(--text-sub);font-size:12.5px">${c.recipes}</td>
       </tr>`).join('');
   }
 
@@ -2099,7 +2298,7 @@
     slot.innerHTML = `
       <div class="gap-summary-bar">
         <span>📊 ${summaryText}</span>
-        <span class="panel-note">点击下方方案按钮可直接跳转并填好第一栏「农田排阵」</span>
+        <span class="panel-note">点击下方方案按钮可直接跳转并填好「农田排阵」</span>
       </div>
       <div class="gap-chips-wrap">${chipsHtml}</div>
       <div class="farm-rec-grid">
@@ -2177,6 +2376,7 @@
     document.querySelectorAll('#seg-recipe-quality .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeQualityFilter));
     document.querySelectorAll('#seg-recipe-status .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeStatusFilter));
     document.getElementById('sel-recipe-buff').value = state.recipeBuffFilter;
+    syncWorkbenchUI();
 
     const pinnedSet = new Set(state.pinnedRecipeIds || []);
     const matched = [];
@@ -2348,9 +2548,11 @@
 
       const isSelf = z.mode === 'self';
       const sub = z.patches.length > 1 ? ` [第${pi + 1}/${z.patches.length}片]` : '';
-      const title = isSelf
-        ? `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short}（自交）→「${r.outName}」${sub}`
-        : `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short} + ${p.nB}朵${z.flowerB.short} →「${r.outName}」${sub}`;
+      const title = z.isHubMix
+        ? `第${zi + 1}优先 · 混排：${p.nH}朵${z.hubFlower.short} + ${z.partners.map((pm, k) => `${p.partnerCounts[k]}朵${pm.flower.short}`).join(' + ')} →「${r.outName}」${sub}`
+        : (isSelf
+          ? `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short}（自交）→「${r.outName}」${sub}`
+          : `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short} + ${p.nB}朵${z.flowerB.short} →「${r.outName}」${sub}`);
       ctx.fillStyle = '#1E2430'; ctx.font = 'bold 14.5px "Microsoft YaHei", sans-serif';
       ctx.fillText(title, padX + 18, y + 31);
 
@@ -2383,7 +2585,7 @@
             ctx.fillStyle = '#9AA7BA'; ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif';
             ctx.fillText('·', cx + cellSize / 2, cy + cellSize / 2 + 5);
           } else {
-            const f = cell === 'A' ? z.flowerA : z.flowerB;
+            const f = resolveZoneFlower(z, cell);
             const pal = COLOR_HEX[f.color] || COLOR_HEX.white;
             ctx.fillStyle = pal.cellBg; ctx.fill();
             ctx.strokeStyle = ev.cellBuried[rr][cc] ? '#D63A49' : pal.cellBorder; ctx.lineWidth = 1.7; ctx.stroke();
@@ -2512,11 +2714,25 @@
     document.getElementById('btn-expand-crop-sidebar').addEventListener('click', () => { state.cropSidebarCollapsed = false; syncWorkbenchUI(); });
     document.getElementById('btn-collapse-flower-sidebar').addEventListener('click', () => { state.flowerSidebarCollapsed = true; syncWorkbenchUI(); });
     document.getElementById('btn-expand-flower-sidebar').addEventListener('click', () => { state.flowerSidebarCollapsed = false; syncWorkbenchUI(); });
-    document.getElementById('btn-toggle-crop-ref').addEventListener('click', () => { state.cropRefOpen = !state.cropRefOpen; syncWorkbenchUI(); });
+    document.getElementById('btn-toggle-crop-ref').addEventListener('click', () => { state.cropRefOpen = !state.cropRefOpen; syncWorkbenchUI(); if (state.cropRefOpen) requestAnimationFrame(syncScrollHints); });
     document.getElementById('btn-toggle-flower-flow').addEventListener('click', () => { state.flowerFlowOpen = !state.flowerFlowOpen; syncWorkbenchUI(); });
     document.getElementById('btn-toggle-mobile-recipe-filters').addEventListener('click', () => { state.mobileRecipeFilterOpen = !state.mobileRecipeFilterOpen; syncWorkbenchUI(); });
 
-    // 手机端右下角智能跳转浮标
+    // 手机端 Bottom Sheet 开关
+    const btnOpenFlwSheet = document.getElementById('btn-open-flower-sheet');
+    if (btnOpenFlwSheet) btnOpenFlwSheet.addEventListener('click', () => openMobileSheet('flower'));
+    const btnOpenCrpSheet = document.getElementById('btn-open-crop-sheet');
+    if (btnOpenCrpSheet) btnOpenCrpSheet.addEventListener('click', () => openMobileSheet('crop'));
+    document.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', closeMobileSheet));
+    const sheetBackdrop = document.getElementById('mobile-sheet-backdrop');
+    if (sheetBackdrop) sheetBackdrop.addEventListener('click', closeMobileSheet);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (activeMobileSheet) { closeMobileSheet(); return; }
+      document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(m => m.classList.add('hidden'));
+    });
+
+    // 手机端/平板端右下角智能跳转浮标
     document.getElementById('mobile-jump-fab').addEventListener('click', () => {
       const targetId = state.activeTab === 'crops' ? 'crop-split-right' : 'flower-split-right';
       const targetEl = document.getElementById(targetId);
@@ -2527,7 +2743,11 @@
       }
     });
     window.addEventListener('scroll', updateMobileJumpFab, { passive: true });
-    window.addEventListener('resize', updateMobileJumpFab, { passive: true });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) closeMobileSheet();
+      updateMobileJumpFab();
+      syncScrollHints();
+    }, { passive: true });
 
     // Tab 1 全岛开关
     document.getElementById('chk-current-island-active').addEventListener('change', e => {
@@ -2603,6 +2823,7 @@
         recomputeFlowers();
       });
     });
+    document.getElementById('chk-mixhub').addEventListener('change', e => { state.mixSharedHub = e.target.checked; state.customPatchCounts = {}; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
     document.getElementById('chk-optional').addEventListener('change', e => { state.includeOptional = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
     document.getElementById('chk-antileak').addEventListener('change', e => { state.strictAntiLeak = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
     document.getElementById('chk-hole-heat').addEventListener('change', e => { state.showHoleHeat = e.target.checked; saveLocal(); if (state.currentPlan) renderFlowerSummaryAndZones(getSpecies(state.speciesId), state.currentPlan); });
@@ -2673,7 +2894,13 @@
     bindOptionalDimInput(inpCC, 30, (val) => { state.cropPatchC = val; state.cropCheckedRows = {}; renderCropPlanner(); });
 
     document.querySelectorAll('#seg-crop-filter .seg-btn').forEach(b => {
-      b.addEventListener('click', () => { state.cropRefFilter = b.dataset.val; renderCropRefTable(); });
+      b.addEventListener('click', () => {
+        state.cropRefFilter = b.dataset.val;
+        renderCropRefTable();
+        if (window.innerWidth <= 768) {
+          b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
+      });
     });
 
     // Tab 3 菜谱攻略 & 背包素材 & 缺料推荐事件
@@ -2737,7 +2964,13 @@
       renderRecipesGridOnly();
     });
     document.querySelectorAll('#seg-recipe-dishtype .seg-btn').forEach(b => {
-      b.addEventListener('click', () => { state.recipeDishTypeFilter = b.dataset.val; renderRecipesGridOnly(); });
+      b.addEventListener('click', () => {
+        state.recipeDishTypeFilter = b.dataset.val;
+        renderRecipesGridOnly();
+        if (window.innerWidth <= 768) {
+          b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
+      });
     });
     document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => {
       b.addEventListener('click', () => { state.recipeLevelFilter = b.dataset.val; renderRecipesGridOnly(); });
@@ -2779,8 +3012,8 @@
     applySiteMeta();
     bindEvents();
     for (const sp of FLOWER_SPECIES) getSpeciesCounts(sp);
-    const validTabs = ['crops', 'flowers', 'recipes', 'island'];
-    switchTab(validTabs.includes(state.activeTab) ? state.activeTab : 'crops');
+    const validTabs = ['flowers', 'crops', 'recipes', 'island'];
+    switchTab(validTabs.includes(state.activeTab) ? state.activeTab : 'flowers');
   }
 
   boot();

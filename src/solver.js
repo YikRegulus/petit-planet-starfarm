@@ -1153,8 +1153,467 @@ function pruneZeroPartnerCells(grid, mode, targetSymbol) {
 }
 
 /**
+ * 精确评估「共用母本混排」网格的有向判定次数与明细指标
+ * 网格值：null（空位）、'H'（共用母本，如白冰凌花）、'P0'/'P1'/...（各无串粉搭档花）
+ * @param {Array<Array<string|null>>} grid
+ * @param {Array<{sym:string, id:string, recipe:object}>} partnersMeta
+ */
+function evaluateMixedGrid(grid, partnersMeta) {
+  const H = grid.length;
+  const W = H > 0 ? grid[0].length : 0;
+  const cellRolls = Array.from({ length: H }, () => Array(W).fill(0));
+  const cellEmpties = Array.from({ length: H }, () => Array(W).fill(0));
+  const cellBuried = Array.from({ length: H }, () => Array(W).fill(false));
+  const holeLoad = Array.from({ length: H }, () => Array(W).fill(0));
+
+  const symToIdx = {};
+  const rollsByPartner = partnersMeta.map(() => 0);
+  const countsBySym = { H: 0 };
+  for (let i = 0; i < partnersMeta.length; i++) {
+    symToIdx[partnersMeta[i].sym] = i;
+    countsBySym[partnersMeta[i].sym] = 0;
+  }
+
+  let totalRolls = 0;
+  let buried = 0;
+  let maxHoleLoad = 0;
+  let singleEmptyCount = 0;
+
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      const v = grid[r][c];
+      if (!v) {
+        let load = 0;
+        for (const [dr, dc] of DIRS8) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < H && nc >= 0 && nc < W && grid[nr][nc]) load++;
+        }
+        holeLoad[r][c] = load;
+        if (load > maxHoleLoad) maxHoleLoad = load;
+        continue;
+      }
+
+      countsBySym[v] = (countsBySym[v] || 0) + 1;
+      let empties = 0;
+      let rollsHere = 0;
+
+      for (const [dr, dc] of DIRS8) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= H || nc < 0 || nc >= W) {
+          empties++;
+        } else {
+          const nv = grid[nr][nc];
+          if (!nv) {
+            empties++;
+          } else if (v === 'H' && nv !== 'H') {
+            rollsHere++;
+          } else if (v !== 'H' && nv === 'H') {
+            rollsHere++;
+          }
+        }
+      }
+
+      cellEmpties[r][c] = empties;
+      if (empties === 0) {
+        cellBuried[r][c] = true;
+        buried++;
+      } else {
+        if (empties === 1) singleEmptyCount++;
+        cellRolls[r][c] = rollsHere;
+        totalRolls += rollsHere;
+        if (v === 'H') {
+          for (const [dr, dc] of DIRS8) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < H && nc >= 0 && nc < W) {
+              const nv = grid[nr][nc];
+              if (nv && nv !== 'H') {
+                const idx = symToIdx[nv];
+                if (idx !== undefined) rollsByPartner[idx]++;
+              }
+            }
+          }
+        } else {
+          const idx = symToIdx[v];
+          if (idx !== undefined) rollsByPartner[idx] += rollsHere;
+        }
+      }
+    }
+  }
+
+  const rollsByTier = { B: 0, A: 0, S: 0 };
+  for (let i = 0; i < partnersMeta.length; i++) {
+    const t = partnersMeta[i].recipe.outTier;
+    rollsByTier[t] = (rollsByTier[t] || 0) + rollsByPartner[i];
+  }
+
+  return {
+    H,
+    W,
+    totalRolls,
+    rollsByPartner,
+    rollsByTier,
+    countsBySym,
+    countH: countsBySym.H || 0,
+    buried,
+    cellRolls,
+    cellEmpties,
+    cellBuried,
+    holeLoad,
+    maxHoleLoad,
+    singleEmptyCount,
+    selfLeakRolls: 0,
+  };
+}
+
+/**
+ * 判断某个花种是否存在可安全「共用母本混排」的星形配方组
+ * 条件：同一母本花 H 同时与 >=2 种搭档花异色杂交，且搭档花之间在全花种配方表中无互交、无自交串粉
+ */
+function findMixableHubGroup(species, activeCandidates, counts, strictAntiLeak) {
+  const crossRecipes = activeCandidates.filter(r => r.mode !== 'self' && (counts[r.a] || 0) > 0 && (counts[r.b] || 0) > 0);
+  if (crossRecipes.length < 2) return null;
+
+  // 构建全花种的非法邻接集合（防止搭档之间意外互交或自交）
+  const pairConflict = new Set();
+  const selfConflict = new Set();
+  for (const r of species.recipes) {
+    if (r.mode === 'self') selfConflict.add(r.a);
+    else {
+      pairConflict.add(`${r.a}|${r.b}`);
+      pairConflict.add(`${r.b}|${r.a}`);
+    }
+    if (r.selfLeakOf) selfConflict.add(r.selfLeakOf);
+  }
+
+  const byHub = {};
+  for (const r of crossRecipes) {
+    if (!byHub[r.a]) byHub[r.a] = [];
+    if (!byHub[r.b]) byHub[r.b] = [];
+    byHub[r.a].push({ recipe: r, partnerId: r.b });
+    byHub[r.b].push({ recipe: r, partnerId: r.a });
+  }
+
+  let bestGroup = null;
+  for (const [hubId, list] of Object.entries(byHub)) {
+    if (list.length < 2) continue;
+    // 按优先级从高到低挑选互不冲突的搭档
+    const sorted = list.slice().sort((x, y) => y.recipe.priority - x.recipe.priority);
+    const chosen = [];
+    for (const item of sorted) {
+      if (strictAntiLeak && selfConflict.has(item.partnerId)) continue;
+      let conflict = false;
+      for (const ex of chosen) {
+        if (ex.partnerId === item.partnerId || pairConflict.has(`${ex.partnerId}|${item.partnerId}`)) {
+          conflict = true;
+          break;
+        }
+      }
+      if (!conflict) chosen.push(item);
+    }
+    if (chosen.length >= 2) {
+      const score = chosen.length * 1000 + (counts[hubId] || 0) + chosen.reduce((s, x) => s + (counts[x.partnerId] || 0), 0);
+      if (!bestGroup || score > bestGroup.score) {
+        bestGroup = { hubId, items: chosen, score };
+      }
+    }
+  }
+  return bestGroup;
+}
+
+/**
+ * 构造规整的「母本横条 + 搭档行」初始混排网格
+ */
+function buildStripedHubGrid(H, W, nHub, partners) {
+  const grid = Array.from({ length: H }, () => Array(W).fill(null));
+  const hubSlots = [];
+  const partSlots = [];
+
+  for (let r = 0; r < H; r++) {
+    if (r % 2 === 0) {
+      for (let c = 0; c < W; c++) hubSlots.push([r, c]);
+    } else {
+      // 优先中间列（可吃满上下 6 朵母本），其次边列，并留出周期空位防闷死
+      const inner = [];
+      const outer = [];
+      for (let c = 0; c < W; c++) {
+        // 每 3 列留 1 空（如 0,1,_,3,4,_ 或 _,1,2,_,4,_）
+        const isGap = (W >= 4 && (c % 3 === 2));
+        if (isGap) continue;
+        if (c > 0 && c < W - 1) inner.push([r, c]);
+        else outer.push([r, c]);
+      }
+      for (const p of inner) partSlots.push(p);
+      for (const p of outer) partSlots.push(p);
+    }
+  }
+
+  let remH = nHub;
+  for (const [r, c] of hubSlots) {
+    if (remH <= 0) break;
+    grid[r][c] = 'H';
+    remH--;
+  }
+
+  const partQueue = [];
+  for (const p of partners) {
+    for (let i = 0; i < p.count; i++) partQueue.push(p.sym);
+  }
+  let qi = 0;
+  for (const [r, c] of partSlots) {
+    if (qi >= partQueue.length) break;
+    grid[r][c] = partQueue[qi++];
+  }
+
+  // 若仍有剩余母本或搭档，填入任意剩余空位
+  for (let r = 0; r < H && (remH > 0 || qi < partQueue.length); r++) {
+    for (let c = 0; c < W && (remH > 0 || qi < partQueue.length); c++) {
+      if (grid[r][c] !== null) continue;
+      if (remH > 0) { grid[r][c] = 'H'; remH--; }
+      else if (qi < partQueue.length) { grid[r][c] = partQueue[qi++]; }
+    }
+  }
+  return grid;
+}
+
+/**
+ * 求解单个「共用母本混排」区域（支持自由尺寸、单边限定、或单片 maxR×maxC）
+ */
+function solveHubMixedZone({ nHub, partners, maxR = null, maxC = null, optStyle = 'max', allowRotate = true }) {
+  const totalP = partners.reduce((s, p) => s + p.count, 0);
+  const total = nHub + totalP;
+  if (nHub <= 0 || totalP <= 0) return null;
+
+  const weights = partners.map(p => {
+    if (p.recipe.outTier === 'S') return 12;
+    if (p.recipe.outTier === 'A') return 2.5;
+    return p.recipe.optional ? 0.2 : 1.0;
+  });
+
+  // 编码：-1 = 空位, 0 = 母本 H, 1..K = 搭档 P0..P(K-1)
+  const symToCode = { H: 0 };
+  const codeToSym = ['H'];
+  const codeWeight = new Float64Array(partners.length + 1);
+  for (let i = 0; i < partners.length; i++) {
+    symToCode[partners[i].sym] = i + 1;
+    codeToSym.push(partners[i].sym);
+    codeWeight[i + 1] = weights[i];
+  }
+
+  // 生成候选矩形尺寸 (H, W)
+  const dims = [];
+  const seenDim = new Set();
+  const addDim = (h, w) => {
+    if (h < 2 || w < 2) return;
+    if (h * w < total) return;
+    if (maxR && h > maxR) return;
+    if (maxC && w > maxC) return;
+    const k = `${h}x${w}`;
+    if (!seenDim.has(k)) { seenDim.add(k); dims.push([h, w]); }
+  };
+
+  const minArea = Math.ceil(total * 1.18) + 2;
+  if (maxR && maxC) {
+    addDim(maxR, maxC);
+    if (allowRotate && maxR !== maxC && maxC <= maxR) addDim(maxC, maxR);
+  } else if (maxC && !maxR) {
+    const baseH = Math.max(3, Math.ceil(minArea / maxC));
+    for (let dh = 0; dh <= 2; dh++) addDim(baseH + dh, maxC);
+  } else if (maxR && !maxC) {
+    const baseW = Math.max(3, Math.ceil(minArea / maxR));
+    for (let dw = 0; dw <= 2; dw++) addDim(maxR, baseW + dw);
+  } else {
+    const side = Math.max(3, Math.round(Math.sqrt(minArea)));
+    const widths = new Set([side, side + 1, side + 2, Math.max(3, side - 1), 6, 8, 9, 10]);
+    for (const w of widths) {
+      if (w < 3 || w > Math.max(14, side + 4)) continue;
+      const h = Math.max(3, Math.ceil(minArea / w));
+      addDim(h % 2 === 0 ? h + 1 : h, w);
+      addDim(h, w);
+    }
+  }
+  if (!dims.length && maxR && maxC && maxR * maxC >= total) addDim(maxR, maxC);
+  if (!dims.length) {
+    const s = Math.ceil(Math.sqrt(total * 1.25)) + 1;
+    dims.push([s, s]);
+  }
+
+  const isNeat = optStyle === 'neat';
+  const seedBase = (nHub * 977 + totalP * 131 + (isNeat ? 7 : 31)) >>> 0;
+  const selectedDims = dims.slice(0, 4);
+  // 若维度数少（如固定 6×13），把预算集中给该维度多跑几轮重启以逼近全局最优
+  const restarts = isNeat ? 2 : (selectedDims.length <= 2 ? 8 : 4);
+  const saSteps = isNeat ? 10000 : (selectedDims.length <= 2 ? 45000 : 28000);
+
+  let bestGrid = null;
+  let bestScore = -1e18;
+
+  for (let di = 0; di < selectedDims.length; di++) {
+    const [H, W] = selectedDims[di];
+    const N = H * W;
+    const rand = mulberry32(seedBase + di * 7919);
+
+    // 预计算每格的 8 邻域索引与界外空位数，避免内循环边界判断
+    const nbs = new Int32Array(N * 8);
+    const nbLen = new Uint8Array(N);
+    const outEmpties = new Uint8Array(N);
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const idx = r * W + c;
+        let len = 0;
+        let oe = 0;
+        for (let d = 0; d < 8; d++) {
+          const nr = r + DIRS8[d][0], nc = c + DIRS8[d][1];
+          if (nr < 0 || nr >= H || nc < 0 || nc >= W) oe++;
+          else nbs[idx * 8 + (len++)] = nr * W + nc;
+        }
+        nbLen[idx] = len;
+        outEmpties[idx] = oe;
+      }
+    }
+
+    // 单格精确贡献（用于 O(1) 局部增量评估）
+    const cellScore = (arr, idx) => {
+      const v = arr[idx];
+      const base = idx * 8;
+      const len = nbLen[idx];
+      if (v === -1) {
+        if (!isNeat) return 0;
+        let load = 0;
+        for (let i = 0; i < len; i++) if (arr[nbs[base + i]] !== -1) load++;
+        return load >= 6 ? -(load - 5) * 2.2 : 0;
+      }
+      let empties = outEmpties[idx];
+      if (v === 0) {
+        let localW = 0;
+        for (let i = 0; i < len; i++) {
+          const nv = arr[nbs[base + i]];
+          if (nv === -1) empties++;
+          else if (nv > 0) localW += codeWeight[nv];
+        }
+        if (empties === 0) return -2500;
+        return localW - (isNeat && empties === 1 ? 0.15 : 0);
+      } else {
+        let nH = 0;
+        for (let i = 0; i < len; i++) {
+          const nv = arr[nbs[base + i]];
+          if (nv === -1) empties++;
+          else if (nv === 0) nH++;
+        }
+        if (empties === 0) return -2500;
+        return nH * codeWeight[v] - (isNeat && empties === 1 ? 0.15 : 0);
+      }
+    };
+
+    const stamp = new Int32Array(N);
+    let stampGen = 0;
+    const affected = new Int32Array(20);
+
+    for (let rs = 0; rs < restarts; rs++) {
+      const arr = new Int8Array(N).fill(-1);
+      if (rs < 2 || isNeat) {
+        const seedGrid = buildStripedHubGrid(H, W, nHub, partners);
+        for (let r = 0; r < H; r++) {
+          for (let c = 0; c < W; c++) {
+            const sym = seedGrid[r][c];
+            arr[r * W + c] = sym ? symToCode[sym] : -1;
+          }
+        }
+        if (rs === 1) {
+          for (let k = 0; k < Math.min(16, total); k++) {
+            const i = Math.floor(rand() * N), j = Math.floor(rand() * N);
+            const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          }
+        }
+      } else {
+        // 随机重启，跳出条带局部最优以发掘全局极限布局
+        let p = 0;
+        for (let k = 0; k < nHub && p < N; k++) arr[p++] = 0;
+        for (let pi = 0; pi < partners.length; pi++) {
+          for (let k = 0; k < partners[pi].count && p < N; k++) arr[p++] = pi + 1;
+        }
+        for (let i = N - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+      }
+
+      let curScore = -N * 0.002;
+      for (let i = 0; i < N; i++) curScore += cellScore(arr, i);
+
+      let localBestScore = curScore;
+      let localBestArr = arr.slice();
+
+      for (let s = 0; s < saSteps; s++) {
+        const i = Math.floor(rand() * N);
+        const j = Math.floor(rand() * N);
+        if (arr[i] === arr[j]) continue;
+
+        stampGen++;
+        let aLen = 0;
+        stamp[i] = stampGen; affected[aLen++] = i;
+        if (stamp[j] !== stampGen) { stamp[j] = stampGen; affected[aLen++] = j; }
+        const bi = i * 8, li = nbLen[i];
+        for (let k = 0; k < li; k++) {
+          const nb = nbs[bi + k];
+          if (stamp[nb] !== stampGen) { stamp[nb] = stampGen; affected[aLen++] = nb; }
+        }
+        const bj = j * 8, lj = nbLen[j];
+        for (let k = 0; k < lj; k++) {
+          const nb = nbs[bj + k];
+          if (stamp[nb] !== stampGen) { stamp[nb] = stampGen; affected[aLen++] = nb; }
+        }
+
+        let before = 0;
+        for (let k = 0; k < aLen; k++) before += cellScore(arr, affected[k]);
+
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+
+        let after = 0;
+        for (let k = 0; k < aLen; k++) after += cellScore(arr, affected[k]);
+
+        const diff = after - before;
+        if (diff >= 0) {
+          curScore += diff;
+          if (curScore > localBestScore) {
+            localBestScore = curScore;
+            localBestArr = arr.slice();
+          }
+        } else {
+          const temp = 18 * Math.pow(0.015 / 18, s / saSteps);
+          if (rand() < Math.exp(diff / temp)) {
+            curScore += diff;
+          } else {
+            arr[j] = arr[i]; arr[i] = tmp;
+          }
+        }
+      }
+
+      if (localBestScore > bestScore) {
+        bestScore = localBestScore;
+        bestGrid = Array.from({ length: H }, (_, r) =>
+          Array.from({ length: W }, (_, c) => {
+            const v = localBestArr[r * W + c];
+            return v === -1 ? null : codeToSym[v];
+          })
+        );
+      }
+    }
+  }
+
+  if (!bestGrid) return null;
+  const trimmed = trimGrid(bestGrid);
+  const finalEval = evaluateMixedGrid(trimmed, partners);
+  return {
+    grid: trimmed,
+    eval: finalEval,
+    tag: optStyle === 'neat' ? '共用母本·规整混排' : '共用母本·极限混排',
+  };
+}
+
+/**
  * 为某个花种自动分配共享亲本（固定严格遵循 金 S > 紫 A > 蓝 B 高阶优先）并求解所有活跃花区
  * 支持 layoutMode = 'free'（纯自由最大期望）或 'patch'（单片 patchR × patchC 多片铺设）
+ * 支持 mixSharedHub = true（将共用同一母本且无串粉冲突的多条异色配方合并混排）
  */
 function planSpecies(species, rawCounts, options = {}) {
   const {
@@ -1165,6 +1624,7 @@ function planSpecies(species, rawCounts, options = {}) {
     optStyle = 'max',          // 'max' | 'neat'
     includeOptional = false,
     strictAntiLeak = false,
+    mixSharedHub = false,
   } = options;
 
   const counts = { ...rawCounts };
@@ -1187,12 +1647,148 @@ function planSpecies(species, rawCounts, options = {}) {
     else if ((counts[r.a] || 0) > 0 && (counts[r.b] || 0) > 0) activeCandidates.push(r);
   }
 
+  // 检测是否具备共用母本混排条件
+  const mixGroup = findMixableHubGroup(species, activeCandidates, counts, strictAntiLeak);
+  const canMixHub = !!mixGroup;
+
+  const zones = [];
+  const consumedRecipeIds = new Set();
+
+  if (mixSharedHub && mixGroup) {
+    const hubId = mixGroup.hubId;
+    const hubFlower = flowerMap[hubId];
+    const nHubTotal = remaining[hubId] || 0;
+    const partnersMeta = mixGroup.items.map((it, idx) => ({
+      sym: `P${idx}`,
+      id: it.partnerId,
+      flower: flowerMap[it.partnerId],
+      recipe: it.recipe,
+      count: remaining[it.partnerId] || 0,
+    })).filter(p => p.count > 0);
+
+    if (nHubTotal > 0 && partnersMeta.length >= 2) {
+      const effR = (layoutMode === 'patch' && patchR && patchR >= 2) ? Math.floor(patchR) : null;
+      const effC = (layoutMode === 'patch' && patchC && patchC >= 2) ? Math.floor(patchC) : null;
+
+      // 多片拆片（仅当宽高同时指定且单块放不下时拆分）
+      const totalAll = nHubTotal + partnersMeta.reduce((s, p) => s + p.count, 0);
+      let patchSpecs = [];
+      let minPatches = 1;
+      let maxValidPatches = 1;
+
+      if (layoutMode === 'patch' && effR && effC) {
+        const cap = Math.max(2, Math.floor(effR * effC * 0.86));
+        minPatches = Math.max(1, Math.ceil(totalAll / cap));
+        maxValidPatches = Math.max(minPatches, Math.min(nHubTotal, partnersMeta.reduce((s, p) => s + p.count, 0), 12));
+        const mixRid = `hub_mix_${hubId}`;
+        const customCnt = customPatchCounts[mixRid];
+        const numPatches = customCnt ? Math.max(minPatches, Math.min(maxValidPatches, customCnt)) : minPatches;
+
+        let remH = nHubTotal;
+        const remP = partnersMeta.map(p => p.count);
+        for (let pi = 0; pi < numPatches; pi++) {
+          const left = numPatches - pi - 1;
+          if (left === 0) {
+            patchSpecs.push({ nHub: remH, pCounts: remP.slice() });
+            break;
+          }
+          const takeH = Math.max(1, Math.min(remH - left, Math.round(remH / (left + 1))));
+          const takeP = remP.map(c => Math.round(c / (left + 1)));
+          // 保证每片至少有 1 朵搭档
+          if (takeP.reduce((a, b) => a + b, 0) === 0) {
+            const nonZeroIdx = remP.findIndex(c => c > 0);
+            if (nonZeroIdx >= 0) takeP[nonZeroIdx] = 1;
+          }
+          patchSpecs.push({ nHub: takeH, pCounts: takeP });
+          remH -= takeH;
+          for (let k = 0; k < remP.length; k++) remP[k] -= takeP[k];
+        }
+      } else {
+        patchSpecs.push({ nHub: nHubTotal, pCounts: partnersMeta.map(p => p.count) });
+      }
+
+      const patches = [];
+      for (let pi = 0; pi < patchSpecs.length; pi++) {
+        const spec = patchSpecs[pi];
+        const pList = partnersMeta.map((pm, idx) => ({ ...pm, count: spec.pCounts[idx] })).filter(p => p.count > 0);
+        if (spec.nHub <= 0 || pList.length === 0) continue;
+        const solved = solveHubMixedZone({
+          nHub: spec.nHub,
+          partners: partnersMeta.map((pm, idx) => ({ ...pm, count: spec.pCounts[idx] })),
+          maxR: effR,
+          maxC: effC,
+          optStyle,
+          allowRotate: true,
+        });
+        if (!solved) continue;
+        patches.push({
+          patchIdx: pi,
+          nH: spec.nHub,
+          partnerCounts: spec.pCounts,
+          nA: spec.nHub,
+          nB: spec.pCounts.reduce((a, b) => a + b, 0),
+          grid: solved.grid,
+          eval: solved.eval,
+          tag: solved.tag,
+        });
+      }
+
+      if (patches.length > 0) {
+        const topRecipe = partnersMeta[0].recipe;
+        const mixRecipe = {
+          id: `hub_mix_${hubId}`,
+          a: hubId,
+          b: partnersMeta[0].id,
+          outName: partnersMeta.map(p => p.recipe.outName.replace(species.name, '') || p.recipe.outName).join(' + '),
+          outTier: topRecipe.outTier,
+          outColor: topRecipe.outColor,
+          mode: 'hub_mix',
+          priority: topRecipe.priority + 10,
+          note: `共用「${hubFlower.name}」同区混排：同一排母本同时向多阶无串粉搭档输出判定，效率远超拆区`,
+          optional: partnersMeta.every(p => p.recipe.optional),
+        };
+        const zoneTotalRolls = patches.reduce((s, p) => s + p.eval.totalRolls, 0);
+        const zoneBuried = patches.reduce((s, p) => s + p.eval.buried, 0);
+
+        zones.push({
+          recipe: mixRecipe,
+          mode: 'hub_mix',
+          isHubMix: true,
+          hubFlower,
+          partners: partnersMeta,
+          flowerA: hubFlower,
+          flowerB: partnersMeta[0].flower,
+          nH: nHubTotal,
+          nA: nHubTotal,
+          nB: partnersMeta.reduce((s, p) => s + p.count, 0),
+          patches,
+          minPatches,
+          maxValidPatches,
+          totalRolls: zoneTotalRolls,
+          totalBuried: zoneBuried,
+          hasLeakRisk: false,
+          trimmedInfo: null,
+          grid: patches[0].grid,
+          eval: patches[0].eval,
+        });
+
+        remaining[hubId] = 0;
+        for (const p of partnersMeta) {
+          remaining[p.id] = 0;
+          consumedRecipeIds.add(p.recipe.id);
+        }
+      }
+    }
+  }
+
+  const leftCandidates = activeCandidates.filter(r => !consumedRecipeIds.has(r.id));
+
   const alloc = {};
-  for (const r of activeCandidates) alloc[r.id] = { a: 0, b: 0 };
+  for (const r of leftCandidates) alloc[r.id] = { a: 0, b: 0 };
 
   const sharedIds = new Set();
   const usageCount = {};
-  for (const r of activeCandidates) {
+  for (const r of leftCandidates) {
     if (r.mode === 'self') usageCount[r.a] = (usageCount[r.a] || 0) + 1;
     else {
       usageCount[r.a] = (usageCount[r.a] || 0) + 1;
@@ -1203,7 +1799,7 @@ function planSpecies(species, rawCounts, options = {}) {
     if (cnt > 1) sharedIds.add(fid);
   }
 
-  for (const r of activeCandidates) {
+  for (const r of leftCandidates) {
     if (r.mode === 'self') {
       if (!sharedIds.has(r.a) && (remaining[r.a] || 0) >= 2) {
         alloc[r.id].a = remaining[r.a];
@@ -1224,7 +1820,7 @@ function planSpecies(species, rawCounts, options = {}) {
   for (const fid of sharedIds) {
     const fObj = flowerMap[fid];
     if (!fObj || fObj.tier === 'C') continue;
-    const consumers = activeCandidates.filter(r => r.a === fid || r.b === fid);
+    const consumers = leftCandidates.filter(r => r.a === fid || r.b === fid);
     const crossConsumers = consumers.filter(r => r.mode !== 'self' && (alloc[r.id].b > 0 || (remaining[r.b === fid ? r.a : r.b] || 0) > 0));
     const selfConsumer = consumers.find(r => r.mode === 'self');
     if (crossConsumers.length > 0) {
@@ -1253,7 +1849,7 @@ function planSpecies(species, rawCounts, options = {}) {
     let rem = remaining[fid] || 0;
     if (rem <= 0) continue;
 
-    const consumers = activeCandidates.filter(r => {
+    const consumers = leftCandidates.filter(r => {
       if (r.mode === 'self') return false;
       if (r.a !== fid && r.b !== fid) return false;
       const otherId = r.a === fid ? r.b : r.a;
@@ -1283,7 +1879,7 @@ function planSpecies(species, rawCounts, options = {}) {
     remaining[fid] = rem;
   }
 
-  for (const r of activeCandidates) {
+  for (const r of leftCandidates) {
     if (r.mode !== 'self') {
       if (alloc[r.id].a === 0 && (remaining[r.a] || 0) > 0 && alloc[r.id].b > 0) {
         alloc[r.id].a = remaining[r.a]; remaining[r.a] = 0;
@@ -1294,8 +1890,7 @@ function planSpecies(species, rawCounts, options = {}) {
     }
   }
 
-  const zones = [];
-  for (const r of activeCandidates) {
+  for (const r of leftCandidates) {
     const al = alloc[r.id];
     const isSelf = r.mode === 'self';
     if (isSelf && al.a < 2) continue;
@@ -1431,10 +2026,29 @@ function planSpecies(species, rawCounts, options = {}) {
   for (const f of species.flowers) used[f.id] = 0;
   for (const z of zones) {
     totalRolls += z.totalRolls;
-    rollsByTier[z.recipe.outTier] = (rollsByTier[z.recipe.outTier] || 0) + z.totalRolls;
-    flowersByTier[z.recipe.outTier] = (flowersByTier[z.recipe.outTier] || 0) + z.nA + z.nB;
-    used[z.flowerA.id] = (used[z.flowerA.id] || 0) + z.nA;
-    if (z.flowerB) used[z.flowerB.id] = (used[z.flowerB.id] || 0) + z.nB;
+    if (z.isHubMix) {
+      used[z.hubFlower.id] = (used[z.hubFlower.id] || 0) + z.nH;
+      for (const p of z.patches) {
+        for (const t of ['B', 'A', 'S']) {
+          rollsByTier[t] = (rollsByTier[t] || 0) + (p.eval.rollsByTier[t] || 0);
+        }
+      }
+      for (const pm of z.partners) {
+        used[pm.id] = (used[pm.id] || 0) + pm.count;
+        flowersByTier[pm.recipe.outTier] = (flowersByTier[pm.recipe.outTier] || 0) + pm.count;
+      }
+      // 母本花株按判定占比折算计入各阶（用于全岛上限估算）
+      const zTierSum = z.patches.reduce((s, p) => s + p.eval.totalRolls, 0) || 1;
+      for (const t of ['B', 'A', 'S']) {
+        const tRolls = z.patches.reduce((s, p) => s + (p.eval.rollsByTier[t] || 0), 0);
+        if (tRolls > 0) flowersByTier[t] = (flowersByTier[t] || 0) + Math.round(z.nH * (tRolls / zTierSum));
+      }
+    } else {
+      rollsByTier[z.recipe.outTier] = (rollsByTier[z.recipe.outTier] || 0) + z.totalRolls;
+      flowersByTier[z.recipe.outTier] = (flowersByTier[z.recipe.outTier] || 0) + z.nA + z.nB;
+      used[z.flowerA.id] = (used[z.flowerA.id] || 0) + z.nA;
+      if (z.flowerB) used[z.flowerB.id] = (used[z.flowerB.id] || 0) + z.nB;
+    }
   }
 
   const finalRemaining = {};
@@ -1453,5 +2067,7 @@ function planSpecies(species, rawCounts, options = {}) {
     layoutMode,
     patchR,
     patchC,
+    canMixHub,
+    mixSharedHub: !!(mixSharedHub && canMixHub),
   };
 }

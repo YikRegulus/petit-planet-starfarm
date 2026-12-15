@@ -27,25 +27,25 @@
           </div>
 
           <div class="header-utils">
-            <button id="btn-rules" class="btn btn-outline btn-sm">📖 规则速查</button>
-            <button id="btn-changelog" class="btn btn-outline btn-sm" title="查看数据更新日志">🏷️ <span id="data-version-badge">2026-12-15</span></button>
+            <button type="button" id="btn-rules" class="btn btn-outline btn-sm" aria-label="规则速查">📖 <span class="util-label-desktop">规则速查</span><span class="util-label-mobile">规则</span></button>
+            <button type="button" id="btn-changelog" class="btn btn-outline btn-sm" title="查看数据更新日志" aria-label="数据更新日志">🏷️ <span id="data-version-badge" class="util-label-desktop">2026-12-15</span><span class="util-label-mobile">日志</span></button>
           </div>
         </div>
 
         <div class="header-nav-row">
           <nav class="main-nav" aria-label="主功能切换">
-            <button type="button" class="nav-tab active" data-tab="crops">
-              <span class="nav-tab-icon">🌾</span>
-              <span class="nav-tab-text">
-                <span class="nav-tab-title">农田排阵</span>
-                <span class="nav-tab-sub">丰硕 · 奇异 · 多作物果王</span>
-              </span>
-            </button>
-            <button type="button" class="nav-tab" data-tab="flowers">
+            <button type="button" class="nav-tab active" data-tab="flowers" aria-current="page">
               <span class="nav-tab-icon">🌸</span>
               <span class="nav-tab-text">
                 <span class="nav-tab-title">鲜花杂交</span>
                 <span class="nav-tab-sub">全 13 种冲金最优排阵</span>
+              </span>
+            </button>
+            <button type="button" class="nav-tab" data-tab="crops">
+              <span class="nav-tab-icon">🌾</span>
+              <span class="nav-tab-text">
+                <span class="nav-tab-title">农田排阵</span>
+                <span class="nav-tab-sub">丰硕 · 奇异 · 多作物果王</span>
               </span>
             </button>
             <button type="button" class="nav-tab" data-tab="recipes">
@@ -74,16 +74,20 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 1：农田排阵 & 作物速查（左右两栏工作台） ==================== -->
-    <main id="tab-crops" class="container">
+    <!-- ==================== TAB 2：农田排阵 & 作物速查（左右两栏工作台） ==================== -->
+    <main id="tab-crops" class="container hidden">
       <div class="workbench-split" id="crop-workbench">
-        <!-- 左侧：吸顶操作与选种栏 -->
+        <!-- 左侧：吸顶操作与选种栏（手机端为 Bottom Sheet） -->
         <aside class="split-left" id="crop-split-left">
           <section class="section-card accent-emerald split-panel-card">
+            <div class="sheet-drag-handle" aria-hidden="true"></div>
             <div class="split-left-head">
               <h2 class="panel-title">🌾 农田参数与选种</h2>
               <button type="button" id="btn-collapse-crop-sidebar" class="btn btn-ghost btn-xs desktop-only-btn" title="收起左侧操作栏，全屏看排阵">◀ 收起</button>
+              <button type="button" class="sheet-close-btn" data-close-sheet="crop" aria-label="收起配置面板">✕</button>
             </div>
+
+            <div class="sheet-scroll-body">
 
             <!-- 2×2 种植期望选择卡 -->
             <div class="goal-cards-grid" id="crop-goal-cards">
@@ -155,11 +159,24 @@
 
             <!-- 选种栏（按期望显示丰硕选种 / 奇异多选 / 果王多作物） -->
             <div id="crop-pickers-slot"></div>
+            </div>
+
+            <div class="sheet-sticky-footer">
+              <span class="sheet-footer-meta" id="crop-sheet-footer-meta"></span>
+              <button type="button" class="btn btn-emerald sheet-done-btn" data-close-sheet="crop">✓ 完成，看农田排阵</button>
+            </div>
           </section>
         </aside>
 
         <!-- 右侧：实时排阵蓝图 + 默认折叠的 16 作物速查表 -->
         <section class="split-right" id="crop-split-right">
+          <div class="mobile-workbench-bar bar-emerald" id="mobile-crop-bar">
+            <div class="mwb-summary" id="mobile-crop-summary">
+              <span class="mwb-title">🏆 只要丰硕 · 90格</span>
+              <span class="mwb-meta">6×5 · 小麦</span>
+            </div>
+            <button type="button" id="btn-open-crop-sheet" class="btn btn-emerald mwb-trigger">🎛️ 调参 / 选种</button>
+          </div>
           <div class="section-card accent-emerald right-action-bar">
             <div class="right-bar-left">
               <button type="button" id="btn-expand-crop-sidebar" class="btn btn-soft-emerald btn-sm hidden">▶ 展开参数栏</button>
@@ -193,7 +210,7 @@
 
             <div id="crop-tips-strip" class="crop-tips-strip"></div>
 
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="全16种农作物速查表">
               <table class="frost-table">
                 <thead>
                   <tr>
@@ -218,16 +235,20 @@
       </div>
     </main>
 
-    <!-- ==================== TAB 2：鲜花杂交排阵（左右两栏工作台） ==================== -->
-    <main id="tab-flowers" class="container hidden">
+    <!-- ==================== TAB 1：鲜花杂交排阵（左右两栏工作台） ==================== -->
+    <main id="tab-flowers" class="container">
       <div class="workbench-split" id="flower-workbench">
-        <!-- 左侧：吸顶花种选择与数量/布局配置 -->
+        <!-- 左侧：吸顶花种选择与数量/布局配置（手机端为 Bottom Sheet） -->
         <aside class="split-left" id="flower-split-left">
           <section class="section-card accent-rose split-panel-card">
+            <div class="sheet-drag-handle" aria-hidden="true"></div>
             <div class="split-left-head">
               <h2 class="panel-title">🌸 花种与数量配置</h2>
               <button type="button" id="btn-collapse-flower-sidebar" class="btn btn-ghost btn-xs desktop-only-btn" title="收起左侧操作栏，全屏看花圃">◀ 收起</button>
+              <button type="button" class="sheet-close-btn" data-close-sheet="flower" aria-label="收起配置面板">✕</button>
             </div>
+
+            <div class="sheet-scroll-body">
 
             <!-- 分组花种速切条 -->
             <div id="species-selector-bar" class="species-selector-groups"></div>
@@ -285,6 +306,11 @@
               </div>
 
               <div class="ctrl-row">
+                <label id="wrap-mixhub-toggle" class="chip-check hidden" title="同一母本花（如白冰凌花）同时向多阶无串粉搭档（奶黄/橙/浅蓝）输出判定，同区混排大幅提升效率">
+                  <input id="chk-mixhub" type="checkbox" checked />
+                  <span>🔀 共用母本混排</span>
+                </label>
+
                 <label id="wrap-optional-toggle" class="chip-check hidden">
                   <input id="chk-optional" type="checkbox" />
                   <span>开启图鉴支线</span>
@@ -298,11 +324,24 @@
                 <button type="button" id="btn-reset-species" class="btn btn-ghost btn-xs">↺ 恢复默认</button>
               </div>
             </div>
+            </div>
+
+            <div class="sheet-sticky-footer">
+              <span class="sheet-footer-meta" id="flower-sheet-footer-meta"></span>
+              <button type="button" class="btn btn-rose sheet-done-btn" data-close-sheet="flower">✓ 完成，看花圃排阵</button>
+            </div>
           </section>
         </aside>
 
         <!-- 右侧：排阵结果 + 默认折叠的杂交合成路线 -->
         <section class="split-right" id="flower-split-right">
+          <div class="mobile-workbench-bar bar-rose" id="mobile-flower-bar">
+            <div class="mwb-summary" id="mobile-flower-summary">
+              <span class="mwb-title">❄️ 冰凌花</span>
+              <span class="mwb-meta">纯自由 · 在种中</span>
+            </div>
+            <button type="button" id="btn-open-flower-sheet" class="btn btn-rose mwb-trigger">🌸 选花 / 调数</button>
+          </div>
           <!-- 当前花种信息条 + 合成路线开关 + PNG 导出 -->
           <div class="section-card accent-rose right-action-bar">
             <div class="right-bar-left" style="flex:1;min-width:0">
@@ -476,9 +515,9 @@
             <p class="panel-desc">直接在本页输入全部 13 种鲜花的各颜色数量，与「鲜花杂交排阵」<strong>实时双向同步</strong>；用每张卡右上角开关一键切换 <strong>正在种 / 已铺砖封地</strong>。</p>
           </div>
           <div class="seg-control seg-wrap" id="seg-island-view">
-            <button type="button" class="seg-btn active" data-val="all">🌱 在种置顶 + 全展开</button>
+            <button type="button" class="seg-btn active" data-val="all"><span class="util-label-desktop">🌱 在种置顶 + 全展开</span><span class="util-label-mobile">🌱 全部展开</span></button>
             <button type="button" class="seg-btn" data-val="active_only">仅看在种</button>
-            <button type="button" class="seg-btn" data-val="grouped">按分类折叠</button>
+            <button type="button" class="seg-btn" data-val="grouped"><span class="util-label-desktop">按分类折叠</span><span class="util-label-mobile">分类折叠</span></button>
           </div>
         </div>
         <div id="island-cap-cards" class="cap-cards-grid"></div>
@@ -499,13 +538,13 @@
 
     <!-- 手机端底部 App 风格 4 栏 Tab 导航 -->
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="手机端底部主导航">
-      <button type="button" class="mobile-nav-tab active" data-tab="crops">
-        <span class="mobile-nav-icon">🌾</span>
-        <span class="mobile-nav-label">种田</span>
-      </button>
-      <button type="button" class="mobile-nav-tab" data-tab="flowers">
+      <button type="button" class="mobile-nav-tab active" data-tab="flowers" aria-current="page">
         <span class="mobile-nav-icon">🌸</span>
         <span class="mobile-nav-label">鲜花</span>
+      </button>
+      <button type="button" class="mobile-nav-tab" data-tab="crops">
+        <span class="mobile-nav-icon">🌾</span>
+        <span class="mobile-nav-label">种田</span>
       </button>
       <button type="button" class="mobile-nav-tab" data-tab="recipes">
         <span class="mobile-nav-icon">🍳</span>
@@ -517,15 +556,18 @@
       </button>
     </nav>
 
-    <!-- 手机端/平板端智能直达浮标（仅种田/鲜花页显示） -->
+    <!-- 手机端/平板端智能直达浮标（平板端种田/鲜花页显示） -->
     <button type="button" id="mobile-jump-fab" class="mobile-jump-fab hidden" aria-label="快速跳转">↓ 看排阵蓝图</button>
+
+    <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop hidden" aria-hidden="true"></div>
 
     <!-- 弹窗 1：规则速查 -->
     <div id="modal-rules" class="modal-backdrop hidden">
       <div class="modal-card">
+        <div class="sheet-drag-handle" aria-hidden="true"></div>
         <div class="modal-head">
           <h3>📖 星布谷地 · 鲜花杂交与农田变异核心铁律</h3>
-          <button type="button" class="modal-close" data-close="modal-rules">✕</button>
+          <button type="button" class="modal-close" data-close="modal-rules" aria-label="关闭弹窗">✕</button>
         </div>
         <div class="modal-body">
           <div class="rule-card">
@@ -553,9 +595,10 @@
     <!-- 弹窗 2：数据更新日志 -->
     <div id="modal-changelog" class="modal-backdrop hidden">
       <div class="modal-card">
+        <div class="sheet-drag-handle" aria-hidden="true"></div>
         <div class="modal-head">
           <h3>🏷️ 站点数据与版本更新日志</h3>
-          <button type="button" class="modal-close" data-close="modal-changelog">✕</button>
+          <button type="button" class="modal-close" data-close="modal-changelog" aria-label="关闭弹窗">✕</button>
         </div>
         <div class="modal-body" id="changelog-body"></div>
       </div>
