@@ -7,7 +7,7 @@
  * 3. 花田外边界视为空地（可出芽草地/幼苗图标路面）；
  * 4. 支持三种优化策略：
  *    - 'max'  : 极限判定模式（构造模板 + 确定性快速模拟退火，追求理论最高总判定）
- *    - 'neat' : 规整防抢洞模式（优先规整长条/斜空带，降低空位抢格拥挤度，极易照抄延展）
+ *    - 'neat' : 规整防抢洞模式（强化版：优先无单洞/低拥挤长条与斜空带，重罚空位抢格拥挤度，判定略降换低抢洞风险）
  *    - 'strict': 防串粉模式（对自带同色自交的高阶异色配方，严格禁止该亲本 8 邻域相邻）
  */
 
@@ -16,6 +16,12 @@ const DIRS8 = [
   [ 0, -1],          [ 0, 1],
   [ 1, -1], [ 1, 0], [ 1, 1],
 ];
+
+// 模板偏好奖励：max 单位=1e5，neat 单位=1e3；模板在两档中都显著加分，neat 更高
+const TEMPLATE_BONUS_MAX = 150000;
+const TEMPLATE_BONUS_NEAT = 15000;
+// 纯自由模式下，选中模板后按约 50 株/片自动拆成多个独立花圃
+const TEMPLATE_FREE_AUTO_SPLIT_TARGET = 50;
 
 // 确定性伪随机数生成器（保证同样输入/分享链接100%复现同样阵型）
 function mulberry32(seed) {
@@ -143,6 +149,26 @@ function evaluateGrid(grid, mode) {
   };
 }
 
+/**
+ * 规整防抢洞附加指标：统计高拥挤空位热度。
+ * hotHoleCount = 周围 >=5 株花的空位数；holeStress = sum((load-4)^2) 仅对 load>=5 累加。
+ */
+function holeRiskStats(holeLoad) {
+  let hotHoleCount = 0;
+  let holeStress = 0;
+  if (!holeLoad) return { hotHoleCount, holeStress };
+  for (let r = 0; r < holeLoad.length; r++) {
+    for (let c = 0; c < holeLoad[r].length; c++) {
+      const load = holeLoad[r][c];
+      if (load >= 5) {
+        hotHoleCount++;
+        holeStress += (load - 4) * (load - 4);
+      }
+    }
+  }
+  return { hotHoleCount, holeStress };
+}
+
 function trimGrid(grid) {
   const H = grid.length;
   if (!H) return [];
@@ -250,11 +276,22 @@ function buildCrossStrip4(nA, nB) {
 
 /**
  * 构造模板 1B：高配比七围一串联阵（每株稀有 A 周围最多 7 株 B + 1 空位，达 14×nA 理论极限！）
- * 例如：1A+7B -> 3×3(14次)，2A+11B -> 3×5(28次)，3A+15B -> 3×7(42次)，4A+19B -> 5×5(56次)
+ * 例如：1A+7B -> 3×3(14次)，2A+11B -> 3×5(28次)，3A+15B -> 3×7(42次)，4A+18B -> 5×5对称(56次)
  */
 function buildCrossSevenRings(nA, nB) {
   if (nA <= 0 || nB <= 0) return [];
   const results = [];
+
+  // 特例：4A + 18B 左右轴对称 5×5（仅需 18 株 B 即拉满 4×7×2 = 56 次理论上限，比 19 株省 1 株！）
+  if (nA === 4 && nB === 18) {
+    results.push([
+      ['B', 'B', 'B', 'B', 'B'],
+      ['B', 'A', null, 'A', 'B'],
+      ['B', 'B', 'B', 'B', 'B'],
+      ['B', 'A', 'B', 'A', 'B'],
+      ['B', null, 'B', null, 'B'],
+    ]);
+  }
 
   // 变体 1：3 行单排七围一串联（宽 2*nA + 1，容量 4*nA + 3 株 B）
   if (nB <= 4 * nA + 3) {
@@ -316,6 +353,58 @@ function buildCrossSevenRings(nA, nB) {
   }
 
   return results;
+}
+
+/**
+ * 构造模板 1C：2D 堆叠双排夹心阵（规整易抄，中大规模异色配比高产，如 30白+46橙 -> 8×11 312次 0闷死）
+ */
+function buildCrossStackedStrips(nA, nB, maxR, maxC) {
+  if (nA < 4 || nB < 4) return null;
+  let best = null, bestSc = -1;
+  const maxCols = Math.min(12, Math.max(2, nA));
+  for (let aCols = 2; aCols <= maxCols; aCols++) {
+    const W = aCols * 2 + 1;
+    if (maxC && W > maxC) continue;
+    const aRowsNeeded = Math.ceil(nA / aCols);
+    const pairs = Math.ceil(aRowsNeeded / 2);
+    for (const padTop of [0, 1]) {
+      for (const padBot of [0, 1]) {
+        const H = pairs * 3 - 1 + padTop + padBot;
+        if (maxR && H > maxR) continue;
+        const g = Array.from({ length: H }, () => Array(W).fill(null));
+        let rA = nA;
+        for (let r = padTop; r < H - padBot && rA > 0; r++) {
+          if ((r - padTop) % 3 === 2) continue;
+          for (let c = 1; c < W && rA > 0; c += 2) {
+            g[r][c] = 'A'; rA--;
+          }
+        }
+        if (rA > 0) continue;
+        const bSlots = [];
+        for (let r = 0; r < H; r++) {
+          for (let c = 0; c < W; c += 2) {
+            let adjA = 0;
+            for (const [dr, dc] of DIRS8) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < H && nc >= 0 && nc < W && g[nr][nc] === 'A') adjA++;
+            }
+            if (adjA > 0) bSlots.push({ r, c, adjA });
+          }
+        }
+        bSlots.sort((x, y) => y.adjA - x.adjA || Math.abs(x.r - H / 2) - Math.abs(y.r - H / 2));
+        if (bSlots.length < nB) continue;
+        for (let i = 0; i < nB; i++) g[bSlots[i].r][bSlots[i].c] = 'B';
+        const tg = trimGrid(g);
+        if (!fitsBounds(tg, maxR, maxC)) continue;
+        const ev = evaluateGrid(tg, 'cross');
+        if (ev.countA === nA && ev.countB === nB && ev.buried === 0 && ev.totalRolls > bestSc) {
+          bestSc = ev.totalRolls;
+          best = tg;
+        }
+      }
+    }
+  }
+  return best;
 }
 
 /**
@@ -637,7 +726,13 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
 
   function cellScore(g, idx) {
     const v = g[idx];
-    if (v === 0) return 0;
+    if (v === 0) {
+      if (!neatBias) return 0;
+      let load = 0;
+      const list = nbs[idx];
+      for (let i = 0; i < list.length; i++) if (g[list[i]] !== 0) load++;
+      return load >= 5 ? -((load - 4) * (load - 4) * 10 + 120) : 0;
+    }
     let empties = onBorder[idx] ? 3 : 0; // 贴外边界至少保证有外空
     let partners = 0;
     let sameA = 0;
@@ -655,7 +750,7 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
     if (empties === 0) return -35; // 严惩闷死
     let sc = partners * 100;
     if (strictMode && v === 1 && sameA > 0) sc -= sameA * 5000;
-    if (neatBias && empties === 1) sc -= 18;
+    if (neatBias && empties === 1) sc -= 80;
     return sc;
   }
 
@@ -840,6 +935,28 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
     return null;
   }
 
+  // 自交 + 规整防抢洞：固定采用 2×K 双排长条，不参与其他模板/SA 竞争
+  if (mode === 'self' && optStyle === 'neat') {
+    const cols2 = Math.ceil(a / 2);
+    const g2 = Array.from({ length: 2 }, () => Array(cols2).fill(null));
+    let rem = a;
+    for (let c = 0; c < cols2 && rem > 0; c++) {
+      if (rem > 0) { g2[0][c] = 'A'; rem--; }
+      if (rem > 0) { g2[1][c] = 'A'; rem--; }
+    }
+    const strip = trimGrid(g2);
+    if (fitsBounds(strip, maxR, maxC)) {
+      return { grid: strip, eval: evaluateGrid(strip, mode), tag: 'tpl_self' };
+    }
+    if (allowRotate) {
+      const rot = rotateGrid90(strip);
+      if (fitsBounds(rot, maxR, maxC)) {
+        return { grid: rot, eval: evaluateGrid(rot, mode), tag: 'tpl_self_rot' };
+      }
+    }
+    return null;
+  }
+
   const candidates = [];
   const pushCand = (g, tag) => {
     if (!g || !g.length) return;
@@ -863,6 +980,10 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
     }
   } else {
     for (const g of buildCrossSevenRings(a, b)) pushCand(g, 'tpl_seven');
+    pushCand(buildCrossStackedStrips(a, b, maxR, maxC), 'tpl_stacked');
+    if (allowRotate && (maxR || maxC)) {
+      pushCand(buildCrossStackedStrips(a, b, maxC, maxR), 'tpl_stacked_r');
+    }
     pushCand(buildCrossStrip4(a, b), 'tpl_strip4');
     pushCand(buildCrossStrip3(a, b), 'tpl_strip3');
     pushCand(buildCrossAlternatingHoles(a, b, maxR, maxC), 'tpl_alt');
@@ -941,13 +1062,16 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
     const ev = evaluateGrid(cand.grid, mode);
     if (ev.countA !== a || (mode !== 'self' && ev.countB !== b)) return -1e15;
     if (optStyle === 'neat') {
+      const { hotHoleCount, holeStress } = holeRiskStats(ev.holeLoad);
       let score = ev.totalRolls * 1000;
       if (mode === 'cross_strict') score -= ev.selfLeakRolls * 50000;
       score -= ev.buried * 300;
-      // 规整防抢洞模式：给规整长条/斜空带模板明显加权，并惩罚高抢洞拥挤度
-      if (cand.tag.startsWith('tpl_')) score += 2600;
-      score -= ev.maxHoleLoad * 120;
-      score -= ev.singleEmptyCount * 15;
+      // 规整防抢洞模式（强化版）：大幅提高高抢洞拥挤度、单空地花株与规整模板的权重
+      if (cand.tag.startsWith('tpl_')) score += TEMPLATE_BONUS_NEAT;
+      score -= ev.singleEmptyCount * 800;
+      score -= ev.maxHoleLoad * 900;
+      score -= hotHoleCount * 1200;
+      score -= holeStress * 100;
       if (ev.W >= ev.H) score += 20;
       return score;
     } else {
@@ -955,7 +1079,7 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
       let score = ev.totalRolls * 100000;
       if (mode === 'cross_strict') score -= ev.selfLeakRolls * 5000000;
       score -= ev.buried * 300;
-      if (cand.tag.startsWith('tpl_')) score += 80;
+      if (cand.tag.startsWith('tpl_')) score += TEMPLATE_BONUS_MAX;
       score -= ev.H * ev.W * 2;
       score -= ev.maxHoleLoad * 15;
       if (ev.W >= ev.H) score += 20;
@@ -1006,8 +1130,12 @@ function estCrossRolls(nA, nB) {
 /**
  * 计算单片 patchR × patchC 在 0 闷死前提下的推荐最大装花量
  */
-function calcPatchCapacity(patchR, patchC, mode) {
+function calcPatchCapacity(patchR, patchC, mode, optStyle = 'max') {
   const area = patchR * patchC;
+  // 自交 + 规整防抢洞：固定 2×K 双排长条，每片最多能放 2 × max(R,C) 株
+  if (mode === 'self' && optStyle === 'neat' && patchR >= 2 && patchC >= 2) {
+    return Math.max(2, 2 * Math.max(patchR, patchC));
+  }
   if (patchR <= 2 || patchC <= 2) {
     return mode === 'cross_strict' ? Math.max(2, Math.floor(area * 0.85)) : area;
   }
@@ -1027,7 +1155,7 @@ function solveZoneMultiPatch({ nA, nB, mode, patchR, patchC, customPatchCount = 
   const total = isSelf ? nA : (nA + nB);
   if (total === 0 || (isSelf && nA < 2) || (!isSelf && (nA < 1 || nB < 1))) return null;
 
-  const cap = calcPatchCapacity(patchR, patchC, mode);
+  const cap = calcPatchCapacity(patchR, patchC, mode, optStyle);
   const maxValidPatches = isSelf ? Math.floor(nA / 2) : Math.min(nA, nB);
   const minPatches = Math.min(maxValidPatches, Math.max(1, Math.ceil(total / cap)));
   let numPatches = customPatchCount ? Math.max(minPatches, Math.min(maxValidPatches, customPatchCount)) : minPatches;
@@ -1114,11 +1242,114 @@ function solveZoneMultiPatch({ nA, nB, mode, patchR, patchC, customPatchCount = 
 }
 
 /**
+ * 纯自由模式选中模板后，把模板阵型按配比均匀拆成约 50 株/片的独立花圃模板。
+ * 每片都重新走 solveZone，保留模板奖励与相同的偏好模式；每片边界按空地独立计算判定。
+ */
+function buildTemplateAutoSplitPatches({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max' }) {
+  const isSelf = mode === 'self';
+  const total = isSelf ? nA : (nA + nB);
+  if (total <= TEMPLATE_FREE_AUTO_SPLIT_TARGET) return null;
+
+  const maxValid = isSelf ? Math.floor(nA / 2) : Math.min(nA, nB);
+  const numPatches = Math.min(maxValid, Math.ceil(total / TEMPLATE_FREE_AUTO_SPLIT_TARGET));
+  if (numPatches < 2) return null;
+
+  const splits = [];
+  const bTotal = isSelf ? 0 : nB;
+  const qA = Math.floor(nA / numPatches);
+  const rA = nA % numPatches;
+  const qB = Math.floor(bTotal / numPatches);
+  const rB = bTotal % numPatches;
+  for (let i = 0; i < numPatches; i++) {
+    splits.push({
+      a: qA + (i < rA ? 1 : 0),
+      b: qB + (i < rB ? 1 : 0),
+    });
+  }
+
+  const patches = [];
+  for (let i = 0; i < splits.length; i++) {
+    const sp = splits[i];
+    if (isSelf && sp.a < 2) return null;
+    if (!isSelf && (sp.a < 1 || sp.b < 1)) return null;
+    const solved = solveZone({
+      nA: sp.a,
+      nB: isSelf ? 0 : sp.b,
+      mode,
+      maxR,
+      maxC,
+      optStyle,
+      allowRotate: true,
+    });
+    if (!solved) return null;
+    patches.push({
+      patchIdx: i,
+      nA: sp.a,
+      nB: sp.b,
+      grid: solved.grid,
+      eval: solved.eval,
+      tag: solved.tag,
+      autoSplit: true,
+    });
+  }
+  return patches;
+}
+
+/**
+ * 数量刚好是若干组「7 包 1」时的精确模板分组：
+ * 每组由 1 株中心花 + 周围 7 株搭档组成（3×3 角落留空，中心不闷死），
+ * 组与组拆成独立花圃，互不抢洞、互不干扰。支持 (1,7) 与反过来 (7,1) 的配方配比。
+ */
+function buildExactTemplateUnitPatches({ nA, nB, mode }) {
+  if (mode !== 'cross' && mode !== 'cross_strict') return null;
+  if (nA <= 0 || nB <= 0) return null;
+
+  let unitA = 0, unitB = 0, groups = 0, centerSym = null;
+  if (nB === nA * 7) {
+    unitA = 1; unitB = 7; groups = nA; centerSym = 'A';
+  } else if (nA === nB * 7) {
+    unitA = 7; unitB = 1; groups = nB; centerSym = 'B';
+  } else {
+    return null;
+  }
+  if (groups < 2) return null;
+
+  // 3×3 七围一：中心放单株，周围 8 格中留一个角为空，其余 7 格放搭档。
+  const template = Array.from({ length: 3 }, () => Array(3).fill(null));
+  const partnerSym = centerSym === 'A' ? 'B' : 'A';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      if (r === 0 && c === 0) continue; // 角落留空供出芽
+      template[r][c] = (r === 1 && c === 1) ? centerSym : partnerSym;
+    }
+  }
+  const probe = evaluateGrid(template, mode);
+  if (probe.countA !== unitA || probe.countB !== unitB) return null;
+  if (mode === 'cross_strict' && probe.selfLeakRolls > 0) return null;
+
+  const patches = [];
+  for (let i = 0; i < groups; i++) {
+    const grid = template.map(row => row.slice());
+    patches.push({
+      patchIdx: i,
+      nA: unitA,
+      nB: unitB,
+      grid,
+      eval: evaluateGrid(grid, mode),
+      tag: 'tpl_strip3',
+      autoSplit: true,
+    });
+  }
+  return patches;
+}
+
+/**
  * 图鉴支线异色配对：按较少一方数量 nSmall，计算另一方最多有效株数（每株小边花拉满 7 邻=14 次判定，再多纯溢出）
  */
 function calcMaxUsefulCrossPartner(nSmall) {
   if (nSmall <= 0) return 0;
-  if (nSmall <= 4) return 4 * nSmall + 3; // 1->7, 2->11, 3->15, 4->19
+  if (nSmall === 4) return 18; // 5×5 对称阵仅需 18 株即可拉满 4×7×2 = 56 次理论上限
+  if (nSmall <= 3) return 4 * nSmall + 3; // 1->7, 2->11, 3->15
   return Math.min(4 * nSmall + 3, Math.ceil(nSmall * 3.5) + 5);
 }
 
@@ -1480,7 +1711,10 @@ function solveHubMixedZone({ nHub, partners, maxR = null, maxC = null, optStyle 
         if (!isNeat) return 0;
         let load = 0;
         for (let i = 0; i < len; i++) if (arr[nbs[base + i]] !== -1) load++;
-        return load >= 6 ? -(load - 5) * 2.2 : 0;
+        // 高拥挤空位阶梯重罚：5邻≈-1.2，6邻≈-4.0，7邻≈-8.4，8邻≈-14.4
+        if (load < 5) return 0;
+        const excess = load - 4;
+        return -(excess * excess * 0.8 + excess * 0.4);
       }
       let empties = outEmpties[idx];
       if (v === 0) {
@@ -1491,7 +1725,7 @@ function solveHubMixedZone({ nHub, partners, maxR = null, maxC = null, optStyle 
           else if (nv > 0) localW += codeWeight[nv];
         }
         if (empties === 0) return -2500;
-        return localW - (isNeat && empties === 1 ? 0.15 : 0);
+        return localW - (isNeat && empties === 1 ? 0.5 : 0);
       } else {
         let nH = 0;
         for (let i = 0; i < len; i++) {
@@ -1500,7 +1734,7 @@ function solveHubMixedZone({ nHub, partners, maxR = null, maxC = null, optStyle 
           else if (nv === 0) nH++;
         }
         if (empties === 0) return -2500;
-        return nH * codeWeight[v] - (isNeat && empties === 1 ? 0.15 : 0);
+        return nH * codeWeight[v] - (isNeat && empties === 1 ? 0.5 : 0);
       }
     };
 
@@ -1909,14 +2143,14 @@ function planSpecies(species, rawCounts, options = {}) {
       }
     }
 
-    // 图鉴支线异色配对：按数量较少的一方决定上限，裁剪多余溢出花（不强行种完无增益的溢出株）
-    let optTrimMeta = null;
-    if (r.optional && !isSelf) {
+    // 异色杂交最大有效配比 7:1：每株花最多贴 7 株异色搭档，多出的花再种也不会增加判定，直接忽略
+    let trimMeta = null;
+    if (!isSelf) {
       const aSmaller = nA <= nB;
       const nSmall = aSmaller ? nA : nB;
       const nLarge = aSmaller ? nB : nA;
-      const capLarge = calcMaxUsefulCrossPartner(nSmall);
-      optTrimMeta = {
+      const capLarge = nSmall * 7;
+      trimMeta = {
         aSmaller,
         nSmall,
         origLarge: nLarge,
@@ -1933,6 +2167,7 @@ function planSpecies(species, rawCounts, options = {}) {
     let patches = [];
     let minPatches = 1;
     let maxValidPatches = 1;
+    let autoSplit = false;
 
     const effR = (layoutMode === 'patch' && patchR && patchR >= 2) ? Math.floor(patchR) : null;
     const effC = (layoutMode === 'patch' && patchC && patchC >= 2) ? Math.floor(patchC) : null;
@@ -1963,21 +2198,50 @@ function planSpecies(species, rawCounts, options = {}) {
         allowRotate: true,
       });
       if (!solved) continue;
-      patches = [{
-        patchIdx: 0,
-        nA,
-        nB,
-        grid: solved.grid,
-        eval: solved.eval,
-        tag: solved.tag,
-      }];
+      if (layoutMode === 'free') {
+        // 精确数量的「7 包 1」多组阵容：优先使用互相隔离的模板分组，即使单区 SA 判定相同
+        const exactPatches = buildExactTemplateUnitPatches({
+          nA,
+          nB: isSelf ? 0 : nB,
+          mode: solveMode,
+        });
+        if (exactPatches && exactPatches.length > 1) {
+          patches = exactPatches;
+          autoSplit = true;
+          minPatches = patches.length;
+          maxValidPatches = patches.length;
+        } else if (solved.tag.startsWith('tpl_')) {
+          const splitPatches = buildTemplateAutoSplitPatches({
+            nA,
+            nB,
+            mode: solveMode,
+            optStyle,
+          });
+          if (splitPatches && splitPatches.length > 1) {
+            patches = splitPatches;
+            autoSplit = true;
+            minPatches = patches.length;
+            maxValidPatches = patches.length;
+          }
+        }
+      }
+      if (!patches.length) {
+        patches = [{
+          patchIdx: 0,
+          nA,
+          nB,
+          grid: solved.grid,
+          eval: solved.eval,
+          tag: solved.tag,
+        }];
+      }
     }
 
-    // 支线再做一次 0 邻花后清理（防止极窄规格下残留无效花株）
+    // 清理 0 邻花后残留的无效花株（同样不强行种无判定花）
     let trimmedInfo = null;
-    if (optTrimMeta) {
+    if (trimMeta) {
       for (const p of patches) {
-        const pr = pruneZeroPartnerCells(p.grid, solveMode, optTrimMeta.largeSym);
+        const pr = pruneZeroPartnerCells(p.grid, solveMode, trimMeta.largeSym);
         if (pr.removed > 0 && pr.grid.length > 0) {
           p.grid = pr.grid;
           p.eval = pr.eval;
@@ -1987,12 +2251,12 @@ function planSpecies(species, rawCounts, options = {}) {
       }
       nA = patches.reduce((s, p) => s + p.nA, 0);
       nB = patches.reduce((s, p) => s + p.nB, 0);
-      const usedLarge = optTrimMeta.aSmaller ? nB : nA;
-      const trimmedCount = optTrimMeta.origLarge - usedLarge;
+      const usedLarge = trimMeta.aSmaller ? nB : nA;
+      const trimmedCount = trimMeta.origLarge - usedLarge;
       if (trimmedCount > 0) {
-        const smallName = flowerMap[optTrimMeta.smallKey].short;
-        const largeName = flowerMap[optTrimMeta.largeKey].short;
-        trimmedInfo = `按 ${optTrimMeta.nSmall} 朵${smallName}上限仅需 ${usedLarge} 朵${largeName}，已自动省去 ${trimmedCount} 朵溢出花`;
+        const smallName = flowerMap[trimMeta.smallKey].short;
+        const largeName = flowerMap[trimMeta.largeKey].short;
+        trimmedInfo = `异色杂交最高 7:1，按 ${trimMeta.nSmall} 朵${smallName}仅需 ${usedLarge} 朵${largeName}，已自动忽略 ${trimmedCount} 朵溢出花`;
       }
     }
 
@@ -2009,6 +2273,7 @@ function planSpecies(species, rawCounts, options = {}) {
       patches,
       minPatches,
       maxValidPatches,
+      autoSplit,
       totalRolls: zoneTotalRolls,
       totalBuried: zoneBuried,
       hasLeakRisk,
@@ -2069,5 +2334,31 @@ function planSpecies(species, rawCounts, options = {}) {
     patchC,
     canMixHub,
     mixSharedHub: !!(mixSharedHub && canMixHub),
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    DIRS8,
+    evaluateGrid,
+    evaluateHubMixGrid: typeof evaluateHubMixGrid === 'function' ? evaluateHubMixGrid : undefined,
+    trimGrid,
+    rotateGrid90,
+    fitsBounds,
+    buildCrossSevenRings,
+    buildCrossStackedStrips,
+    buildCrossStrip4,
+    buildCrossStrip3,
+    buildCrossAlternatingHoles,
+    buildCrossStrictChecker,
+    buildSelfTemplates,
+    runFastSA,
+    solveZone,
+    solveZoneMultiPatch,
+    estCrossRolls,
+    calcPatchCapacity,
+    calcMaxUsefulCrossPartner,
+    pruneZeroPartnerCells,
+    planSpecies,
   };
 }

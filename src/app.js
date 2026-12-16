@@ -843,6 +843,7 @@
         totalPatchCount++;
       }
     }
+    const hasAutoSplit = plan.zones.some(z => z.autoSplit);
 
     const sharedFlower = sp.flowers.find(f => f.role === 'shared') || sp.flowers[0];
     const sharedUsed = plan.used[sharedFlower.id] || 0;
@@ -862,7 +863,7 @@
       </div>
       <div class="kpi-card c-emerald">
         <span class="kpi-label">排阵分区</span>
-        <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : `${plan.zones.length} 个区`}</span>
+        <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : (hasAutoSplit ? `${totalPatchCount} 片 (模板自动分片)` : `${plan.zones.length} 个区`)}</span>
       </div>
       <div class="kpi-card c-sky">
         <span class="kpi-label">${sharedFlower.name}</span>
@@ -887,7 +888,7 @@
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        parts.push(`当前为 <strong>纯自由最大期望</strong> 模式，共 ${plan.zones.length} 个花区`);
+        parts.push(`当前为 <strong>纯自由最大期望</strong> 模式，共 ${plan.zones.length} 个花区${hasAutoSplit ? `，模板自动拆为 <strong>${totalPatchCount} 片</strong>独立花圃` : ''}`);
       }
       if (plan.mixSharedHub) parts.push('🔀 <strong>已启用共用母本混排</strong>（同排母本同时服务多阶无串粉搭档，取消勾选可对比拆区）');
       parts.push(remParts.length ? `未用结余：${remParts.join('、')}` : '全部输入花株已 100% 用完');
@@ -1049,7 +1050,7 @@
             </div>
           </div>
           <div class="zone-subbar">
-            <span>${r.warn ? `⚠️ ${r.warn}` : `💡 ${r.note || '独立纯净花区'}`}${z.trimmedInfo ? ` ｜ 🎯 <strong>${z.trimmedInfo}</strong>` : ''}${zoneBuried > 0 ? ` ｜ <strong style="color:var(--danger)">⚠ 有 ${zoneBuried} 株闷死</strong>` : ' ｜ ✅ 0 株闷死'}</span>
+            <span>${r.warn ? `⚠️ ${r.warn}` : `💡 ${r.note || '独立纯净花区'}`}${z.trimmedInfo ? ` ｜ 🎯 <strong>${z.trimmedInfo}</strong>` : ''}${z.autoSplit ? ' ｜ 🧩 模板自动分片，片间按独立花圃计算' : ''}${zoneBuried > 0 ? ` ｜ <strong style="color:var(--danger)">⚠ 有 ${zoneBuried} 株闷死</strong>` : ' ｜ ✅ 0 株闷死'}</span>
             ${patchCtrlHtml}
           </div>
           <div class="patches-wrap">${patchesHtml}</div>
