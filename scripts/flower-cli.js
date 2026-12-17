@@ -70,7 +70,7 @@ function printHelp() {
   --layout <free|patch>   布局模式（默认 free；指定 --width 或 --height 时自动切为 patch）
   --width <列数>          单片/单边最大列数（宽）
   --height <行数>         单片/单边最大行数（高）
-  --style <max|neat>      排阵偏好：max=极限判定（默认），neat=强化规整防抢洞（判定略降换低抢洞风险；自交固定 2×K 双排长条）
+  --style <max|neat|fusion> 排阵偏好：max=极限判定（默认），neat=强化规整防抢洞（自交固定 2×K），fusion=融合择优（7包1岛式升级+交替双排+dead/zero约束，判定优先兼顾防抢洞）
   --optional              开启图鉴支线（自动按较少花上限裁剪溢出花）
   --strict                开启严格防串粉模式（禁止带自交高阶亲本 8 邻域相邻）
   --mix-hub               开启同花种「共用母本混排」（仅对无串粉同母本配方生效）
@@ -224,7 +224,7 @@ function cmdPlan(opts) {
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
   const layoutMode = opts.layout || ((maxR || maxC) ? 'patch' : 'free');
-  const optStyle = opts.style === 'neat' ? 'neat' : 'max';
+  const optStyle = opts.style === 'neat' ? 'neat' : (opts.style === 'fusion' ? 'fusion' : 'max');
   const includeOptional = !!opts.optional;
   const strictAntiLeak = !!opts.strict;
   const mixSharedHub = !!opts['mix-hub'];
@@ -275,7 +275,7 @@ function cmdPlan(opts) {
 
   const totalUsed = Object.values(plan.used).reduce((a, b) => a + b, 0);
   const avg = totalUsed > 0 ? (plan.totalRolls / totalUsed).toFixed(2) : '0.00';
-  console.log(`=== ${sp.name} 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${optStyle === 'max' ? '极限判定' : '规整防抢洞'}${deep ? ' + 深度寻优' : ''}）===`);
+  console.log(`=== ${sp.name} 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${optStyle === 'max' ? '极限判定' : (optStyle === 'fusion' ? '融合择优' : '规整防抢洞')}${deep ? ' + 深度寻优' : ''}）===`);
   console.log(`总有效有向判定：${plan.totalRolls} 次（实种 ${totalUsed} 株，株均 ${avg} 次）`);
   console.log(`已用：${Object.entries(plan.used).filter(([, v]) => v > 0).map(([k, v]) => `${k}=${v}`).join(', ') || '无'}`);
   const remList = Object.entries(plan.remaining).filter(([, v]) => v > 0);
@@ -309,7 +309,7 @@ function cmdSolve(opts) {
   const nB = mode === 'self' ? 0 : parseInt(opts.b || '0', 10);
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
-  const optStyle = opts.style === 'neat' ? 'neat' : 'max';
+  const optStyle = opts.style === 'neat' ? 'neat' : (opts.style === 'fusion' ? 'fusion' : 'max');
   const labelA = opts.labelA || 'A';
   const labelB = opts.labelB || 'B';
 

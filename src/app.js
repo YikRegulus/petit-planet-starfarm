@@ -30,10 +30,10 @@
     flowerPatchR: 3,
     flowerPatchC: 6,
     customPatchCounts: {},         // `${speciesId}:${recipeId}` -> number
-    optStyle: 'max',               // 'max' | 'neat'
+    optStyle: 'fusion',            // 'max' | 'fusion'（neat 已被 fusion 取代，仅作旧存档兼容）
     includeOptional: false,
     strictAntiLeak: false,
-    mixSharedHub: true,
+    mixSharedHub: false,
     showHoleHeat: false,
 
     // 鲜花分片交互状态（key = `${speciesId}:${recipeId}:${patchIdx}`）
@@ -281,6 +281,8 @@
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
       }
+      // 旧存档兼容：规整防抢洞(neat)已由融合择优(fusion)取代，迁移旧值避免界面无选中项
+      if (state.optStyle === 'neat') state.optStyle = 'fusion';
     } catch (_) {}
   }
 

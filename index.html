@@ -300,14 +300,14 @@
               <div class="ctrl-row">
                 <span class="ctrl-label">⚙️ 偏好：</span>
                 <div class="seg-control seg-wrap" id="seg-opt-style">
-                  <button type="button" class="seg-btn active" data-val="max" title="追求理论绝对最高有向判定次数，同时优先采用高判定模板阵型">🔥 极限判定</button>
-                  <button type="button" class="seg-btn" data-val="neat" title="强化防抢洞并更高优先采用模板阵型，优先无单洞/低拥挤长条，减少空位抢格；自交固定采用 2×K 双排长条">✨ 规整防抢洞</button>
+                  <button type="button" class="seg-btn" data-val="max" title="追求理论绝对最高有向判定次数，同时优先采用高判定模板阵型">🔥 极限判定</button>
+                  <button type="button" class="seg-btn active" data-val="fusion" title="采用 dongwanzhi 岛式七包一升级 + 交替双排，7包1岛式隔离块判定优先且闷死/无搭档罚分，布局带隔断时自动切成独立花圃片；自交固定 2×K 双排长条">✨ 规整防抢洞</button>
                 </div>
               </div>
 
               <div class="ctrl-row">
                 <label id="wrap-mixhub-toggle" class="chip-check hidden" title="同一母本花（如白冰凌花）同时向多阶无串粉搭档（奶黄/橙/浅蓝）输出判定，同区混排大幅提升效率">
-                  <input id="chk-mixhub" type="checkbox" checked />
+                  <input id="chk-mixhub" type="checkbox" />
                   <span>🔀 共用母本混排</span>
                 </label>
 
@@ -576,7 +576,7 @@
               <li><strong>参与资格</strong>：当日浇水且非幼苗（<strong>花苞 / 盛开 / 采摘退苞皆可</strong>）参与次日凌晨判定。</li>
               <li><strong>外围出芽圈提醒</strong>：本工具默认每片花圃<strong>上下左右外围一圈均为可出芽空地</strong>（草地/幼苗图标沙土路），外圈花朵大量新芽会直接刷在外围这圈地上，切勿贴边铺死砖或放围栏！</li>
               <li><strong>防闷死铁律</strong>：8 邻域有 ≥1 格空地才对每株合法邻花各判 1 次；8 邻域全满（0 空地）即闷死（0 次判定）。1 稀配多常务必用 <strong>七围一（14 次）</strong>，严禁八围一（8 次）。</li>
-              <li><strong>每日全岛上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>（三阶独立）。亲本原色复制不占上限，但次日须铲走防堵；非目标花区用无幼苗图标地砖铺满周围即可屏蔽判定。</li>
+              <li><strong>每日全岛上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>（三阶独立）。亲本原色复制<strong>可能占用对应品质上限</strong>（小铭 v1.1 QA 最新表述「应该会占用」，待实测确认），次日须铲走防堵；非目标花区用无幼苗图标地砖铺满周围即可屏蔽判定。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">
@@ -607,6 +607,7 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
+  <script src="src/dwz_solver.js"></script>
   <script src="src/solver.js"></script>
   <script src="src/crop_solver.js"></script>
   <script src="src/app.js"></script>

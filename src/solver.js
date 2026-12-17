@@ -6,8 +6,10 @@
  * 2. 若 8 邻域全满（0 空地，即“闷死”），则该株自身失去全部向外判定资格（0 次）；
  * 3. 花田外边界视为空地（可出芽草地/幼苗图标路面）；
  * 4. 支持三种优化策略：
- *    - 'max'  : 极限判定模式（构造模板 + 确定性快速模拟退火，追求理论最高总判定）
- *    - 'neat' : 规整防抢洞模式（强化版：优先无单洞/低拥挤长条与斜空带，重罚空位抢格拥挤度，判定略降换低抢洞风险）
+ *    - 'max'   : 极限判定模式（构造模板 + 确定性快速模拟退火，追求理论最高总判定）
+ *    - 'neat'  : 规整防抢洞模式（强化版：优先无单洞/低拥挤长条与斜空带，重罚空位抢格拥挤度，判定略降换低抢洞风险）
+ *    - 'fusion': 融合择优模式（借鉴 dongwanzhi：7 包 1 岛式升级 + 交替双排候选，dead/zero 双约束，
+ *                 判定数优先的前提下做中等强度防抢洞；自交固定 2×K 双排长条）
  *    - 'strict': 防串粉模式（对自带同色自交的高阶异色配方，严格禁止该亲本 8 邻域相邻）
  */
 
@@ -16,6 +18,16 @@ const DIRS8 = [
   [ 0, -1],          [ 0, 1],
   [ 1, -1], [ 1, 0], [ 1, 1],
 ];
+
+// 融合择优模式：直接委托 dongwanzhi 原始求解器（src/dwz_solver.js，含官方 3101 条预设表）。
+// 浏览器端由 <script> 注入 window.DWZ_SOLVER；Node/CLI 端用 require 加载。
+function getDwzSolver() {
+  if (typeof window !== 'undefined' && window.DWZ_SOLVER) return window.DWZ_SOLVER;
+  if (typeof require === 'function') {
+    try { return require('./dwz_solver.js'); } catch (_) {}
+  }
+  return null;
+}
 
 // 模板偏好奖励：max 单位=1e5，neat 单位=1e3；模板在两档中都显著加分，neat 更高
 const TEMPLATE_BONUS_MAX = 150000;
@@ -920,9 +932,81 @@ function runFastSA(H, W, nA, nB, mode, optStyle, trials, steps, seed) {
 }
 
 /**
+ * 检测布局中的「隔断」（整行/整列全空白带），沿隔断把网格自动切成多个独立花圃片。
+ * 隔断两侧的花互不相邻（8 邻域被整行/整列空白完全隔开），因此分片前后判定数严格守恒。
+ * 无隔断时返回 null —— 调用方维持单片，不改变任何既有行为。
+ * @returns {Array<{grid, eval, nA, nB, tag}>|null} 切出的片（>=2），或 null
+ */
+function splitGridByGaps(grid, mode, tag) {
+  if (!grid || grid.length < 2) return null;
+  const H = grid.length;
+  const W = grid[0].length;
+  if (!W) return null;
+
+  // 1) 按整行空白带切成若干「行带」
+  const rowBands = [];
+  let rs = 0;
+  for (let r = 0; r < H; r++) {
+    if (grid[r].every(v => !v)) {
+      if (r > rs) rowBands.push([rs, r]);
+      rs = r + 1;
+    }
+  }
+  if (rs < H) rowBands.push([rs, H]);
+
+  // 2) 每个行带内再按整列空白带切分（列是否在带内全空，需按该行带单独判断）
+  const pieces = [];
+  for (const [r0, r1] of rowBands) {
+    const band = grid.slice(r0, r1);
+    const colBands = [];
+    let cs = 0;
+    for (let c = 0; c < W; c++) {
+      if (band.every(row => !row[c])) {
+        if (c > cs) colBands.push([cs, c]);
+        cs = c + 1;
+      }
+    }
+    if (cs < W) colBands.push([cs, W]);
+    for (const [c0, c1] of colBands) {
+      const sub = trimGrid(band.map(row => row.slice(c0, c1)));
+      if (!sub || !sub.length) continue;
+      const ev = evaluateGrid(sub, mode);
+      if (!ev || (ev.countA + ev.countB) === 0) continue;
+      pieces.push({
+        grid: sub,
+        eval: ev,
+        nA: ev.countA,
+        nB: ev.countB,
+        tag: tag || 'gap_split',
+      });
+    }
+  }
+  return pieces.length >= 2 ? pieces : null;
+}
+
+/**
  * 求解单个花区的最优阵型（融合构造模板 + 模拟退火，严格遵守 maxR × maxC 限制）
  */
 function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', allowRotate = true }) {
+  // 融合择优：完全采用 dongwanzhi 站点原始求解器（预设表 + 严格补齐 + 7 包 1 岛式升级 + dead/zero 口径）。
+  // 站点没有「严格防串粉」维度；cross_strict 仍交由自有实现处理，其余一律委托站点。
+  // 站点未加载时回退到下面的自有求解，保证离线/CLI 不崩。
+  if (optStyle === 'fusion' && mode !== 'cross_strict') {
+    const dwz = getDwzSolver();
+    if (dwz) {
+      const dwzOpts = { maxR: maxR || 0, maxC: maxC || 0 };
+      const res = mode === 'self' ? dwz.solveSelf(nA, dwzOpts) : dwz.solveCross(nA, nB, dwzOpts);
+      if (res && res.grid && res.grid.length) {
+        return {
+          grid: res.grid,
+          eval: evaluateGrid(res.grid, mode),
+          tag: res.isIslandUpgrade ? 'dwz_island' : (mode === 'self' ? 'dwz_self' : 'dwz_cross'),
+          dwzScore: res.score,
+        };
+      }
+    }
+  }
+
   // 归一化：异色模式下若未开启防串粉且 nA > nB，先交换求解再换回，保证 A 总是较少的一方
   let swapped = false;
   let a = nA, b = nB;
@@ -935,8 +1019,8 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
     return null;
   }
 
-  // 自交 + 规整防抢洞：固定采用 2×K 双排长条，不参与其他模板/SA 竞争
-  if (mode === 'self' && optStyle === 'neat') {
+  // 自交 + 规整防抢洞/融合择优：固定采用 2×K 双排长条（dongwanzhi 在所有模式对自交都固定双排长条）
+  if (mode === 'self' && (optStyle === 'neat' || optStyle === 'fusion')) {
     const cols2 = Math.ceil(a / 2);
     const g2 = Array.from({ length: 2 }, () => Array(cols2).fill(null));
     let rem = a;
@@ -1024,7 +1108,7 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
         uniqBoxes.push([h, w]);
       }
     }
-    const maxBoxes = optStyle === 'max' ? 5 : 2;
+    const maxBoxes = optStyle === 'neat' ? 2 : 5;
     const trials = total <= 30 ? 8 : (total <= 50 ? 6 : 4);
     const steps = total <= 30 ? 2200 : (total <= 50 ? 2800 : 2200);
 
@@ -1032,11 +1116,12 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
     uniqBoxes.sort((x, y) => Math.abs(x[0] - x[1]) - Math.abs(y[0] - y[1]));
     for (const [h, w] of uniqBoxes.slice(0, maxBoxes)) {
       const seed = a * 1009 + b * 9173 + h * 37 + w * 13 + (optStyle === 'neat' ? 7 : 0);
-      const sg = runFastSA(h, w, a, mode === 'self' ? 0 : b, mode, optStyle, trials, steps, seed);
+      const saStyle = optStyle === 'fusion' ? 'max' : optStyle;
+      const sg = runFastSA(h, w, a, mode === 'self' ? 0 : b, mode, saStyle, trials, steps, seed);
       if (sg) pushCand(sg, 'sa');
     }
-    // 极限判定模式严格包含规整防抢洞的 SA 候选池，从机制上保证 极限判定 >= 规整防抢洞
-    if (optStyle === 'max') {
+    // 极限判定 / 融合择优 模式严格包含规整防抢洞的 SA 候选池（融合保留两档候选以便择优）
+    if (optStyle === 'max' || optStyle === 'fusion') {
       for (const [h, w] of uniqBoxes.slice(0, 2)) {
         const seedNeat = a * 1009 + b * 9173 + h * 37 + w * 13 + 7;
         const sgNeat = runFastSA(h, w, a, mode === 'self' ? 0 : b, mode, 'neat', trials, steps, seedNeat);
@@ -1072,6 +1157,29 @@ function solveZone({ nA, nB, mode, maxR = null, maxC = null, optStyle = 'max', a
       score -= ev.maxHoleLoad * 900;
       score -= hotHoleCount * 1200;
       score -= holeStress * 100;
+      if (ev.W >= ev.H) score += 20;
+      return score;
+    } else if (optStyle === 'fusion') {
+      // 融合择优：判定数为第一目标（dongwanzhi 的严格统计口径），
+      // 叠加 dead(闷死) / zero(存活但无搭档) 双惩罚 + 中等强度防抢洞，
+      // 权重介于 max 与 neat 之间，追求「高判定且尽量不闷死/不抢洞」。
+      const { hotHoleCount, holeStress } = holeRiskStats(ev.holeLoad);
+      let zero = 0; // 存活但 8 邻域没有任何异色/同色搭档，对判定无贡献
+      for (let r = 0; r < ev.H; r++) {
+        for (let c = 0; c < ev.W; c++) {
+          if (ev.cellEmpties[r][c] > 0 && ev.cellRolls[r][c] === 0) zero++;
+        }
+      }
+      let score = ev.totalRolls * 100000;
+      if (mode === 'cross_strict') score -= ev.selfLeakRolls * 5000000;
+      score -= ev.buried * 9000;      // dead × 20%（折算到 1e5 判定单位）
+      score -= zero * 2500;           // zero × 2.5%
+      if (cand.tag.startsWith('tpl_') || cand.tag.startsWith('fusion_')) score += TEMPLATE_BONUS_MAX * 0.6;
+      score -= ev.singleEmptyCount * 700;
+      score -= ev.maxHoleLoad * 900;
+      score -= hotHoleCount * 1400;
+      score -= holeStress * 120;
+      score -= ev.H * ev.W * 2;
       if (ev.W >= ev.H) score += 20;
       return score;
     } else {
@@ -1132,8 +1240,8 @@ function estCrossRolls(nA, nB) {
  */
 function calcPatchCapacity(patchR, patchC, mode, optStyle = 'max') {
   const area = patchR * patchC;
-  // 自交 + 规整防抢洞：固定 2×K 双排长条，每片最多能放 2 × max(R,C) 株
-  if (mode === 'self' && optStyle === 'neat' && patchR >= 2 && patchC >= 2) {
+  // 自交 + 规整防抢洞/融合择优：固定 2×K 双排长条，每片最多能放 2 × max(R,C) 株
+  if (mode === 'self' && (optStyle === 'neat' || optStyle === 'fusion') && patchR >= 2 && patchC >= 2) {
     return Math.max(2, 2 * Math.max(patchR, patchC));
   }
   if (patchR <= 2 || patchC <= 2) {
@@ -1840,7 +1948,7 @@ function solveHubMixedZone({ nHub, partners, maxR = null, maxC = null, optStyle 
   return {
     grid: trimmed,
     eval: finalEval,
-    tag: optStyle === 'neat' ? '共用母本·规整混排' : '共用母本·极限混排',
+    tag: optStyle === 'neat' ? '共用母本·规整混排' : (optStyle === 'fusion' ? '共用母本·融合混排' : '共用母本·极限混排'),
   };
 }
 
@@ -1855,7 +1963,7 @@ function planSpecies(species, rawCounts, options = {}) {
     patchR = 3,
     patchC = 6,
     customPatchCounts = {},    // { [recipeId]: number }
-    optStyle = 'max',          // 'max' | 'neat'
+    optStyle = 'max',          // 'max' | 'neat' | 'fusion'
     includeOptional = false,
     strictAntiLeak = false,
     mixSharedHub = false,
@@ -2143,9 +2251,10 @@ function planSpecies(species, rawCounts, options = {}) {
       }
     }
 
-    // 异色杂交最大有效配比 7:1：每株花最多贴 7 株异色搭档，多出的花再种也不会增加判定，直接忽略
+    // 异色杂交最大有效配比 7:1（自有规则）。融合择优完全采用站点规则（含其严格补齐/容量表），
+    // 不做本项目的 7:1 截断与后续剪枝，避免破坏站点求解结果。
     let trimMeta = null;
-    if (!isSelf) {
+    if (!isSelf && optStyle !== 'fusion') {
       const aSmaller = nA <= nB;
       const nSmall = aSmaller ? nA : nB;
       const nLarge = aSmaller ? nB : nA;
@@ -2172,7 +2281,7 @@ function planSpecies(species, rawCounts, options = {}) {
     const effR = (layoutMode === 'patch' && patchR && patchR >= 2) ? Math.floor(patchR) : null;
     const effC = (layoutMode === 'patch' && patchC && patchC >= 2) ? Math.floor(patchC) : null;
 
-    if (layoutMode === 'patch' && effR && effC) {
+    if (layoutMode === 'patch' && effR && effC && optStyle !== 'fusion') {
       const mp = solveZoneMultiPatch({
         nA,
         nB,
@@ -2198,7 +2307,12 @@ function planSpecies(species, rawCounts, options = {}) {
         allowRotate: true,
       });
       if (!solved) continue;
-      if (layoutMode === 'free') {
+      // 融合择优：站点解可能用少于输入的花（容量表截断 + 严格补齐），按网格实际株数记账
+      if (optStyle === 'fusion') {
+        nA = solved.eval.countA;
+        nB = solved.eval.countB;
+      }
+      if (layoutMode === 'free' && optStyle !== 'fusion') {
         // 精确数量的「7 包 1」多组阵容：优先使用互相隔离的模板分组，即使单区 SA 判定相同
         const exactPatches = buildExactTemplateUnitPatches({
           nA,
@@ -2226,14 +2340,26 @@ function planSpecies(species, rawCounts, options = {}) {
         }
       }
       if (!patches.length) {
-        patches = [{
-          patchIdx: 0,
-          nA,
-          nB,
-          grid: solved.grid,
-          eval: solved.eval,
-          tag: solved.tag,
-        }];
+        // 隔断自动分片：布局若被整行/整列空白带分成多个互不连通的块，切成独立花圃片。
+        // 隔断两侧 8 邻域完全隔离，判定严格守恒；每片重新计分与花数，UI 按多片分别渲染。
+        const gapPieces = splitGridByGaps(solved.grid, solveMode, solved.tag);
+        if (gapPieces && gapPieces.length > 1) {
+          patches = gapPieces.map((p, i) => ({ patchIdx: i, ...p }));
+          autoSplit = true;
+          minPatches = patches.length;
+          maxValidPatches = patches.length;
+          nA = patches.reduce((s, p) => s + p.nA, 0);
+          nB = patches.reduce((s, p) => s + p.nB, 0);
+        } else {
+          patches = [{
+            patchIdx: 0,
+            nA,
+            nB,
+            grid: solved.grid,
+            eval: solved.eval,
+            tag: solved.tag,
+          }];
+        }
       }
     }
 
