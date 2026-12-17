@@ -3218,14 +3218,23 @@
 
     document.getElementById('btn-reset-species').addEventListener('click', () => {
       const sp = getSpecies(state.speciesId);
-      const init = {};
-      for (const f of sp.flowers) init[f.id] = f.defaultCount || 0;
-      state.countsBySpecies[sp.id] = init;
+      // 恢复默认：仅重置布局 / 偏好 / 母本混排 / 图鉴支线开关与手动挪花，已录入的花卉数量保持不变
+      state.flowerLayoutMode = 'free';
+      state.flowerPatchR = 3;
+      state.flowerPatchC = 6;
       state.customPatchCounts = {};
+      state.optStyle = 'fusion';
+      state.includeOptional = false;
+      state.strictAntiLeak = false;
+      state.mixSharedHub = false;
       clearSpeciesManualGrids(sp.id);
+      for (const k of Object.keys(state.patchRotations)) if (k.startsWith(sp.id + ':')) delete state.patchRotations[k];
+      for (const k of Object.keys(state.editModePatches)) if (k.startsWith(sp.id + ':')) delete state.editModePatches[k];
+      state.selectedCell = {};
       renderFlowerControls();
       recomputeFlowers();
-      showToast('↺ 已恢复该花种默认配置');
+      saveLocal();
+      showToast('↺ 已恢复默认布局与偏好（保留已录入的花卉数量）');
     });
 
     // Tab 2 视图切换
