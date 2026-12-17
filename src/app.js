@@ -17,10 +17,16 @@
   let RECIPE_LIST = [];
   let RECIPE_TIPS = [];
   let INGREDIENT_GROUPS = {};
+  let NEIGHBORS_META = null;
+  let NEIGHBORS_RULES = [];
+  let NEIGHBORS_LIST = [];
+  let NEIGHBOR_REGIONS = [];
+  let neighborFilter = 'all';
+  let selectedNeighborId = null;
   const CROP_IMG_CACHE = {};
 
   const state = {
-    activeTab: 'flowers',          // 'flowers' | 'crops' | 'recipes' | 'island'
+    activeTab: 'flowers',          // 'flowers' | 'crops' | 'recipes' | 'island' | 'neighbors'
     speciesId: 'iceflower',
     countsBySpecies: {},           // speciesId -> { flowerId: number }
     activeSpeciesMap: {},          // speciesId -> boolean (true=正在种, false=已封地)
@@ -300,7 +306,7 @@
     });
   }
 
-  function applyLoadedData(meta, flwData, crpData, recData) {
+  function applyLoadedData(meta, flwData, crpData, recData, nbrData) {
     SITE_META = meta;
     TIER_META = flwData.TIER_META;
     COLOR_HEX = flwData.COLOR_HEX;
@@ -310,30 +316,35 @@
     RECIPE_LIST = (recData && recData.recipes) ? recData.recipes : [];
     RECIPE_TIPS = (recData && recData.tips) ? recData.tips : [];
     INGREDIENT_GROUPS = (recData && recData.ingredientGroups) ? recData.ingredientGroups : {};
+    NEIGHBORS_META = (nbrData && nbrData.meta) ? nbrData.meta : null;
+    NEIGHBORS_RULES = (nbrData && nbrData.rules) ? nbrData.rules : [];
+    NEIGHBORS_LIST = (nbrData && nbrData.neighbors) ? nbrData.neighbors : [];
+    NEIGHBOR_REGIONS = (nbrData && nbrData.starRegions) ? nbrData.starRegions : [];
     preloadCropImages();
   }
 
   async function loadAllJSON() {
     if (window.location.protocol === 'file:') {
       const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes);
+      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes, b.neighbors);
       return;
     }
     try {
       const bust = '?t=' + Date.now();
       const opts = { cache: 'no-store' };
-      const [metaRes, flwRes, crpRes, recRes] = await Promise.all([
+      const [metaRes, flwRes, crpRes, recRes, nbrRes] = await Promise.all([
         fetch('./data/site_meta.json' + bust, opts),
         fetch('./data/flowers.json' + bust, opts),
         fetch('./data/crops.json' + bust, opts),
         fetch('./data/recipes.json' + bust, opts),
+        fetch('./data/neighbors.json' + bust, opts),
       ]);
-      if (!metaRes.ok || !flwRes.ok || !crpRes.ok || !recRes.ok) throw new Error('JSON load failed');
-      const [meta, flwData, crpData, recData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json(), recRes.json()]);
-      applyLoadedData(meta, flwData, crpData, recData);
+      if (!metaRes.ok || !flwRes.ok || !crpRes.ok || !recRes.ok || !nbrRes.ok) throw new Error('JSON load failed');
+      const [meta, flwData, crpData, recData, nbrData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json(), recRes.json(), nbrRes.json()]);
+      applyLoadedData(meta, flwData, crpData, recData, nbrData);
     } catch (_) {
       const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes);
+      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes, b.neighbors);
     }
   }
 
@@ -568,6 +579,7 @@
     document.getElementById('tab-island').classList.toggle('hidden', tab !== 'island');
     document.getElementById('tab-crops').classList.toggle('hidden', tab !== 'crops');
     document.getElementById('tab-recipes').classList.toggle('hidden', tab !== 'recipes');
+    document.getElementById('tab-neighbors').classList.toggle('hidden', tab !== 'neighbors');
 
     if (tab === 'flowers') {
       renderSpeciesSelectorBar();
@@ -580,6 +592,8 @@
       renderCropRefTable();
     } else if (tab === 'recipes') {
       renderRecipesTab();
+    } else if (tab === 'neighbors') {
+      renderNeighborsTab();
     }
     syncWorkbenchUI();
     updateMobileSummaryBars();
@@ -2710,11 +2724,188 @@
     showToast('✅ 已保存高清 PNG 农田蓝图！');
   }
 
+  // ==================== TAB 5：友邻图鉴 ====================
+
+  function nbrEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function nbrChips(arr, kind) {
+    if (!Array.isArray(arr) || !arr.length) return '<span class="nbr-chip-empty">—</span>';
+    return arr.map(x => `<span class="nbr-chip nbr-chip-${kind}">${nbrEsc(x)}</span>`).join('');
+  }
+
+  function nbrBadgeClass(system) {
+    if (system === '禾夏') return 'nbr-sys-hexia';
+    if (system === '塔法') return 'nbr-sys-tafa';
+    return 'nbr-sys-nuosen';
+  }
+
+  function renderNeighborRules() {
+    const box = document.getElementById('neighbor-rules');
+    if (!box) return;
+    box.innerHTML = NEIGHBORS_RULES.map(r => `
+      <div class="nbr-rule-card">
+        <div class="nbr-rule-icon">${nbrEsc(r.icon)}</div>
+        <div class="nbr-rule-title">${nbrEsc(r.title)}</div>
+        <div class="nbr-rule-body">${nbrEsc(r.body)}</div>
+      </div>`).join('');
+  }
+
+  function nbrStars(n) {
+    const s = Number(n) || 0;
+    let full = Math.floor(s), half = (s - full) >= 0.5;
+    return '★'.repeat(full) + (half ? '½' : '') + `<span class="nbr-star-num">${s}</span>`;
+  }
+
+  // 星海旅行技能 → 对应采集资源（技能库用起来）
+  const STAR_SKILL_MAP = {
+    '伐木': '🪵 树木/原木', '敲矿': '⛏️ 矿石', '捕虫': '🦋 昆虫',
+    '钓鱼': '🐟 河鱼/海鱼', '赶海': '🦀 海岸生物', '收获': '🌾 作物/鲜花'
+  };
+  function nbrSkillChips(n) {
+    if (!n.skills || !n.skills.length) return '<span class="nbr-chip-empty">暂无技能数据</span>';
+    return n.skills.map(s => {
+      const key = (s.name || '').replace(/(高手|爱好者)$/, '');
+      const gather = STAR_SKILL_MAP[key] || '';
+      return `<span class="nbr-skill-chip ${s.pro ? 'pro' : ''}">${s.pro ? '★ ' : ''}${nbrEsc(s.name)}${gather ? `<em>${gather}</em>` : ''}</span>`;
+    }).join('');
+  }
+
+  function renderNeighborPicker() {
+    const box = document.getElementById('neighbor-picker');
+    if (!box) return;
+    const list = NEIGHBORS_LIST.filter(n => neighborFilter === 'all' || n.regionKey === neighborFilter);
+    if (!list.length) { box.innerHTML = '<div class="nbr-empty">该星域暂无友邻数据。</div>'; return; }
+    // 过滤后若当前选中项不在列表，自动切到第一位
+    if (!list.some(n => n.id === selectedNeighborId)) selectedNeighborId = list[0].id;
+    box.innerHTML = list.map(n => `
+      <button type="button" class="nbr-pick ${nbrBadgeClass(n.system)} ${n.id === selectedNeighborId ? 'active' : ''}" data-id="${nbrEsc(n.id)}" data-region="${nbrEsc(n.regionKey || '')}" aria-pressed="${n.id === selectedNeighborId}" title="${nbrEsc(n.name)} · 所属星系：${nbrEsc(n.system)} · 初次偶遇：${nbrEsc(n.region || n.area)}">
+        <span class="nbr-pick-img"><img src="${nbrEsc(n.avatar)}" alt="${nbrEsc(n.name)}" width="440" height="440" loading="lazy"></span>
+        <span class="nbr-pick-name">${nbrEsc(n.name)}</span>
+        <span class="nbr-pick-star">${nbrStars(n.star)}</span>
+      </button>`).join('');
+  }
+
+  function renderNeighborDetail() {
+    const box = document.getElementById('neighbor-detail');
+    if (!box) return;
+    const n = NEIGHBORS_LIST.find(x => x.id === selectedNeighborId) || NEIGHBORS_LIST[0];
+    if (!n) { box.innerHTML = ''; return; }
+    const freeRow = (n.gift && n.gift.free && n.gift.free.length)
+      ? `<div class="nbr-gift-row"><span class="nbr-gift-label nbr-gift-free">🆓 零成本直送</span><div class="nbr-chips">${nbrChips(n.gift.free, 'free')}</div></div>`
+      : '';
+    const abilityRows = (n.abilityLevels && n.abilityLevels.length)
+      ? n.abilityLevels.map(a => `<div class="nbr-ability-item"><span class="nbr-ability-lv">${nbrEsc(a.lv)}</span><div><b>${nbrEsc(a.name)}</b><span>${nbrEsc(a.desc)}</span></div></div>`).join('')
+      : `<div class="nbr-sec-body">${nbrEsc(n.ability && n.ability.desc)}</div>`;
+    box.innerHTML = `
+      <section class="section-card accent-sky nbr-detail ${nbrBadgeClass(n.system)}">
+        <div class="nbr-detail-head">
+          <div class="nbr-detail-portrait"><img src="${nbrEsc(n.avatarCard)}" alt="${nbrEsc(n.name)}" width="440" height="630"></div>
+          <div class="nbr-detail-id">
+            <div class="nbr-detail-title-row">
+              <h2 class="nbr-detail-name">${nbrEsc(n.name)}</h2>
+              <span class="nbr-detail-gender">${nbrEsc(n.gender || '')}</span>
+              <span class="nbr-detail-star">${nbrStars(n.star)}</span>
+            </div>
+            <div class="nbr-detail-en">${nbrEsc(n.en || '')} · ${nbrEsc(n.job)}</div>
+            <div class="nbr-origin-row">
+              <span class="nbr-origin-badge nbr-origin-system ${nbrBadgeClass(n.system)}"><em>所属星系</em><b>${nbrEsc(n.system)}</b></span>
+              <span class="nbr-origin-badge nbr-origin-region" data-region="${nbrEsc(n.regionKey || '')}"><em>初次偶遇星域</em><b>${nbrEsc(n.region || n.area)}</b></span>
+              <span class="nbr-origin-badge nbr-origin-birthday"><em>生日</em><b>🎂 ${nbrEsc(n.birthday)}</b></span>
+            </div>
+            <div class="nbr-signature">“${nbrEsc(n.signature)}”</div>
+          </div>
+          <div class="nbr-detail-quick" aria-hidden="true">
+            <div class="nbr-q"><b>${(n.like || []).length}</b><span>喜爱</span></div>
+            <div class="nbr-q"><b>${(n.favor || []).length}</b><span>好感</span></div>
+            <div class="nbr-q nbr-q-warn"><b>${(n.hate || []).length}</b><span>雷区</span></div>
+            <div class="nbr-q nbr-q-skill"><b>${(n.skills || []).length}</b><span>星海技能</span></div>
+          </div>
+        </div>
+
+        <div class="nbr-detail-grid">
+          <div class="nbr-col">
+            <div class="nbr-section">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">📍</span> 获取方式</div>
+              <div class="nbr-sec-body">${nbrEsc(n.wayGet)}</div>
+            </div>
+            <div class="nbr-section">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">🗺️</span> 星海旅行擅长 <span class="nbr-level">技能库</span></div>
+              <div class="nbr-skill-chips">${nbrSkillChips(n)}</div>
+            </div>
+            <div class="nbr-section">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">⭐</span> 亲密度能力</div>
+              <div class="nbr-ability-list">${abilityRows}</div>
+            </div>
+            <div class="nbr-section">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">✨</span> 独特功能</div>
+              <div class="nbr-sec-body">${nbrEsc(n.unique)}</div>
+            </div>
+          </div>
+          <div class="nbr-col">
+            <div class="nbr-section">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">💚</span> 喜好 · 好感 · 雷区</div>
+              <div class="nbr-pref-row"><span class="nbr-pref-label">喜爱</span><div class="nbr-chips">${nbrChips(n.like, 'like')}</div></div>
+              <div class="nbr-pref-row"><span class="nbr-pref-label">好感</span><div class="nbr-chips">${nbrChips(n.favor, 'favor')}</div></div>
+              <div class="nbr-pref-row"><span class="nbr-pref-label">反感</span><div class="nbr-chips">${nbrChips(n.hate, 'hate')}</div></div>
+            </div>
+            <div class="nbr-section nbr-sec-gift">
+              <div class="nbr-sec-title"><span class="nbr-sec-ico">🎁</span> 送礼推荐</div>
+              ${freeRow}
+              <div class="nbr-gift-row"><span class="nbr-gift-label nbr-gift-dish">🍲 命中菜肴</span><div class="nbr-chips">${nbrChips(n.gift && n.gift.dish, 'dish')}</div></div>
+              <div class="nbr-gift-tip">${nbrEsc(n.gift && n.gift.tip)}</div>
+            </div>
+            <div class="nbr-house"><span>🏠 房屋升级材料</span> ${nbrEsc(n.house)}</div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function renderRegionSeg() {
+    const seg = document.getElementById('seg-neighbor-region');
+    if (!seg) return;
+    const total = NEIGHBORS_LIST.length;
+    seg.querySelectorAll('.seg-btn').forEach(b => {
+      const val = b.dataset.val;
+      if (val === 'all') { b.textContent = `全部 ${total} 位`; return; }
+      const r = NEIGHBOR_REGIONS.find(x => x.key === val);
+      const cnt = NEIGHBORS_LIST.filter(n => n.regionKey === val).length;
+      b.textContent = `${r ? r.short : val} · ${cnt}`;
+    });
+  }
+
+  function renderNeighborsTab() {
+    renderRegionSeg();
+    renderNeighborRules();
+    renderNeighborPicker();
+    renderNeighborDetail();
+  }
+
+  function selectNeighbor(id) {
+    if (selectedNeighborId === id) return;
+    selectedNeighborId = id;
+    renderNeighborPicker();
+    renderNeighborDetail();
+  }
+
   // ==================== 全局静态事件绑定 ====================
 
   function bindEvents() {
     document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('.mobile-nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    document.querySelectorAll('#seg-neighbor-region .seg-btn').forEach(b => b.addEventListener('click', () => {
+      neighborFilter = b.dataset.val;
+      document.querySelectorAll('#seg-neighbor-region .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderNeighborPicker();
+      renderNeighborDetail();
+    }));
+
+    document.getElementById('neighbor-picker').addEventListener('click', e => {
+      const btn = e.target.closest('.nbr-pick');
+      if (btn) selectNeighbor(btn.dataset.id);
+    });
 
     // 桌面两栏侧边栏收起/展开 & 默认折叠抽屉开关
     document.getElementById('btn-collapse-crop-sidebar').addEventListener('click', () => { state.cropSidebarCollapsed = true; syncWorkbenchUI(); });
@@ -3012,6 +3203,7 @@
       document.getElementById('tab-flowers').classList.add('hidden');
       document.getElementById('tab-recipes').classList.add('hidden');
       document.getElementById('tab-island').classList.add('hidden');
+      document.getElementById('tab-neighbors').classList.add('hidden');
       document.getElementById('boot-error').classList.remove('hidden');
       return;
     }
@@ -3019,7 +3211,7 @@
     applySiteMeta();
     bindEvents();
     for (const sp of FLOWER_SPECIES) getSpeciesCounts(sp);
-    const validTabs = ['flowers', 'crops', 'recipes', 'island'];
+    const validTabs = ['flowers', 'crops', 'recipes', 'island', 'neighbors'];
     switchTab(validTabs.includes(state.activeTab) ? state.activeTab : 'flowers');
   }
 

@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>星布谷地 · 种星工作台</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
@@ -14,7 +16,7 @@
   </div>
 
   <div id="app" class="app-shell">
-    <!-- 顶部双层洁白玻璃导航栏（PC 端 4 张独立彩色功能大卡） -->
+    <!-- 顶部双层洁白玻璃导航栏（PC 端 5 张独立彩色功能大卡） -->
     <header class="glass-header">
       <div class="header-inner">
         <div class="header-top-row">
@@ -22,7 +24,7 @@
             <div class="brand-emblem">🌸</div>
             <div class="brand-text">
               <div class="brand-title" id="site-title">星布谷地 · 种星工作台</div>
-              <div class="brand-sub" id="site-subtitle">公测 1.0 农田变异排阵 · 全花种杂交优化 · 全岛花圃统筹</div>
+              <div class="brand-sub" id="site-subtitle">公测 1.0 农田变异排阵 · 全花种杂交优化 · 全岛统筹 · 友邻送礼图鉴</div>
             </div>
           </div>
 
@@ -60,6 +62,13 @@
               <span class="nav-tab-text">
                 <span class="nav-tab-title">全岛总控 <span id="island-active-badge" class="nav-badge">0</span></span>
                 <span class="nav-tab-sub">蓝10 · 紫8 · 金6 雷达</span>
+              </span>
+            </button>
+            <button type="button" class="nav-tab" data-tab="neighbors">
+              <span class="nav-tab-icon">💌</span>
+              <span class="nav-tab-text">
+                <span class="nav-tab-title">友邻图鉴</span>
+                <span class="nav-tab-sub">获取 · 喜好 · 能力 · 送礼</span>
               </span>
             </button>
           </nav>
@@ -527,16 +536,48 @@
       <div id="island-editor-sections"></div>
     </main>
 
+    <!-- ==================== TAB 5：友邻图鉴（获取 / 喜好 / 能力 / 送礼） ==================== -->
+    <main id="tab-neighbors" class="container hidden">
+      <section class="section-card accent-sky">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">💌 友邻图鉴 · 送礼决策中心</h2>
+          </div>
+        </div>
+        <div id="neighbor-rules" class="neighbor-rules-grid"></div>
+      </section>
+
+      <!-- 顶部友邻头像栏：点击切换查看详情 -->
+      <section class="section-card accent-sky neighbor-picker-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">👥 选择友邻</h2>
+            <p class="panel-desc">按初次偶遇星域筛选 · 点击头像查看该友邻的完整档案与送礼推荐</p>
+          </div>
+          <div class="seg-control seg-wrap" id="seg-neighbor-region" role="group" aria-label="按初次偶遇星域筛选">
+            <button type="button" class="seg-btn active" data-val="all">全部 10 位</button>
+            <button type="button" class="seg-btn" data-val="hexia-h83">禾夏 H83 · 4</button>
+            <button type="button" class="seg-btn" data-val="tafa-t31">塔法 T31 · 3</button>
+            <button type="button" class="seg-btn" data-val="muxueji-h84">沐雪季 H84 · 3</button>
+          </div>
+        </div>
+        <div id="neighbor-picker" class="neighbor-picker"></div>
+      </section>
+
+      <!-- 选中友邻的详情 -->
+      <div id="neighbor-detail" aria-live="polite"></div>
+    </main>
+
     <!-- 专属署名页脚 -->
     <footer class="site-footer">
       <div class="footer-inner">
         <span id="footer-signature">由星友小站维护 · 免费分享给星友</span>
         <span class="footer-dot">·</span>
-        <span id="footer-version">公测 1.0（沐雪季）｜ 数据更新：2026-12-15</span>
+        <span id="footer-version">公测 1.0（沐雪季）｜ 数据更新：2026-12-17</span>
       </div>
     </footer>
 
-    <!-- 手机端底部 App 风格 4 栏 Tab 导航 -->
+    <!-- 手机端底部 App 风格 5 栏 Tab 导航 -->
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="手机端底部主导航">
       <button type="button" class="mobile-nav-tab active" data-tab="flowers" aria-current="page">
         <span class="mobile-nav-icon">🌸</span>
@@ -553,6 +594,10 @@
       <button type="button" class="mobile-nav-tab" data-tab="island">
         <span class="mobile-nav-icon">🗺️<span id="mobile-island-badge" class="mobile-nav-badge hidden">0</span></span>
         <span class="mobile-nav-label">总控</span>
+      </button>
+      <button type="button" class="mobile-nav-tab" data-tab="neighbors">
+        <span class="mobile-nav-icon">💌</span>
+        <span class="mobile-nav-label">友邻</span>
       </button>
     </nav>
 

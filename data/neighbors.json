@@ -1,0 +1,795 @@
+{
+  "meta": {
+    "title": "友邻图鉴 · 获取 / 喜好 / 能力 / 送礼"
+  },
+  "rules": [
+    {
+      "icon": "🎁",
+      "title": "送礼档位",
+      "body": "喜爱指定礼物 +3/+4，好感大类词条 +2/+3，反感为雷区务必避开。优先送命中「喜爱」的物品。"
+    },
+    {
+      "icon": "🔁",
+      "title": "回礼镜像机制",
+      "body": "送「家具」友邻回赠「家具」，送「菜肴」回赠「菜肴」。想刷家具图鉴或攒菜，优先送命中喜爱/好感的便宜家具或菜肴最赚。"
+    },
+    {
+      "icon": "🆓",
+      "title": "零成本四杰",
+      "body": "云果（苹果/竹子）、伊佐奇（独角仙）、缇卡（牛油果）、绵朵莉（杂草）可用零成本基础物资直接触发喜爱 +3/4。"
+    },
+    {
+      "icon": "🍲",
+      "title": "秘制菜闭环",
+      "body": "10 道友邻专属秘制菜中 8 道正中本人「喜爱」档，自种食材做出来送回去＝零成本 + 喜爱 +3/4 + 回赠菜肴三连收益。"
+    }
+  ],
+  "neighbors": [
+    {
+      "id": "yunguo",
+      "name": "云果",
+      "emoji": "🌱",
+      "job": "种植家",
+      "system": "禾夏",
+      "regionKey": "hexia-h83",
+      "region": "禾夏 H83 区",
+      "area": "禾夏 H83 区",
+      "birthday": "9 月 19 日",
+      "signature": "粒粒皆辛苦，蔬果配五谷",
+      "intro": "胆小腼腆、容易害羞到冒烟的田间守护者，认真照看蔬果的水分、肥料与虫害。",
+      "wayGet": "禾夏 H83 区初次偶遇，公测初始友邻之一。",
+      "ability": {
+        "name": "蔬果作物园",
+        "level": "亲密度 8 级",
+        "desc": "可在星球上布置蔬果作物园，让云果负责种植。"
+      },
+      "unique": "会给星球作物浇水、让作物长得更好；在家门口种蔬果作物让大家随时采食。",
+      "like": [
+        "外婆菜饭",
+        "竹香苹果冰",
+        "苹果",
+        "竹子"
+      ],
+      "favor": [
+        "农牧装饰",
+        "绿色",
+        "红色",
+        "肥料",
+        "竹制"
+      ],
+      "hate": [
+        "黑色",
+        "塑料"
+      ],
+      "gift": {
+        "free": [
+          "苹果",
+          "竹子"
+        ],
+        "dish": [
+          "竹香苹果冰",
+          "外婆菜饭"
+        ],
+        "tip": "苹果/竹子零成本直送即触发喜爱；肥料、竹制家具走好感档还能返家具。"
+      },
+      "house": "树胶×10、碎木×15",
+      "en": "Yunguo",
+      "gender": "♀",
+      "star": 5,
+      "avatar": "assets/neighbors/yunguo_avatar.webp",
+      "avatarCard": "assets/neighbors/yunguo.webp",
+      "skills": [
+        {
+          "name": "收获高手",
+          "pro": true
+        },
+        {
+          "name": "捕虫爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "5级",
+          "name": "作物浇水",
+          "desc": "可帮星球上的作物浇水，加速生长"
+        },
+        {
+          "lv": "8级",
+          "name": "蔬果作物园",
+          "desc": "解锁蔬果作物园，让云果负责种植"
+        }
+      ]
+    },
+    {
+      "id": "yizuoki",
+      "name": "伊佐奇",
+      "emoji": "🪲",
+      "job": "斗虫训练师",
+      "system": "禾夏",
+      "regionKey": "hexia-h83",
+      "region": "禾夏 H83 区",
+      "area": "禾夏 H83 区",
+      "birthday": "7 月 22 日",
+      "signature": "勇气、永不言败——",
+      "intro": "热爱抓甲虫与斗虫、屡败屡战的元气少年。",
+      "wayGet": "禾夏 H83 区初次偶遇。",
+      "ability": {
+        "name": "能力待公测公布",
+        "level": "亲密度 8 级",
+        "desc": "存在 8 级解锁内容，站点暂未写明具体能力名与详情。"
+      },
+      "unique": "斗虫训练师，对甲虫付出 10000000 分精力培养，屡败屡战。",
+      "like": [
+        "独角仙",
+        "野趣犬屋",
+        "黄金大兜丸雕像",
+        "独角仙米面包"
+      ],
+      "favor": [
+        "甲虫",
+        "木制",
+        "黄色",
+        "街道装饰",
+        "运动"
+      ],
+      "hate": [
+        "鱼",
+        "古典"
+      ],
+      "gift": {
+        "free": [
+          "独角仙"
+        ],
+        "dish": [
+          "独角仙米面包"
+        ],
+        "tip": "抓到独角仙零成本直送即喜爱；木制家具走好感档返家具。注意他反感鱼。"
+      },
+      "house": "树胶×10、铁矿×10、碎木×20",
+      "en": "Isaki",
+      "gender": "♂",
+      "star": 3,
+      "avatar": "assets/neighbors/yizuoki_avatar.webp",
+      "avatarCard": "assets/neighbors/yizuoki.webp",
+      "skills": [
+        {
+          "name": "捕虫高手",
+          "pro": true
+        },
+        {
+          "name": "敲矿爱好者",
+          "pro": false
+        },
+        {
+          "name": "伐木爱好者",
+          "pro": false
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "8级",
+          "name": "传奇斗虫对战",
+          "desc": "解锁斗虫对战，获胜可得专属奖励"
+        }
+      ]
+    },
+    {
+      "id": "duojielang",
+      "name": "多杰朗",
+      "emoji": "🎩",
+      "job": "制帽师",
+      "system": "禾夏",
+      "regionKey": "hexia-h83",
+      "region": "禾夏 H83 区",
+      "area": "禾夏 H83 区",
+      "birthday": "5 月 2 日",
+      "signature": "将好运做成帽子",
+      "intro": "魁梧沉稳的编帽手艺人，愿每顶亲手编织的帽子为客人带去好运。",
+      "wayGet": "禾夏 H83 区初次偶遇。",
+      "ability": {
+        "name": "能力待公测补充",
+        "level": "—",
+        "desc": "站点未注明具体友邻能力。"
+      },
+      "unique": "希望他做的帽子，能让你每天头顶好运；收藏了很多头部饰品。",
+      "like": [
+        "冬虫夏草煲",
+        "牧流云制帽箱"
+      ],
+      "favor": [
+        "红色",
+        "橙色",
+        "藤草",
+        "头部饰品",
+        "浪漫",
+        "含海鲜",
+        "烧烤"
+      ],
+      "hate": [
+        "甲虫",
+        "金属"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "冬虫夏草煲"
+        ],
+        "tip": "喜爱少而精：冬虫夏草煲命中喜爱；红/橙色与藤草家具走好感档。他是少数好感含海鲜、却反感甲虫金属的人。"
+      },
+      "house": "碎木×20、原木×10、树胶×10",
+      "en": "Dorjelang",
+      "gender": "♂",
+      "star": 4,
+      "avatar": "assets/neighbors/duojielang_avatar.webp",
+      "avatarCard": "assets/neighbors/duojielang.webp",
+      "skills": [
+        {
+          "name": "伐木高手",
+          "pro": true
+        },
+        {
+          "name": "赶海高手",
+          "pro": false
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        },
+        {
+          "name": "捕虫爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "2级",
+          "name": "好运帽盒",
+          "desc": "每天可购入一顶好运帽盒"
+        },
+        {
+          "lv": "4级",
+          "name": "螃蟹帽",
+          "desc": "帽盒加入螃蟹帽"
+        },
+        {
+          "lv": "6级",
+          "name": "小狗帽",
+          "desc": "帽盒加入小狗帽"
+        }
+      ]
+    },
+    {
+      "id": "manman",
+      "name": "蛮蛮",
+      "emoji": "🥋",
+      "job": "武打演员",
+      "system": "禾夏",
+      "regionKey": "hexia-h83",
+      "region": "禾夏 H83 区",
+      "area": "禾夏 H83 区",
+      "birthday": "2 月 22 日",
+      "signature": "咏春，蛮蛮。",
+      "intro": "练就一身咏春拳脚、心怀江湖侠气与义海豪情的武打演员。",
+      "wayGet": "禾夏 H83 区初次偶遇。",
+      "ability": {
+        "name": "咏春切磋",
+        "level": "亲密度 6 级",
+        "desc": "可与蛮蛮进行咏春切磋。"
+      },
+      "unique": "咏春切磋可获得红穗缀桃包、橙香桃包、斑斓桃包、蓝莓桃包等专属桃包。",
+      "like": [
+        "桃林侠风木人桩",
+        "桃林侠风梅花桩",
+        "专业放映机"
+      ],
+      "favor": [
+        "含水果",
+        "白色",
+        "黑色",
+        "拖鞋"
+      ],
+      "hate": [
+        "浅黄循环回收箱",
+        "辣椒"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "含水果料理"
+        ],
+        "tip": "喜爱偏武打道具（木人桩/梅花桩/放映机）；含水果食物走好感档。千万别送浅黄循环回收箱和辣椒。"
+      },
+      "house": "原木×15、树胶×10、银杏木×10",
+      "en": "Manna",
+      "gender": "♂",
+      "star": 2.5,
+      "avatar": "assets/neighbors/manman_avatar.webp",
+      "avatarCard": "assets/neighbors/manman.webp",
+      "skills": [
+        {
+          "name": "伐木高手",
+          "pro": true
+        },
+        {
+          "name": "敲矿高手",
+          "pro": true
+        },
+        {
+          "name": "赶海爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "6级",
+          "name": "咏春切磋",
+          "desc": "可进行咏春切磋，获得专属桃包"
+        }
+      ]
+    },
+    {
+      "id": "safeili",
+      "name": "萨飞里",
+      "emoji": "🧭",
+      "job": "探险向导",
+      "system": "塔法",
+      "regionKey": "tafa-t31",
+      "region": "塔法 T31 区",
+      "area": "塔法 T31 区",
+      "birthday": "8 月 8 日",
+      "signature": "我和我的耳朵随时都在。",
+      "intro": "总有计划、总有妙招的可靠探险向导，遇到难题就转转耳朵、来一条烤鱼。",
+      "wayGet": "塔法 T31 区初次偶遇。",
+      "ability": {
+        "name": "特别合作探险",
+        "level": "亲密度 5 级",
+        "desc": "种星人准备物资，由萨飞里规划路线外出合作探险。"
+      },
+      "unique": "野外生存专家，讲究火候与耐心的「慢就是快」。",
+      "like": [
+        "拾穗麦草垛",
+        "黄花仙人球盆栽",
+        "手作虎斑猫玩偶",
+        "骄阳橙运动鞋",
+        "落日原风滚草"
+      ],
+      "favor": [
+        "烧烤",
+        "棕色",
+        "藤草"
+      ],
+      "hate": [
+        "果蔬沙拉",
+        "浴缸",
+        "饮品"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "露营方便烤鱼",
+          "烧烤类"
+        ],
+        "tip": "专属菜露营方便烤鱼走「烧烤」好感档；他的喜爱全是探险道具。雷区多：果蔬沙拉/浴缸/饮品一律不送。"
+      },
+      "house": "树胶×10、铁矿×10、猴面包木×8",
+      "en": "Safiri",
+      "gender": "♂",
+      "star": 4.5,
+      "avatar": "assets/neighbors/safeili_avatar.webp",
+      "avatarCard": "assets/neighbors/safeili.webp",
+      "skills": [
+        {
+          "name": "伐木高手",
+          "pro": true
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        },
+        {
+          "name": "敲矿爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "5级",
+          "name": "合作探险",
+          "desc": "准备物资，由萨飞里规划路线合作探险"
+        }
+      ]
+    },
+    {
+      "id": "hapeinuo",
+      "name": "哈佩诺",
+      "emoji": "🚨",
+      "job": "星海巡查员",
+      "system": "塔法",
+      "regionKey": "tafa-t31",
+      "region": "塔法 T31 区",
+      "area": "塔法 T31 区",
+      "birthday": "12 月 7 日",
+      "signature": "交规千万条，安全最重要。",
+      "intro": "星海巡查员，公测开服后首个生日节点（官方 12-07 已修复《哈佩诺生日派对》备忘事项）。",
+      "wayGet": "塔法 T31 区初次偶遇。",
+      "ability": {
+        "name": "趣味交通问答",
+        "level": "亲密度 6 级",
+        "desc": "可与哈佩诺进行星海交通知识趣味问答。"
+      },
+      "unique": "推崇炖菜美味，绝不放过酒驾；逻辑清晰、重视安全。",
+      "like": [
+        "泊光启航氛围灯",
+        "卡拉红汁炖肉",
+        "泊光充能书柜",
+        "有电充电桩"
+      ],
+      "favor": [
+        "彩色",
+        "炖菜",
+        "木制",
+        "眼镜",
+        "石制物品"
+      ],
+      "hate": [
+        "笔记本电脑",
+        "玻璃"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "卡拉红汁炖肉",
+          "炖菜类"
+        ],
+        "tip": "专属菜卡拉红汁炖肉正中喜爱；炖菜/木制走好感档。避开笔记本电脑与玻璃。"
+      },
+      "house": "仙人掌纤维×10、树胶×10、龙血木×15",
+      "en": "Harpeno",
+      "gender": "♀",
+      "star": 3.5,
+      "avatar": "assets/neighbors/hapeinuo_avatar.webp",
+      "avatarCard": "assets/neighbors/hapeinuo.webp",
+      "skills": [
+        {
+          "name": "捕虫高手",
+          "pro": true
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        },
+        {
+          "name": "赶海爱好者",
+          "pro": false
+        },
+        {
+          "name": "收获爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "6级",
+          "name": "趣味交通问答",
+          "desc": "可进行星海交通知识趣味问答"
+        }
+      ]
+    },
+    {
+      "id": "tika",
+      "name": "缇卡",
+      "emoji": "🥑",
+      "job": "农学生",
+      "system": "塔法",
+      "regionKey": "tafa-t31",
+      "region": "塔法 T31 区",
+      "area": "塔法 T31 区",
+      "birthday": "8 月 16 日",
+      "signature": "今天、更成熟一点点！",
+      "intro": "农学生，把果农基本功「除草」刻进日常。",
+      "wayGet": "塔法 T31 区初次偶遇。",
+      "ability": {
+        "name": "能力待公测补充",
+        "level": "—",
+        "desc": "站点未注明；「关于」提及除草。"
+      },
+      "unique": "除草是成为果农的基本功；喜欢树生水果（李子/苹果/芒果/菠萝/百香果等）。",
+      "like": [
+        "牛油果",
+        "时尚黑猫眼墨镜",
+        "百果甜甜圈",
+        "果果乐实验箱"
+      ],
+      "favor": [
+        "毛线",
+        "木制",
+        "绿色",
+        "树生水果",
+        "农牧装饰",
+        "含水果"
+      ],
+      "hate": [
+        "学术用品",
+        "杂草"
+      ],
+      "gift": {
+        "free": [
+          "牛油果"
+        ],
+        "dish": [
+          "百果甜甜圈"
+        ],
+        "tip": "牛油果零成本直送即喜爱；百果甜甜圈命中喜爱。注意她反感杂草——与绵朵莉恰好相反。"
+      },
+      "house": "龙血木×10、热木×15、树胶×10",
+      "en": "Tika",
+      "gender": "♀",
+      "star": 4.5,
+      "avatar": "assets/neighbors/tika_avatar.webp",
+      "avatarCard": "assets/neighbors/tika.webp",
+      "skills": [
+        {
+          "name": "赶海高手",
+          "pro": true
+        },
+        {
+          "name": "收获高手",
+          "pro": true
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        },
+        {
+          "name": "捕虫爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "4级",
+          "name": "除草实践",
+          "desc": "可帮你清除星球上的杂草"
+        }
+      ]
+    },
+    {
+      "id": "rebeier",
+      "name": "热贝尔",
+      "emoji": "💎",
+      "job": "宝石小匠",
+      "system": "诺森",
+      "regionKey": "muxueji-h84",
+      "region": "沐雪季 · 禾夏 H84 区",
+      "area": "沐雪季 · 禾夏 H84 区",
+      "birthday": "2 月 9 日",
+      "signature": "叛逆、自由、还有……炖肉！",
+      "intro": "宝石小匠，想知道今天有没有好运？不如，问问石头！",
+      "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
+      "ability": {
+        "name": "能力待公测补充",
+        "level": "—",
+        "desc": "站点未注明具体友邻能力。"
+      },
+      "unique": "夜里能感知周围矿石与石制好物；无肉不欢（「今天只吃了 7 顿」）。",
+      "like": [
+        "流金石",
+        "轰炸大菇肉"
+      ],
+      "favor": [
+        "绿色",
+        "石制",
+        "青色",
+        "荤菜",
+        "冰箱"
+      ],
+      "hate": [
+        "素菜",
+        "古典",
+        "塑料"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "轰炸大菇肉"
+        ],
+        "tip": "专属菜轰炸大菇肉命中喜爱；石制/青色/荤菜走好感档。素菜与塑料是雷区。"
+      },
+      "house": "铁矿×10、树胶×10、石英×10（三测参考）",
+      "en": "Rebella",
+      "gender": "♀",
+      "star": 4,
+      "avatar": "assets/neighbors/rebeier_avatar.webp",
+      "avatarCard": "assets/neighbors/rebeier.webp",
+      "skills": [
+        {
+          "name": "敲矿高手",
+          "pro": true
+        },
+        {
+          "name": "钓鱼爱好者",
+          "pro": false
+        },
+        {
+          "name": "赶海爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "4级",
+          "name": "好运猜石",
+          "desc": "可帮忙猜石，猜中可获好礼"
+        }
+      ]
+    },
+    {
+      "id": "mianduoli",
+      "name": "绵朵莉",
+      "emoji": "🧸",
+      "job": "玩偶设计师",
+      "system": "诺森",
+      "regionKey": "muxueji-h84",
+      "region": "沐雪季 · 禾夏 H84 区",
+      "area": "沐雪季 · 禾夏 H84 区",
+      "birthday": "7 月 5 日",
+      "signature": "把美好的回忆、咩成毛绒绒的玩偶",
+      "intro": "擅长烘焙装饰与毛绒玩偶创作的温柔设计师。",
+      "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
+      "ability": {
+        "name": "玩偶 · 创想交换",
+        "level": "—",
+        "desc": "「关于」提及玩偶创想交换，具体能力待公测补充。"
+      },
+      "unique": "把美好回忆咩成毛绒玩偶；散步时闻到的新鲜草香是喜欢的手工材料。",
+      "like": [
+        "杂草",
+        "眠月睡袍",
+        "云朵小饼干",
+        "毛绒天空玩偶"
+      ],
+      "favor": [
+        "玩偶",
+        "蓝色",
+        "白色",
+        "连衣裙",
+        "含番茄",
+        "鲜花"
+      ],
+      "hate": [
+        "金属",
+        "海岸生物",
+        "含海鲜"
+      ],
+      "gift": {
+        "free": [
+          "杂草"
+        ],
+        "dish": [
+          "云朵小饼干"
+        ],
+        "tip": "杂草零成本直送即喜爱——全场最省钱！云朵小饼干命中喜爱；玩偶/蓝色/鲜花走好感档。避开金属与海鲜。"
+      },
+      "house": "石英×10、杉木×15、树胶×10（三测参考）",
+      "en": "Meadowlyn",
+      "gender": "♀",
+      "star": 3.5,
+      "avatar": "assets/neighbors/mianduoli_avatar.webp",
+      "avatarCard": "assets/neighbors/mianduoli.webp",
+      "skills": [
+        {
+          "name": "收获高手",
+          "pro": true
+        },
+        {
+          "name": "伐木爱好者",
+          "pro": false
+        },
+        {
+          "name": "捕虫爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": [
+        {
+          "lv": "2级",
+          "name": "玩偶兑换",
+          "desc": "可用创想卡兑换专属玩偶"
+        }
+      ]
+    },
+    {
+      "id": "heyv",
+      "name": "鹤玉",
+      "emoji": "♨️",
+      "job": "温泉馆老板",
+      "system": "禾夏",
+      "regionKey": "muxueji-h84",
+      "region": "沐雪季 · 禾夏 H84 区",
+      "area": "沐雪季 · 禾夏 H84 区",
+      "birthday": "2 月 15 日",
+      "signature": "温泉加孜然，道法也自然。",
+      "intro": "温泉馆老板，讲究阴阳对立统一、仙道贵生。",
+      "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
+      "ability": {
+        "name": "待公测补充",
+        "level": "—",
+        "desc": "站点原标注「三测未公布」，公测版友邻能力与互动待游戏内实测补充。"
+      },
+      "unique": "温泉馆老板，烧水放凉至 35～40℃ 饮用；晨起与睡前泡药浴。",
+      "like": [
+        "鹤长生书法组",
+        "地三鲜",
+        "得闲茶炉"
+      ],
+      "favor": [
+        "白色",
+        "黑色",
+        "甜点",
+        "浴缸",
+        "水景"
+      ],
+      "hate": [
+        "含鱼",
+        "含海鲜"
+      ],
+      "gift": {
+        "free": [],
+        "dish": [
+          "地三鲜",
+          "甜点类"
+        ],
+        "tip": "专属菜地三鲜命中喜爱；甜点/浴缸/水景走好感档。仙道贵生，含鱼含海鲜一律不送。"
+      },
+      "house": "原木×15、寒松木×10、树胶×10（12/11 沐雪季星海专属）",
+      "en": "Heyv",
+      "gender": "♂",
+      "star": 3.5,
+      "avatar": "assets/neighbors/heyv_avatar.webp",
+      "avatarCard": "assets/neighbors/heyv.webp",
+      "skills": [
+        {
+          "name": "钓鱼高手",
+          "pro": true
+        },
+        {
+          "name": "伐木爱好者",
+          "pro": false
+        },
+        {
+          "name": "敲矿爱好者",
+          "pro": false
+        }
+      ],
+      "abilityLevels": []
+    }
+  ],
+  "starRegions": [
+    {
+      "key": "hexia-h83",
+      "name": "禾夏 H83 区",
+      "short": "禾夏 H83",
+      "tone": "hexia",
+      "note": "交通枢纽 · 初始友邻（云果为初始同行）"
+    },
+    {
+      "key": "tafa-t31",
+      "name": "塔法 T31 区",
+      "short": "塔法 T31",
+      "tone": "tafa",
+      "note": "塔法星域 · 3 位友邻"
+    },
+    {
+      "key": "muxueji-h84",
+      "name": "沐雪季 · 禾夏 H84 区",
+      "short": "沐雪季 H84",
+      "tone": "nuosen",
+      "note": "沐雪季限定 · 3 位友邻"
+    }
+  ]
+}
