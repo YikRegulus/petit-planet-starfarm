@@ -599,9 +599,10 @@
     updateMobileSummaryBars();
     updateMobileJumpFab();
     requestAnimationFrame(syncScrollHints);
-    if (window.innerWidth <= 768) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    // 切换 Tab 后统一回到页面顶部（否则桌面端会沿用旧页面的滚动位置 / 被滚动锚定带到新页面底部）
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     saveLocal();
     updateIslandBadge();
   }
