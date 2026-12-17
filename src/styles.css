@@ -2902,8 +2902,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .nbr-pick-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .nbr-pick.active .nbr-pick-img { box-shadow: inset 0 0 0 2px var(--sky); }
 .nbr-pick-name { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.1; }
-.nbr-pick-star { font-size: 10px; color: var(--amber); letter-spacing: -1px; white-space: nowrap; }
-.nbr-star-num { color: var(--text-muted); font-weight: 700; margin-left: 3px; letter-spacing: 0; }
 
 /* 详情卡 */
 .nbr-detail { margin-top: 16px; padding: 22px 26px 24px; position: relative; overflow: hidden; }
@@ -2931,7 +2929,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .nbr-detail-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .nbr-detail-name { font-size: 26px; font-weight: 900; color: var(--text); margin: 0; line-height: 1.1; }
 .nbr-detail-gender { font-size: 17px; font-weight: 700; color: var(--rose); }
-.nbr-detail-star { font-size: 14px; color: var(--amber); letter-spacing: -1px; }
 .nbr-detail-en { font-size: 13px; color: var(--text-sub); margin: 5px 0 6px; font-weight: 600; }
 .nbr-detail-id .nbr-signature { margin: 8px 0 0; display: inline-block; }
 .nbr-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 30px; }
@@ -3011,12 +3008,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .nbr-detail-portrait:hover { transform: translateY(-2px); box-shadow: 0 16px 34px var(--nb-shadow), 0 0 0 1px var(--nb-line); }
 .nbr-detail-name { font-size: 29px; letter-spacing: -.01em; text-wrap: balance; }
 .nbr-detail-gender { font-size: 16px; padding: 1px 8px; border-radius: 999px; background: var(--rose-soft); }
-.nbr-detail-star {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: #FFF6E5; border: 1px solid #F1D9A9; border-radius: 999px;
-  padding: 3px 10px; font-size: 12px; color: #B57208; letter-spacing: .5px;
-}
-.nbr-detail-star .nbr-star-num { color: #9A6309; margin-left: 2px; font-size: 11.5px; }
 .nbr-detail-en { margin: 6px 0 8px; letter-spacing: .01em; }
 .nbr-detail .nbr-signature {
   margin: 10px 0 0; padding: 7px 13px;
@@ -3098,12 +3089,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .nbr-pick.active.nbr-sys-tafa::after   { background: var(--violet); box-shadow: 0 2px 6px rgba(120, 72, 204, .35); }
 .nbr-pick.active.nbr-sys-nuosen::after { background: var(--amber); box-shadow: 0 2px 6px rgba(217, 133, 18, .35); }
-.nbr-pick-star {
-  display: inline-flex; align-items: center; gap: 2px;
-  background: #FFF7E8; border: 1px solid #F4E1BF; border-radius: 999px;
-  padding: 1px 7px; font-size: 9.5px; color: #D98512; letter-spacing: 0; line-height: 1.5;
-}
-.nbr-pick-star .nbr-star-num { color: #9A6309; margin-left: 1px; font-size: 10px; }
 .nbr-pick-name { letter-spacing: .01em; }
 
 @keyframes nbrReveal {
@@ -3184,4 +3169,288 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .nbr-origin-row { gap: 6px; }
   .nbr-origin-badge { padding: 4px 9px; }
   .nbr-origin-badge b { font-size: 11.5px; }
+}
+
+/* ==================== v2.9 增补：种子来源/售价/焕彩配色 · 宴客菜 BUFF 时长 · 奇迹盛宴 · 送礼循环 ==================== */
+@media (min-width: 1024px) {
+  .neighbor-rules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 作物速查表：种子来源 / 单颗售价 */
+.seed-badge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.seed-badge.seed-shop { background: var(--amber-soft); color: #9C5300; border-color: #F0CA86; }
+.seed-badge.seed-isle { background: var(--sky-soft); color: var(--sky-dark); border-color: #BFDDF6; }
+.seed-badge.seed-friend { background: var(--rose-soft); color: #B93261; border-color: #F4C4D5; }
+.seed-note { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+.price-cell { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; font-size: 12px; }
+.price-cell em { font-style: normal; font-size: 10.5px; color: var(--text-muted); font-weight: 700; margin-left: 2px; }
+.price-cell b { font-weight: 800; color: var(--text-sub); }
+.price-cell b.p-king { color: #9A6309; }
+.price-cell b.p-aura { color: #6D3BBF; }
+
+/* 焕彩果王配色区 */
+.crop-aura-block { margin-top: 22px; padding-top: 18px; border-top: 1.5px dashed var(--border); }
+.crop-aura-head { margin-bottom: 10px; }
+.crop-aura-title { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--text); }
+.aura-example { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--violet-soft); color: #6D3BBF; font-weight: 700; font-size: 11.5px; }
+.crop-aura-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.aura-tone-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; color: var(--text-sub); }
+.aura-tone-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.aura-tone-chip b { font-weight: 800; color: var(--text); }
+.aura-cell { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 10px; background: #F7F9FC; border: 1px solid var(--border); border-left: 4px solid var(--aura-col, #999); font-size: 12px; white-space: nowrap; }
+.aura-cell b { font-weight: 800; color: var(--text); }
+.aura-cell em { font-style: normal; font-size: 10.5px; color: var(--text-muted); }
+.aura-cell i { font-style: normal; font-weight: 800; color: #9A6309; margin-left: 2px; }
+.aura-cell.top { background: #FFF8E6; border-color: #F0CA86; }
+
+/* 菜谱：荤素类型 pill */
+.meat-pill.meat-veg { background: var(--emerald-soft); color: #15734E; }
+.meat-pill.meat-meat { background: var(--coral-soft); color: #C24124; }
+.meat-pill.meat-mix { background: var(--amber-soft); color: #9C5300; }
+
+/* 奇迹盛宴量产卡 */
+.miracle-card { margin-bottom: 16px; }
+.miracle-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.miracle-source { margin: 10px 2px 0; font-size: 11.5px; color: var(--text-muted); }
+
+/* 送礼循环区 */
+.giftloop-tips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.giftloop-tip { display: flex; gap: 9px; align-items: flex-start; background: var(--surface-soft); border: 1.5px solid var(--border); border-radius: 13px; padding: 11px 12px; }
+.giftloop-tip > .giftloop-tip-ico { font-size: 19px; line-height: 1.1; flex-shrink: 0; }
+.giftloop-tip > div > b { display: block; font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.giftloop-tip > div > span { display: block; font-size: 12px; color: var(--text-sub); line-height: 1.55; }
+.giftloop-position { margin: 12px 0 0; background: var(--amber-soft); border: 1px solid #F0CA86; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #7A4A00; line-height: 1.6; }
+.giftloop-cost { display: inline-block; margin-left: 6px; font-weight: 700; }
+.giftloop-sub { margin: 18px 0 8px; font-size: 14px; font-weight: 800; color: var(--text); }
+.giftloop-sub em { font-style: normal; font-weight: 600; font-size: 12px; color: var(--text-muted); margin-left: 8px; }
+.giftloop-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.giftloop-day { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; background: #fff; box-shadow: var(--shadow-card); }
+.giftloop-day-A { border-top: 4px solid var(--sky); }
+.giftloop-day-B { border-top: 4px solid var(--amber); }
+.giftloop-day-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13.5px; }
+.giftloop-day-key { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; font-weight: 900; color: #fff; background: var(--sky); }
+.giftloop-day-B .giftloop-day-key { background: var(--amber); }
+.giftloop-items { display: flex; flex-direction: column; gap: 9px; }
+.giftloop-item { background: var(--surface-soft); border-radius: 10px; padding: 9px 10px; }
+.giftloop-item-main { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.giftloop-qty { font-size: 11.5px; font-weight: 800; color: var(--sky-dark); background: var(--sky-soft); border-radius: 999px; padding: 1px 7px; }
+.giftloop-day-B .giftloop-qty { color: #9C5300; background: var(--amber-soft); }
+.giftloop-who { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.giftloop-item-note { margin-top: 7px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+.giftloop-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; font-weight: 900; font-size: 11.5px; color: #fff; }
+.giftloop-badge.giftloop-A { background: var(--sky); }
+.giftloop-badge.giftloop-B { background: var(--amber); }
+.gl-tag { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; font-style: normal; font-weight: 900; font-size: 10.5px; color: #fff; margin-right: 5px; }
+.gl-tag.gl-a { background: var(--sky); }
+.gl-tag.gl-b { background: var(--amber); }
+.nbr-gift-loop { color: var(--sky-dark); }
+.giftloop-table td { vertical-align: middle; }
+
+@media (max-width: 1023px) {
+  .giftloop-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .miracle-tips { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .giftloop-tips { grid-template-columns: 1fr; }
+  .giftloop-days { grid-template-columns: 1fr; }
+  .aura-cell { font-size: 11.5px; padding: 3px 8px; }
+  .miracle-table, .miracle-table tbody, .miracle-table tr, .miracle-table td,
+  .giftloop-table, .giftloop-table tbody, .giftloop-table tr, .giftloop-table td {
+    display: block; width: 100%;
+  }
+  .miracle-table thead, .giftloop-table thead { display: none; }
+  .miracle-table tr, .giftloop-table tr {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 11px; margin-bottom: 9px; box-shadow: 0 2px 8px rgba(24, 34, 56, 0.04);
+  }
+  .miracle-table td, .giftloop-table td {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: 5px 0; border-bottom: 1px dashed #EEF1F6; text-align: right; font-size: 12.5px;
+  }
+  .miracle-table td::before, .giftloop-table td::before {
+    content: attr(data-label); font-size: 11px; font-weight: 800; color: var(--text-muted); flex-shrink: 0; text-align: left;
+  }
+  .miracle-table td:first-child, .giftloop-table td:first-child {
+    justify-content: flex-start; text-align: left; font-size: 14px;
+    border-bottom: 1px solid var(--border); padding-top: 0; padding-bottom: 7px;
+  }
+  .miracle-table td:last-child, .giftloop-table td:last-child { border-bottom: none; padding-bottom: 0; }
+  .miracle-table td:first-child::before { display: none; }
+  .giftloop-table td:first-child::before { content: attr(data-label); display: inline; margin-right: 8px; }
+}
+
+/* ==================== v2.9.1：友邻顶部紧凑决策条（规则 + 家具循环合并折叠） ==================== */
+.neighbor-center-card { padding-top: 14px; padding-bottom: 14px; }
+.neighbor-center-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.neighbor-center-lead { min-width: 0; flex: 1 1 420px; }
+.neighbor-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.qchip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-sub); white-space: nowrap; }
+.qchip-like { background: var(--emerald-soft); border-color: #B4E5CF; color: #15734E; }
+.qchip-favor { background: var(--sky-soft); border-color: #BFDDF6; color: var(--sky-dark); }
+.qchip-hate { background: var(--rose-soft); border-color: #F4C4D5; color: #B93261; }
+.neighbor-center-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+.neighbor-center-card .neighbor-rules-grid { margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--border); }
+.neighbor-center-card #neighbor-giftloop-body { margin-top: 6px; }
+@media (max-width: 768px) {
+  .neighbor-center-card { padding: 12px 14px; }
+  .neighbor-center-lead { flex: 1 1 100%; }
+  .neighbor-center-actions { width: 100%; }
+  .neighbor-center-actions .btn { flex: 1 1 0; }
+  .neighbor-quick-chips { gap: 5px; }
+  .qchip { font-size: 11px; padding: 2px 8px; }
+}
+
+/* ==================== v2.9.2：移动端友邻头像栏缩小（4 列 → 5 列） ==================== */
+@media (max-width: 768px) {
+  .neighbor-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .nbr-pick { padding: 6px 2px 7px; gap: 4px; border-radius: 12px; }
+  .nbr-pick-name { font-size: 11.5px; }
+  .nbr-pick.active::after { width: 15px; height: 15px; font-size: 9px; top: 4px; right: 4px; }
+}
+
+/* ==================== v2.9.3：移动端友邻详情头部压缩（信息密度提升） ==================== */
+@media (max-width: 768px) {
+  .nbr-detail { padding: 12px 12px 14px; }
+  .nbr-detail-head { padding: 10px 11px; gap: 11px; border-radius: 14px; margin-bottom: 2px; align-items: flex-start; }
+  .nbr-detail-portrait { width: 64px; height: 64px; border-radius: 14px; border-width: 2px; box-shadow: 0 6px 16px var(--nb-shadow), 0 0 0 1px var(--nb-line); }
+  .nbr-detail-name { font-size: 19px; }
+  .nbr-detail-gender { font-size: 12px; padding: 0 6px; }
+  .nbr-detail-en { font-size: 11.5px; margin: 1px 0 5px; }
+  .nbr-origin-row { gap: 4px; margin-top: 0; }
+  .nbr-origin-badge { flex-direction: row; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 7px; border-left-width: 3px; }
+  .nbr-origin-badge em { font-size: 9.5px; }
+  .nbr-origin-badge b { font-size: 11px; }
+  .nbr-detail .nbr-signature { margin: 5px 0 0; padding: 2px 8px; border: none; background: transparent; border-radius: 0; font-size: 11.5px; padding-left: 0; }
+  /* 详情各区块间距收紧 */
+  .nbr-detail-grid { gap: 0; }
+  .nbr-col .nbr-section { padding: 9px 0; }
+  .nbr-col .nbr-section:first-child { padding-top: 4px; }
+  .nbr-col .nbr-sec-title { font-size: 12.5px; margin-bottom: 5px; }
+  .nbr-col .nbr-sec-ico { width: 20px; height: 20px; font-size: 11.5px; border-radius: 6px; }
+  .nbr-col .nbr-sec-body { font-size: 12px; line-height: 1.55; }
+  .nbr-skill-chips { gap: 5px; }
+  .nbr-skill-chip { padding: 3px 8px; font-size: 11.5px; }
+  .nbr-ability-item { gap: 6px; }
+  .nbr-ability-lv { padding: 1px 7px; font-size: 10.5px; }
+  .nbr-ability-item b { font-size: 12px; }
+  .nbr-ability-item span:not(.nbr-ability-lv) { font-size: 11.5px; }
+  .nbr-col .nbr-section.nbr-sec-gift { padding: 10px 11px; margin-top: 6px; }
+  .nbr-house { padding: 8px 10px; font-size: 11.5px; }
+}
+
+/* ==================== v2.9.6：菜谱页左侧筛选栏（对齐鲜花 / 农田左栏视觉体系） ==================== */
+/* 列宽与 .workbench-split 左栏一致：PC 420px，1024~1220 为 370px */
+.recipes-split { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 18px; align-items: start; }
+.recipe-main { min-width: 0; }
+@media (max-width: 1220px) and (min-width: 1024px) {
+  .recipes-split { grid-template-columns: 370px minmax(0, 1fr); }
+}
+
+/* 外层：等同 .section-card.accent-coral.split-panel-card（顶部 3.5px 珊瑚色条） */
+.recipe-sidebar {
+  position: sticky;
+  top: 138px;
+  max-height: calc(100vh - 154px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD4E3 transparent;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--coral);
+  border-radius: var(--radius-xl);
+  padding: 15px 17px 14px;
+  box-shadow: var(--shadow-card);
+}
+.recipe-sidebar::-webkit-scrollbar { width: 5px; }
+.recipe-sidebar::-webkit-scrollbar-thumb { background: #CBD4E3; border-radius: 999px; }
+
+/* 头部：等同 .split-left-head + .panel-title */
+.recipe-sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.rs-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 7px; }
+.rs-head-actions { display: inline-flex; align-items: center; gap: 2px; }
+.rs-head-actions .btn { font-size: 12.5px; padding: 4px 9px; border-radius: 8px; }
+.rs-close-btn { display: none; }
+.recipe-sidebar .recipe-filters-stack { display: flex; flex-direction: column; gap: 10px; background: transparent; border: none; padding: 0; margin: 0; }
+
+/* 分组：等同 .crop-picker-panel（白底 + 1.5px 描边 + 左侧 4px 主题色条） */
+.recipe-sidebar .rs-group {
+  --tone: var(--coral);
+  --tone-soft: var(--coral-soft);
+  --tone-text: #B4391C;
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid var(--tone);
+  border-radius: var(--radius-lg);
+  padding: 11px 12px 12px;
+  box-shadow: 0 3px 12px rgba(24, 34, 56, 0.04);
+}
+.recipe-sidebar .rs-group.tone-violet  { --tone: var(--violet);  --tone-soft: var(--violet-soft);  --tone-text: #5B32A8; }
+.recipe-sidebar .rs-group.tone-amber   { --tone: var(--amber);   --tone-soft: var(--amber-soft);   --tone-text: #9A5B06; }
+.recipe-sidebar .rs-group.tone-emerald { --tone: var(--emerald); --tone-soft: var(--emerald-soft); --tone-text: var(--emerald-dark); }
+.recipe-sidebar .rs-group.tone-sky     { --tone: var(--sky);     --tone-soft: var(--sky-soft);     --tone-text: var(--sky-dark); }
+.rs-group-title { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; color: var(--text); margin-bottom: 9px; }
+
+/* 菜肴分类 / 等级系列：行列表（左名右计数） */
+.recipe-sidebar .rs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; width: 100%; padding: 0; background: transparent; border: none; border-radius: 0; }
+.recipe-sidebar .rs-list .seg-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; min-height: 32px; min-width: 0; padding: 6px 8px;
+  border: none; border-radius: 9px; background: transparent;
+  font-size: 13px; font-weight: 700; color: var(--text-sub); text-align: left; white-space: nowrap;
+  transition: background .14s ease, color .14s ease;
+}
+.recipe-sidebar .rs-list .seg-btn:hover { background: var(--surface-soft); color: var(--text); }
+.recipe-sidebar .rs-list .seg-btn.active { background: var(--tone-soft); color: var(--tone-text); font-weight: 800; }
+.rsb-name { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rsb-n { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.recipe-sidebar .rs-list .seg-btn.active .rsb-n { color: var(--tone-text); }
+
+/* 品质 / 背包状态：胶囊 chip（对齐 .sp-chip 与 .goal-card 的选中体系） */
+.recipe-sidebar .rs-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; width: 100%; padding: 0; background: transparent; border: none; border-radius: 0; }
+.recipe-sidebar .rs-chips .seg-btn {
+  min-height: 32px; padding: 6px 8px; border-radius: 999px;
+  background: var(--surface-soft); border: 1.5px solid var(--border);
+  font-size: 12.5px; font-weight: 700; color: var(--text-sub); text-align: center; white-space: nowrap;
+  transition: all .14s ease;
+}
+.recipe-sidebar .rs-chips .seg-btn:hover { background: #fff; border-color: var(--border-strong); color: var(--text); }
+.recipe-sidebar .rs-chips .seg-btn.active { background: var(--tone-soft); border-color: var(--tone); color: var(--tone-text); font-weight: 800; box-shadow: 0 2px 8px rgba(24, 34, 56, 0.06); }
+
+/* 料理特效下拉：白底描边输入框 */
+.rs-select-wrap { display: flex; align-items: center; background: #fff; border: 1.5px solid var(--border-strong); border-radius: 11px; padding: 6px 10px; transition: border-color .14s ease, box-shadow .14s ease; }
+.rs-select-wrap:focus-within { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft); }
+.rs-select-wrap .clean-select { width: 100%; font-size: 13px; font-weight: 700; min-height: 26px; }
+
+/* 烹饪要点折叠 */
+.rs-tips { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
+.rs-tips > summary { cursor: pointer; list-style: none; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: var(--text-sub); padding: 6px 4px; border-radius: 8px; user-select: none; }
+.rs-tips > summary::-webkit-details-marker { display: none; }
+.rs-tips > summary::after { content: '▾'; font-size: 10px; color: var(--text-muted); margin-left: auto; }
+.rs-tips[open] > summary::after { content: '▴'; }
+.rs-tips > summary:hover { background: var(--surface-soft); color: var(--text); }
+.rs-tips-n { font-weight: 700; color: var(--text-muted); font-size: 11.5px; margin-left: 4px; }
+.recipe-sidebar .rs-tips-strip { grid-template-columns: 1fr; margin: 4px 0 2px; gap: 6px; }
+.recipe-sidebar .rs-tips-strip .crop-tip-item { padding: 6px 9px; font-size: 12px; line-height: 1.5; }
+
+/* 搜索卡：已无下方筛选区，去掉旧下边距 */
+.recipe-hero-card .recipe-hero-top { margin-bottom: 0; }
+
+/* 主区菜谱网格：286px 最小列宽，420 侧栏下 1440 仍保 3 列 */
+@media (min-width: 769px) {
+  .recipe-main .recipes-grid { grid-template-columns: repeat(auto-fill, minmax(286px, 1fr)); }
+}
+/* 宽侧栏（420px）下品质 / 状态 chip 改 4 列一行 */
+@media (min-width: 1221px) {
+  .recipe-sidebar .rs-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 手机 / 平板：单栏 + 侧栏收纳为可展开面板 */
+@media (max-width: 1023px) {
+  .recipes-split { display: block; }
+  .recipe-sidebar { position: static; max-height: none; overflow: visible; display: none; margin-bottom: 14px; padding: 14px 14px 12px; }
+  .recipe-sidebar.is-open { display: block; }
+  .rs-close-btn { display: inline-flex; }
+  .mobile-only-filter-btn { display: inline-flex; }
 }

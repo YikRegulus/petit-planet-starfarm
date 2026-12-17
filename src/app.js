@@ -21,6 +21,9 @@
   let NEIGHBORS_RULES = [];
   let NEIGHBORS_LIST = [];
   let NEIGHBOR_REGIONS = [];
+  let CROP_AURA_SYSTEM = null;
+  let RECIPE_MIRACLE = null;
+  let NEIGHBOR_GIFTLOOP = null;
   let neighborFilter = 'all';
   let selectedNeighborId = null;
   const CROP_IMG_CACHE = {};
@@ -98,6 +101,9 @@
     flowerSidebarCollapsed: false,
     cropRefOpen: false,
     flowerFlowOpen: false,
+    giftLoopOpen: false,
+    rulesOpen: false,
+    miracleOpen: false,
     bagDrawerOpen: false,
     gapDrawerOpen: false,
     mobileRecipeFilterOpen: false,
@@ -313,13 +319,16 @@
     FLOWER_SPECIES = flwData.FLOWER_SPECIES;
     CROP_LIST = crpData.crops;
     CROP_TIPS = crpData.tips || [];
+    CROP_AURA_SYSTEM = crpData.auraSystem || null;
     RECIPE_LIST = (recData && recData.recipes) ? recData.recipes : [];
     RECIPE_TIPS = (recData && recData.tips) ? recData.tips : [];
     INGREDIENT_GROUPS = (recData && recData.ingredientGroups) ? recData.ingredientGroups : {};
+    RECIPE_MIRACLE = (recData && recData.miracleFeast) ? recData.miracleFeast : null;
     NEIGHBORS_META = (nbrData && nbrData.meta) ? nbrData.meta : null;
     NEIGHBORS_RULES = (nbrData && nbrData.rules) ? nbrData.rules : [];
     NEIGHBORS_LIST = (nbrData && nbrData.neighbors) ? nbrData.neighbors : [];
     NEIGHBOR_REGIONS = (nbrData && nbrData.starRegions) ? nbrData.starRegions : [];
+    NEIGHBOR_GIFTLOOP = (nbrData && nbrData.giftLoop) ? nbrData.giftLoop : null;
     preloadCropImages();
   }
 
@@ -381,7 +390,31 @@
     if (cropRefDrawer && btnCropRef) {
       cropRefDrawer.classList.toggle('hidden', !state.cropRefOpen);
       btnCropRef.classList.toggle('is-open', !!state.cropRefOpen);
-      btnCropRef.textContent = state.cropRefOpen ? '📒 收起全 16 作物速查表 ▴' : '📒 展开全 16 作物速查表 ▾';
+      btnCropRef.textContent = state.cropRefOpen ? `📒 收起全 ${CROP_LIST.length} 作物速查表 ▴` : `📒 展开全 ${CROP_LIST.length} 作物速查表 ▾`;
+    }
+
+    const giftLoopBody = document.getElementById('neighbor-giftloop-body');
+    const btnGiftLoop = document.getElementById('btn-toggle-giftloop');
+    if (giftLoopBody && btnGiftLoop) {
+      giftLoopBody.classList.toggle('hidden', !state.giftLoopOpen);
+      btnGiftLoop.classList.toggle('is-open', !!state.giftLoopOpen);
+      btnGiftLoop.textContent = state.giftLoopOpen ? '🔁 收起家具循环 ▴' : '🔁 家具互换循环 ▾';
+    }
+
+    const rulesBox = document.getElementById('neighbor-rules');
+    const btnRules = document.getElementById('btn-toggle-rules');
+    if (rulesBox && btnRules) {
+      rulesBox.classList.toggle('hidden', !state.rulesOpen);
+      btnRules.classList.toggle('is-open', !!state.rulesOpen);
+      btnRules.textContent = state.rulesOpen ? '📋 收起送礼规则 ▴' : '📋 送礼规则 ▾';
+    }
+
+    const miracleBody = document.getElementById('miracle-body');
+    const btnMiracle = document.getElementById('btn-toggle-miracle');
+    if (miracleBody && btnMiracle) {
+      miracleBody.classList.toggle('hidden', !state.miracleOpen);
+      btnMiracle.classList.toggle('is-open', !!state.miracleOpen);
+      btnMiracle.textContent = state.miracleOpen ? '收起量产方案 ▴' : '展开量产方案 ▾';
     }
 
     const flwFlowDrawer = document.getElementById('flower-flow-drawer');
@@ -408,9 +441,9 @@
       btnGap.textContent = state.gapDrawerOpen ? '🚜 收起缺料推荐 ▴' : '🚜 缺料诊断与推荐种田 ▾';
     }
 
-    const filtersStack = document.getElementById('recipe-filters-stack');
+    const sidebar = document.getElementById('recipe-sidebar');
     const btnMobFilter = document.getElementById('btn-toggle-mobile-recipe-filters');
-    if (filtersStack && btnMobFilter) {
+    if (sidebar && btnMobFilter) {
       const activeExtraCount = [
         state.recipeDishTypeFilter !== 'all',
         state.recipeLevelFilter !== 'all',
@@ -418,7 +451,8 @@
         state.recipeStatusFilter !== 'all',
         state.recipeBuffFilter !== 'all',
       ].filter(Boolean).length;
-      filtersStack.classList.toggle('mobile-collapsed', !state.mobileRecipeFilterOpen);
+      // 桌面端侧栏常驻显示；手机/平板侧栏由「更多筛选」切换 .is-open
+      sidebar.classList.toggle('is-open', !!state.mobileRecipeFilterOpen);
       btnMobFilter.classList.toggle('is-open', !!state.mobileRecipeFilterOpen);
       const countTxt = activeExtraCount > 0 ? ` (${activeExtraCount})` : '';
       btnMobFilter.textContent = state.mobileRecipeFilterOpen ? `🎛️ 收起筛选${countTxt} ▴` : `🎛️ 更多筛选${countTxt} ▾`;
@@ -1935,14 +1969,52 @@
       if (f === 'd2') return c.days === 2;
       return c.type === f;
     });
-    document.getElementById('crop-ref-tbody').innerHTML = filtered.map(c => `
+    document.getElementById('crop-ref-tbody').innerHTML = filtered.map(c => {
+      const p = c.price || {};
+      const seedCls = c.seedSource === '友邻事件' ? 'seed-friend' : (c.seedSource === '格连商店' ? 'seed-shop' : 'seed-isle');
+      const auraTxt = (p.auraMin != null && p.auraMax != null)
+        ? (p.auraMin === p.auraMax ? `${p.auraMin}` : `${p.auraMin}~${p.auraMax}`) : '—';
+      return `
       <tr>
         <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
         <td data-label="熟期与茬数"><span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}">${c.days} 天熟 · ${c.harvests} 茬</span></td>
         <td data-label="植株分类">${c.type}株</td>
         <td data-label="菜谱颜色"><strong>${c.colorGroup}</strong></td>
-        <td data-label="核心紫/金菜谱刚需" style="color:var(--text-sub);font-size:12.5px">${c.recipes}</td>
-      </tr>`).join('');
+        <td data-label="种子来源"><span class="seed-badge ${seedCls}">${c.seedSource || '—'}</span>${c.seedNote ? `<span class="seed-note">${c.seedNote.replace(' · ', '<br>')}</span>` : ''}</td>
+        <td data-label="单颗基础售价"><span class="price-cell"><em>普通</em><b>${p.normal != null ? p.normal : '—'}</b><em>果王</em><b class="p-king">${p.king != null ? p.king : '—'}</b><em>焕彩</em><b class="p-aura">${auraTxt}</b></span></td>
+        <td data-label="核心菜谱刚需" style="color:var(--text-sub);font-size:12.5px">${c.recipes}</td>
+      </tr>`; }).join('');
+    renderCropAuraTable(filtered);
+  }
+
+  function renderCropAuraTable(list) {
+    const sys = CROP_AURA_SYSTEM;
+    const tbody = document.getElementById('crop-aura-tbody');
+    if (!tbody) return;
+    const toneColors = (sys && sys.toneColors) || {};
+    const toneNames = (sys && sys.toneNames) || {};
+    const ruleEl = document.getElementById('crop-aura-rule');
+    if (ruleEl && sys) {
+      ruleEl.innerHTML = `${sys.unlock ? `<b>${sys.unlock}</b> · ` : ''}${sys.rule || ''}${sys.example ? `<span class="aura-example">🌰 示例：${sys.example}</span>` : ''}`;
+    }
+    const legendEl = document.getElementById('crop-aura-legend');
+    if (legendEl && sys) {
+      legendEl.innerHTML = Object.keys(toneNames).map(tone => `
+        <span class="aura-tone-chip"><i style="background:${toneColors[tone] || '#999'}"></i><b>${tone}系</b><span>${toneNames[tone].join(' / ')}</span></span>`).join('');
+    }
+    tbody.innerHTML = (list || []).map(c => {
+      const cells = (c.aura || []).map((a, i) => {
+        const col = toneColors[a.tone] || '#999';
+        return `<td data-label="焕彩 ${i + 1}${i === 3 ? ' ★' : ''}">
+          <span class="aura-cell${i === 3 ? ' top' : ''}" style="--aura-col:${col}">
+            <b>${a.name}</b><em>${a.tone}系</em><i>${a.price}</i>
+          </span></td>`;
+      }).join('');
+      return `<tr>
+        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
+        ${cells}
+      </tr>`;
+    }).join('');
   }
 
   // ==================== TAB 3：菜谱攻略 · 背包素材库存 · 缺料推荐种田 ====================
@@ -2018,11 +2090,11 @@
       totalG += b.g || 0;
     }
     const pill = document.getElementById('bag-summary-pill');
-    if (pill) pill.textContent = `已录 ${kinds}/16 种 · 普${totalN} / 紫${totalP} / 金${totalG}`;
+    if (pill) pill.textContent = `已录 ${kinds}/${CROP_LIST.length} 种 · 普${totalN} / 紫${totalP} / 金${totalG}`;
     const pinnedCount = (state.pinnedRecipeIds || []).length;
     const dock = document.getElementById('recipe-dock-summary');
     if (dock) {
-      dock.textContent = `🎒 背包已录 ${kinds}/16 种（普${totalN}·紫${totalP}·金${totalG}）｜ ⭐ 备菜 ${pinnedCount} 道`;
+      dock.textContent = `🎒 背包已录 ${kinds}/${CROP_LIST.length} 种（普${totalN}·紫${totalP}·金${totalG}）｜ ⭐ 备菜 ${pinnedCount} 道`;
     }
   }
 
@@ -2135,7 +2207,7 @@
         entry.deficit = Math.max(0, entry.need - entry.have);
       }
     } else {
-      // 模式 B：未勾选清单时，自动统计全菜谱对 16 种作物「紫品质」刚需，标出当前紫库存为 0 的缺口！
+      // 模式 B：未勾选清单时，自动统计全菜谱对 17 种作物「紫品质」刚需，标出当前紫库存为 0 的缺口！
       const purpleUse = {};
       for (const r of RECIPE_LIST) {
         if (r.level === 'assorted' || r.level === 'feast') continue;
@@ -2206,7 +2278,7 @@
         <div class="info-banner" style="margin-bottom:0">
           ✅ ${isPinnedMode
             ? `你勾选的 <strong>${pinnedCount} 道备菜清单</strong>所需农田作物素材已全部满足！可直接进游戏开煮，或再勾选 9 级金菜 / 紫菜规划下一轮种植。`
-            : '当前背包 16 种作物的紫色高频菜谱素材已基本备齐！你可以勾选下方具体想做的菜（⭐ 加入备菜清单）进行精准缺料核算。'}
+            : `当前背包 ${CROP_LIST.length} 种作物的紫色高频菜谱素材已基本备齐！你可以勾选下方具体想做的菜（⭐ 加入备菜清单）进行精准缺料核算。`}
         </div>`;
       return;
     }
@@ -2374,9 +2446,11 @@
       const hay = [
         recipe.name,
         recipe.dishType || '',
+        recipe.meatType || '',
         recipe.levelLabel,
         recipe.tool,
         recipe.buff,
+        recipe.buffValue || '',
         recipe.source,
         recipe.note,
         ...(recipe.ingredients || []).map(i => {
@@ -2393,6 +2467,8 @@
 
   function renderRecipesGridOnly() {
     document.getElementById('recipe-tips-strip').innerHTML = RECIPE_TIPS.map(t => `<div class="crop-tip-item">🍳 ${t}</div>`).join('');
+    const tipsCount = document.getElementById('recipe-tips-count');
+    if (tipsCount) tipsCount.textContent = RECIPE_TIPS.length ? `(${RECIPE_TIPS.length})` : '';
     document.querySelectorAll('#seg-recipe-dishtype .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeDishTypeFilter));
     document.querySelectorAll('#seg-recipe-level .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeLevelFilter));
     document.querySelectorAll('#seg-recipe-quality .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.recipeQualityFilter));
@@ -2417,6 +2493,7 @@
     grid.innerHTML = matched.map(({ r, ev }) => {
       const isPinned = pinnedSet.has(r.id);
       const qLabel = r.quality === 'gold' ? '🟡 金菜' : (r.quality === 'purple' ? '🟣 紫菜' : '普通');
+      const meatCls = r.meatType === '素菜' ? 'veg' : (r.meatType === '荤菜' ? 'meat' : (r.meatType === '荤素' ? 'mix' : ''));
 
       const ingsHtml = ev.slotResults.length > 0 ? ev.slotResults.map(s => {
         const qTag = s.quality === 'gold' ? '【金】' : (s.quality === 'purple' ? '【紫】' : '');
@@ -2457,12 +2534,13 @@
                 <span class="recipe-name">${r.name}</span>
                 <span class="q-badge q-${r.quality}">${qLabel}</span>
                 ${r.dishType ? `<span class="meta-pill" style="font-size:10.5px;padding:1px 7px;background:var(--coral-soft);color:var(--coral)">${r.dishType}</span>` : ''}
+                ${r.meatType ? `<span class="meta-pill meat-pill meat-${meatCls}" title="菜肴荤素类型（决定部分菜品分类）">${r.meatType}</span>` : ''}
                 <span class="meta-pill" style="font-size:10.5px;padding:1px 7px">${r.levelLabel}</span>
               </div>
               <div class="recipe-meta-row">
                 <span>🍳 ${r.tool}</span>
                 ${r.stamina > 0 ? `<span class="stamina-badge">⚡ +${r.stamina} 力气</span>` : ''}
-                ${r.buff ? `<span class="buff-badge">✨ ${r.buff}</span>` : ''}
+                ${r.buff ? `<span class="buff-badge">✨ ${r.buff}${r.buffValue ? ` · ${r.buffValue}` : ''}</span>` : ''}
                 ${r.source ? `<span class="meta-pill" style="font-size:10.5px;padding:1px 7px">🎁 ${r.source}</span>` : ''}
               </div>
             </div>
@@ -2490,10 +2568,37 @@
     });
   }
 
+  function renderMiracleFeast() {
+    const box = document.getElementById('miracle-body');
+    if (!box) return;
+    const m = RECIPE_MIRACLE;
+    if (!m) { box.innerHTML = '<div class="empty-box" style="padding:12px">暂无奇迹盛宴量产数据。</div>'; return; }
+    const rulesHtml = (m.rules || []).map(t => `<div class="crop-tip-item">🎉 ${t}</div>`).join('');
+    const rows = (m.items || []).map(it => `
+      <tr>
+        <td data-label="奇迹盛宴"><b>${it.feast}</b></td>
+        <td data-label="菜肴分类"><span class="meta-pill" style="background:var(--coral-soft);color:var(--coral)">${it.category}</span></td>
+        <td data-label="最省料基底菜"><b>${it.base}</b></td>
+        <td data-label="基底菜配方">${it.formula}</td>
+        <td data-label="厨具">${it.tool}</td>
+        <td data-label="备选基底菜">${it.alt || '—'}</td>
+      </tr>`).join('');
+    box.innerHTML = `
+      <div class="crop-tips-strip miracle-tips">${rulesHtml}</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="奇迹盛宴量产方案">
+        <table class="frost-table miracle-table">
+          <thead><tr><th>奇迹盛宴</th><th>菜肴分类</th><th>最省料基底菜</th><th>基底菜配方</th><th>厨具</th><th>备选基底菜</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${m.source ? `<p class="miracle-source">数据来源：${m.source}</p>` : ''}`;
+  }
+
   function renderRecipesTab() {
     renderBagInventoryGrid();
     renderRecipeGapAndRecommendations();
     renderRecipesGridOnly();
+    renderMiracleFeast();
     updateBagSummaryPill();
     syncWorkbenchUI();
   }
@@ -2753,12 +2858,6 @@
       </div>`).join('');
   }
 
-  function nbrStars(n) {
-    const s = Number(n) || 0;
-    let full = Math.floor(s), half = (s - full) >= 0.5;
-    return '★'.repeat(full) + (half ? '½' : '') + `<span class="nbr-star-num">${s}</span>`;
-  }
-
   // 星海旅行技能 → 对应采集资源（技能库用起来）
   const STAR_SKILL_MAP = {
     '伐木': '🪵 树木/原木', '敲矿': '⛏️ 矿石', '捕虫': '🦋 昆虫',
@@ -2784,7 +2883,6 @@
       <button type="button" class="nbr-pick ${nbrBadgeClass(n.system)} ${n.id === selectedNeighborId ? 'active' : ''}" data-id="${nbrEsc(n.id)}" data-region="${nbrEsc(n.regionKey || '')}" aria-pressed="${n.id === selectedNeighborId}" title="${nbrEsc(n.name)} · 所属星系：${nbrEsc(n.system)} · 初次偶遇：${nbrEsc(n.region || n.area)}">
         <span class="nbr-pick-img"><img src="${nbrEsc(n.avatar)}" alt="${nbrEsc(n.name)}" width="440" height="440" loading="lazy"></span>
         <span class="nbr-pick-name">${nbrEsc(n.name)}</span>
-        <span class="nbr-pick-star">${nbrStars(n.star)}</span>
       </button>`).join('');
   }
 
@@ -2796,6 +2894,16 @@
     const freeRow = (n.gift && n.gift.free && n.gift.free.length)
       ? `<div class="nbr-gift-row"><span class="nbr-gift-label nbr-gift-free">🆓 零成本直送</span><div class="nbr-chips">${nbrChips(n.gift.free, 'free')}</div></div>`
       : '';
+    const loopRow = (() => {
+      const g = NEIGHBOR_GIFTLOOP;
+      if (!g || !g.byNeighbor) return '';
+      const x = g.byNeighbor.find(y => y.id === n.id);
+      if (!x) return '';
+      return `<div class="nbr-gift-row"><span class="nbr-gift-label nbr-gift-loop">🔁 互换家具循环</span><div class="nbr-chips">
+          <span class="nbr-chip nbr-chip-favor"><em class="gl-tag gl-a">A</em>${nbrEsc(x.a)}</span>
+          <span class="nbr-chip nbr-chip-favor"><em class="gl-tag gl-b">B</em>${nbrEsc(x.b)}</span>
+        </div></div>${x.alt ? `<div class="giftloop-item-note">💡 ${nbrEsc(x.alt)}</div>` : ''}`;
+    })();
     const abilityRows = (n.abilityLevels && n.abilityLevels.length)
       ? n.abilityLevels.map(a => `<div class="nbr-ability-item"><span class="nbr-ability-lv">${nbrEsc(a.lv)}</span><div><b>${nbrEsc(a.name)}</b><span>${nbrEsc(a.desc)}</span></div></div>`).join('')
       : `<div class="nbr-sec-body">${nbrEsc(n.ability && n.ability.desc)}</div>`;
@@ -2807,7 +2915,6 @@
             <div class="nbr-detail-title-row">
               <h2 class="nbr-detail-name">${nbrEsc(n.name)}</h2>
               <span class="nbr-detail-gender">${nbrEsc(n.gender || '')}</span>
-              <span class="nbr-detail-star">${nbrStars(n.star)}</span>
             </div>
             <div class="nbr-detail-en">${nbrEsc(n.en || '')} · ${nbrEsc(n.job)}</div>
             <div class="nbr-origin-row">
@@ -2855,6 +2962,7 @@
               <div class="nbr-sec-title"><span class="nbr-sec-ico">🎁</span> 送礼推荐</div>
               ${freeRow}
               <div class="nbr-gift-row"><span class="nbr-gift-label nbr-gift-dish">🍲 命中菜肴</span><div class="nbr-chips">${nbrChips(n.gift && n.gift.dish, 'dish')}</div></div>
+              ${loopRow}
               <div class="nbr-gift-tip">${nbrEsc(n.gift && n.gift.tip)}</div>
             </div>
             <div class="nbr-house"><span>🏠 房屋升级材料</span> ${nbrEsc(n.house)}</div>
@@ -2876,11 +2984,63 @@
     });
   }
 
+  function renderNeighborGiftLoop() {
+    const box = document.getElementById('neighbor-giftloop-body');
+    if (!box) return;
+    const g = NEIGHBOR_GIFTLOOP;
+    if (!g) { box.innerHTML = '<div class="nbr-empty">暂无送礼循环数据。</div>'; return; }
+    const tipsHtml = (g.tips || []).map(t => `
+      <div class="giftloop-tip"><span class="giftloop-tip-ico">${t.icon || '✨'}</span><div><b>${nbrEsc(t.title)}</b><span>${nbrEsc(t.body)}</span></div></div>`).join('');
+    const daysHtml = (g.days || []).map(day => `
+      <div class="giftloop-day giftloop-day-${nbrEsc(day.key)}">
+        <div class="giftloop-day-head"><span class="giftloop-day-key">${nbrEsc(day.key)}</span><b>${nbrEsc(day.label)} 备货清单</b></div>
+        <div class="giftloop-items">
+          ${(day.items || []).map(it => `
+            <div class="giftloop-item">
+              <div class="giftloop-item-main"><b>${nbrEsc(it.item)}</b><span class="giftloop-qty">×${it.qty}</span></div>
+              <div class="giftloop-who">${(it.who || []).map(w => `<span class="nbr-chip nbr-chip-favor">${nbrEsc(w)}</span>`).join('')}</div>
+              ${it.note ? `<div class="giftloop-item-note">💡 ${nbrEsc(it.note)}</div>` : ''}
+            </div>`).join('')}
+        </div>
+      </div>`).join('');
+    const s = g.schedule || {};
+    const wk = s.weekdays || [];
+    const schedRow = (label, arr) => `<tr><td data-label="周次"><b>${label}</b></td>${(arr || []).map((k, i) => `<td data-label="${wk[i] || ('第' + (i + 1) + '天')}"><span class="giftloop-badge giftloop-${nbrEsc(k)}">${nbrEsc(k)} 日</span></td>`).join('')}</tr>`;
+    const byNbr = (g.byNeighbor || []).map(x => `
+      <tr>
+        <td data-label="友邻"><b>${nbrEsc(x.name)}</b></td>
+        <td data-label="A 日"><span class="giftloop-badge giftloop-A">A</span> ${nbrEsc(x.a)}</td>
+        <td data-label="B 日"><span class="giftloop-badge giftloop-B">B</span> ${nbrEsc(x.b)}${x.alt ? `<span class="seed-note">${nbrEsc(x.alt)}</span>` : ''}</td>
+      </tr>`).join('');
+    box.innerHTML = `
+      <div class="giftloop-tips">${tipsHtml}</div>
+      <p class="giftloop-position">⚠️ ${nbrEsc(g.positioning)}<span class="giftloop-cost">🪵 ${nbrEsc(g.costNote)}</span></p>
+      <h3 class="giftloop-sub">📦 A 日 / B 日 当天备货清单</h3>
+      <div class="giftloop-days">${daysHtml}</div>
+      <h3 class="giftloop-sub">🗓️ 两周排班 <em>${nbrEsc(s.rule || '')}</em></h3>
+      <div class="table-scroll">
+        <table class="frost-table giftloop-table">
+          <thead><tr><th>周次</th>${wk.map(d => `<th>${d}</th>`).join('')}</tr></thead>
+          <tbody>${schedRow('第 1 周', s.week1)}${schedRow('第 2 周', s.week2)}</tbody>
+        </table>
+      </div>
+      <h3 class="giftloop-sub">🔍 按友邻查：A 日 / B 日 送什么</h3>
+      <div class="table-scroll">
+        <table class="frost-table giftloop-table">
+          <thead><tr><th>友邻</th><th>A 日礼物</th><th>B 日礼物</th></tr></thead>
+          <tbody>${byNbr}</tbody>
+        </table>
+      </div>
+      ${g.source ? `<p class="miracle-source">数据来源：${nbrEsc(g.source)}</p>` : ''}`;
+  }
+
   function renderNeighborsTab() {
     renderRegionSeg();
     renderNeighborRules();
+    renderNeighborGiftLoop();
     renderNeighborPicker();
     renderNeighborDetail();
+    syncWorkbenchUI();
   }
 
   function selectNeighbor(id) {
@@ -2915,7 +3075,36 @@
     document.getElementById('btn-expand-flower-sidebar').addEventListener('click', () => { state.flowerSidebarCollapsed = false; syncWorkbenchUI(); });
     document.getElementById('btn-toggle-crop-ref').addEventListener('click', () => { state.cropRefOpen = !state.cropRefOpen; syncWorkbenchUI(); if (state.cropRefOpen) requestAnimationFrame(syncScrollHints); });
     document.getElementById('btn-toggle-flower-flow').addEventListener('click', () => { state.flowerFlowOpen = !state.flowerFlowOpen; syncWorkbenchUI(); });
-    document.getElementById('btn-toggle-mobile-recipe-filters').addEventListener('click', () => { state.mobileRecipeFilterOpen = !state.mobileRecipeFilterOpen; syncWorkbenchUI(); });
+    document.getElementById('btn-toggle-mobile-recipe-filters').addEventListener('click', () => {
+      state.mobileRecipeFilterOpen = !state.mobileRecipeFilterOpen;
+      syncWorkbenchUI();
+      if (state.mobileRecipeFilterOpen) {
+        const sb = document.getElementById('recipe-sidebar');
+        if (sb) requestAnimationFrame(() => sb.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    });
+    const btnCloseRecipeSide = document.getElementById('btn-close-recipe-sidebar');
+    if (btnCloseRecipeSide) btnCloseRecipeSide.addEventListener('click', () => { state.mobileRecipeFilterOpen = false; syncWorkbenchUI(); });
+    const btnResetRecipeFilters = document.getElementById('btn-reset-recipe-filters');
+    if (btnResetRecipeFilters) btnResetRecipeFilters.addEventListener('click', () => {
+      state.recipeSearch = '';
+      state.recipeDishTypeFilter = 'all';
+      state.recipeLevelFilter = 'all';
+      state.recipeQualityFilter = 'all';
+      state.recipeStatusFilter = 'all';
+      state.recipeBuffFilter = 'all';
+      const inp = document.getElementById('inp-recipe-search');
+      if (inp) inp.value = '';
+      const clr = document.getElementById('btn-clear-recipe-search');
+      if (clr) clr.classList.add('hidden');
+      renderRecipesGridOnly();
+    });
+    const btnGiftLoop = document.getElementById('btn-toggle-giftloop');
+    if (btnGiftLoop) btnGiftLoop.addEventListener('click', () => { state.giftLoopOpen = !state.giftLoopOpen; syncWorkbenchUI(); });
+    const btnRules = document.getElementById('btn-toggle-rules');
+    if (btnRules) btnRules.addEventListener('click', () => { state.rulesOpen = !state.rulesOpen; syncWorkbenchUI(); });
+    const btnMiracle = document.getElementById('btn-toggle-miracle');
+    if (btnMiracle) btnMiracle.addEventListener('click', () => { state.miracleOpen = !state.miracleOpen; syncWorkbenchUI(); });
 
     // 手机端 Bottom Sheet 开关
     const btnOpenFlwSheet = document.getElementById('btn-open-flower-sheet');

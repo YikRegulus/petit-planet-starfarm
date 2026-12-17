@@ -1,10 +1,13 @@
 {
-  "version": "2026-12-15 v1.1（12.13全表 + 155总表交叉核验）",
+  "version": "2026-12-17 v1.2（12-16 宴客菜实测校准 + 奇迹盛宴量产方案）",
   "tips": [
     "公测防坑：未达升级条件但烹饪经验已满时，溢出经验不会累计到下一级，前 5 天不建议盲目猛解新菜谱。",
-    "紫水果只能靠农田种出丰硕/奇异的「火龙果、草莓、菠萝、甜瓜、蓝莓」，果树上摘的苹果/芒果等不能变紫！",
+    "紫水果只能靠农田种出丰硕/奇异的「火龙果、草莓、菠萝、甜瓜、蓝莓、百香果」，果树上摘的苹果/芒果等不能变紫！",
     "易错分类：甜瓜、草莓属于水果，辣椒属于蔬菜；蓝色水果 = 蓝莓，黄色蔬菜 = 土豆/大蒜。",
-    "自由烹饪捷径：对应品质鱼 + 白花可出珍稀/梦幻什锦；榨汁机用紫/金贝类可出珍稀/梦幻什锦饮。"
+    "自由烹饪捷径：对应品质鱼 + 白花可出珍稀/梦幻什锦；榨汁机用紫/金贝类可出珍稀/梦幻什锦饮。",
+    "12-16 实测：公测 BUFF 改为「次数 / 秒数 / 体力」消耗型 —— 大力播撒 8/10/60 次、快速翻土 70/100 秒、钓鱼之力 40/60 秒、轻盈潜行 40/60 秒、大力敲伐 6/15 次、快乐传递 50 体力。",
+    "12-16 实测：8 级宴客菜普遍配「二阶」BUFF、9 级梦幻菜主力为三阶（例外：水果烤虾拼盘 / 海胆丛林筵 / 百香溢满杯 / 甜瓜莓梦汁仍为二阶）。",
+    "奇迹盛宴：烹饪 4 级即可产出、9 级提高概率；基底菜的品质只管出「哪一种」不管「出不出」，只做对应菜肴分类的菜即可，全收集需分别做齐 8 大菜系。"
   ],
   "ingredientGroups": {
     "谷物": {
@@ -22,18 +25,18 @@
         "strawberry",
         "pineapple",
         "melon",
-        "blueberry"
+        "blueberry",
+        "passionfruit"
       ],
       "others": [
         "苹果",
         "芒果",
         "李子",
         "牛油果",
-        "仙人掌果",
-        "百香果"
+        "仙人掌果"
       ],
       "purpleOnlyCrops": true,
-      "note": "普通品质可用任意地里水果或果树果实；紫/金品质只能用地里种出的火龙果、草莓、菠萝、甜瓜、蓝莓（果树不可变紫！）"
+      "note": "普通品质可用任意地里水果或果树果实；紫/金品质只能用地里种出的火龙果、草莓、菠萝、甜瓜、蓝莓、百香果（果树不可变紫！）"
     },
     "红色水果": {
       "crops": [
@@ -120,7 +123,8 @@
         "strawberry",
         "pineapple",
         "melon",
-        "blueberry"
+        "blueberry",
+        "passionfruit"
       ],
       "others": [
         "苹果",
@@ -190,7 +194,8 @@
         "corn",
         "eggplant",
         "tomato",
-        "blueberry"
+        "blueberry",
+        "passionfruit"
       ],
       "others": [
         "任意鱼类",
@@ -449,11 +454,12 @@
       "note": "仙人掌采摘（仅普通品质）"
     },
     "百香果": {
-      "crops": [],
-      "others": [
-        "百香果"
+      "crops": [
+        "passionfruit"
       ],
-      "note": "星海/特殊果树采摘（9级梦幻百香溢满杯需金百香果）"
+      "others": [],
+      "aliasOf": "passionfruit",
+      "note": "农田作物 百香果（2 天 3 茬，种子只能看友邻事件；需金时用果王）"
     }
   },
   "recipes": [
@@ -2733,8 +2739,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炖菜（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：炖菜 ｜ 最省料基底菜：蒸海鲜（海鲜 + 海鲜 · 煮锅）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "大锅炖",
+        "category": "炖菜",
+        "baseDish": "蒸海鲜",
+        "formula": "海鲜 + 海鲜",
+        "tool": "煮锅",
+        "alt": ""
+      }
     },
     {
       "id": "r089",
@@ -2748,8 +2762,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：甜点（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：甜点 ｜ 最省料基底菜：麦烘蛋糕（谷物 + 蛋 · 烤箱）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "甜点",
+        "category": "甜点",
+        "baseDish": "麦烘蛋糕",
+        "formula": "谷物 + 蛋",
+        "tool": "烤箱",
+        "alt": ""
+      }
     },
     {
       "id": "r090",
@@ -2763,8 +2785,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：烧烤（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：烧烤 ｜ 最省料基底菜：炽汁多果烤串（水果 + 水果 · 烤箱）；备选：果酥烤鱼（水果 + 海鱼 · 烤箱）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "大烤串",
+        "category": "烧烤",
+        "baseDish": "炽汁多果烤串",
+        "formula": "水果 + 水果",
+        "tool": "烤箱",
+        "alt": "果酥烤鱼（水果 + 海鱼 · 烤箱）"
+      }
     },
     {
       "id": "r091",
@@ -2778,8 +2808,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：汤羹（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：汤羹 ｜ 最省料基底菜：时鱼汤（鱼 + 鱼 · 煮锅）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "瓦罐汤",
+        "category": "汤羹",
+        "baseDish": "时鱼汤",
+        "formula": "鱼 + 鱼",
+        "tool": "煮锅",
+        "alt": ""
+      }
     },
     {
       "id": "r092",
@@ -2793,8 +2831,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：主食（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：主食 ｜ 最省料基底菜：乡野粥（谷物 + 蔬菜 · 煮锅）；备选：海鲜粥（海鲜 + 谷物 · 煮锅）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "丰年饭",
+        "category": "主食",
+        "baseDish": "乡野粥",
+        "formula": "谷物 + 蔬菜",
+        "tool": "煮锅",
+        "alt": "海鲜粥（海鲜 + 谷物 · 煮锅）"
+      }
     },
     {
       "id": "r093",
@@ -2808,8 +2854,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炸物（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：炸物 ｜ 最省料基底菜：番茄烤薯饼（土豆 + 番茄 · 烤箱）；备选：裹裹虾炸鱼（虾 + 鱼 + 谷物 · 煮锅）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "炸串碗",
+        "category": "炸物",
+        "baseDish": "番茄烤薯饼",
+        "formula": "土豆 + 番茄",
+        "tool": "烤箱",
+        "alt": "裹裹虾炸鱼（虾 + 鱼 + 谷物 · 煮锅）"
+      }
     },
     {
       "id": "r094",
@@ -2823,8 +2877,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：炒菜（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：炒菜 ｜ 最省料基底菜：炒蟹贝（蟹 + 贝类 · 煮锅）；备选：炒鲜蔬（蔬菜 + 蔬菜）、鲜果叻沙海鲜（水果 + 海鲜）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "极火炒",
+        "category": "炒菜",
+        "baseDish": "炒蟹贝",
+        "formula": "蟹 + 贝类",
+        "tool": "煮锅",
+        "alt": "炒鲜蔬（蔬菜 + 蔬菜）、鲜果叻沙海鲜（水果 + 海鲜）"
+      }
     },
     {
       "id": "r095",
@@ -2838,8 +2900,16 @@
       "buffType": "",
       "ingredients": [],
       "source": "奇迹盛宴",
-      "note": "对应分类：饮品（全金大宴席菜谱）",
-      "dishType": "奇迹盛宴"
+      "note": "对应菜肴分类：饮品 ｜ 最省料基底菜：馥郁瓜果茶（水果 + 水果 · 榨汁机 / 煮锅）；备选：和煦花果茶（鲜花 + 鲜花 · 煮锅）",
+      "dishType": "奇迹盛宴",
+      "feast": {
+        "feast": "畅饮桶",
+        "category": "饮品",
+        "baseDish": "馥郁瓜果茶",
+        "formula": "水果 + 水果",
+        "tool": "榨汁机 / 煮锅",
+        "alt": "和煦花果茶（鲜花 + 鲜花 · 煮锅）"
+      }
     },
     {
       "id": "r096",
@@ -2871,7 +2941,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "炖菜"
+      "dishType": "炖菜",
+      "buffValue": "40 秒",
+      "meatType": "荤菜"
     },
     {
       "id": "r097",
@@ -2903,7 +2975,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "炒菜"
+      "dishType": "炒菜",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r098",
@@ -2935,7 +3009,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "50 体力",
+      "meatType": "素菜"
     },
     {
       "id": "r099",
@@ -2963,7 +3039,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "炖菜"
+      "dishType": "炖菜",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r100",
@@ -2995,7 +3073,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "炖菜"
+      "dishType": "炖菜",
+      "buffValue": "60 秒",
+      "meatType": "荤菜"
     },
     {
       "id": "r101",
@@ -3005,7 +3085,7 @@
       "levelLabel": "LV.08",
       "tool": "煮锅",
       "stamina": 110,
-      "buff": "快速翻土 三阶",
+      "buff": "快速翻土 二阶",
       "buffType": "快速翻土",
       "ingredients": [
         {
@@ -3026,8 +3106,10 @@
         }
       ],
       "source": "",
-      "note": "友邻「云果」最爱礼物之一，纯农作物（已实机确认：紫谷物 / +110 力气）",
-      "dishType": "主食"
+      "note": "友邻「云果」最爱礼物之一，纯农作物（已实机确认：紫谷物 / +110 力气；12-16 实测校准为二阶 BUFF）",
+      "dishType": "主食",
+      "buffValue": "70 秒",
+      "meatType": "素菜"
     },
     {
       "id": "r102",
@@ -3059,7 +3141,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r103",
@@ -3069,7 +3153,7 @@
       "levelLabel": "LV.08",
       "tool": "煮锅",
       "stamina": 150,
-      "buff": "轻盈潜行 三阶",
+      "buff": "轻盈潜行 二阶",
       "buffType": "轻盈潜行",
       "ingredients": [
         {
@@ -3090,8 +3174,10 @@
         }
       ],
       "source": "",
-      "note": "",
-      "dishType": "主食"
+      "note": "12-16 实测校准：轻盈潜行 二阶 · 40 秒（9 级梦幻菜中的二阶例外）",
+      "dishType": "主食",
+      "buffValue": "40 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r104",
@@ -3123,7 +3209,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "炖菜"
+      "dishType": "炖菜",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r105",
@@ -3155,7 +3243,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "饮品"
+      "dishType": "饮品",
+      "buffValue": "",
+      "meatType": ""
     },
     {
       "id": "r106",
@@ -3164,7 +3254,7 @@
       "level": 8,
       "levelLabel": "LV.08",
       "tool": "烤箱",
-      "stamina": 120,
+      "stamina": 140,
       "buff": "轻盈潜行 二阶",
       "buffType": "轻盈潜行",
       "ingredients": [
@@ -3182,8 +3272,10 @@
         }
       ],
       "source": "",
-      "note": "注：全表图作「金虾类+虾类+水果 / +140力气」，12.13表作金水果+虾×2 / +120力气",
-      "dishType": "烧烤"
+      "note": "12-16 实测定论：金水果 + 虾类 + 虾类 / +140 力气 / 轻盈潜行 二阶 · 40 秒",
+      "dishType": "烧烤",
+      "buffValue": "40 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r107",
@@ -3215,7 +3307,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "甜点"
+      "dishType": "甜点",
+      "buffValue": "8 次",
+      "meatType": ""
     },
     {
       "id": "r108",
@@ -3247,7 +3341,9 @@
       ],
       "source": "",
       "note": "已实机确认：谷物【紫】（小麦/水稻/玉米任选）+ 绿/红/黄蔬菜",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "8 次",
+      "meatType": "素菜"
     },
     {
       "id": "r109",
@@ -3257,7 +3353,7 @@
       "levelLabel": "LV.08",
       "tool": "烤箱",
       "stamina": 100,
-      "buff": "快速翻土 三阶",
+      "buff": "快速翻土 二阶",
       "buffType": "快速翻土",
       "ingredients": [
         {
@@ -3278,8 +3374,10 @@
         }
       ],
       "source": "",
-      "note": "注：总表标注仅需「土豆【紫】+普通番茄/胡萝卜/黄瓜」，12.13表标4样全紫，实机可优先试仅土豆紫",
-      "dishType": "烧烤"
+      "note": "12-16 实测定论：番茄【紫】+ 土豆【紫】+ 黄瓜【紫】+ 胡萝卜【紫】四样全紫；快速翻土 二阶 · 70 秒",
+      "dishType": "烧烤",
+      "buffValue": "70 秒",
+      "meatType": "素菜"
     },
     {
       "id": "r110",
@@ -3311,7 +3409,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "6 次",
+      "meatType": "素菜"
     },
     {
       "id": "r111",
@@ -3343,11 +3443,13 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "汤羹"
+      "dishType": "汤羹",
+      "buffValue": "100 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r112",
-      "name": "梦幻茄盏丸子宴",
+      "name": "梦幻茄鲞丸子宴",
       "quality": "gold",
       "level": 9,
       "levelLabel": "LV.09",
@@ -3374,8 +3476,10 @@
         }
       ],
       "source": "",
-      "note": "",
-      "dishType": "炸物"
+      "note": "菜名以 12-16 实测卡面为准：梦幻茄鲞丸子宴（旧表写作「梦幻茄盏丸子宴」）",
+      "dishType": "炸物",
+      "buffValue": "15 次",
+      "meatType": "荤素"
     },
     {
       "id": "r113",
@@ -3407,11 +3511,13 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "100 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r114",
-      "name": "梦幻卷心仙卷卷",
+      "name": "梦幻卷心仙春卷",
       "quality": "gold",
       "level": 9,
       "levelLabel": "LV.09",
@@ -3438,8 +3544,10 @@
         }
       ],
       "source": "",
-      "note": "别名：梦幻卷心仙春卷",
-      "dishType": "主食"
+      "note": "菜名以 12-16 实测卡面为准：梦幻卷心仙春卷（12-15 总表曾误记「梦幻卷心仙卷卷」）",
+      "dishType": "主食",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r115",
@@ -3470,8 +3578,10 @@
         }
       ],
       "source": "",
-      "note": "",
-      "dishType": "主食"
+      "note": "原文卡面标注为「素菜 + 主食」（照录）",
+      "dishType": "主食",
+      "buffValue": "10 次",
+      "meatType": "素菜"
     },
     {
       "id": "r116",
@@ -3503,7 +3613,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r117",
@@ -3535,7 +3647,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "10 次",
+      "meatType": "荤素"
     },
     {
       "id": "r118",
@@ -3549,25 +3663,27 @@
       "buffType": "大力播洒",
       "ingredients": [
         {
-          "name": "蓝莓",
-          "quality": "normal"
-        },
-        {
-          "name": "芒果",
-          "quality": "normal"
+          "name": "百香果",
+          "quality": "gold"
         },
         {
           "name": "甜瓜",
           "quality": "normal"
         },
         {
-          "name": "百香果",
-          "quality": "gold"
+          "name": "蓝莓",
+          "quality": "normal"
+        },
+        {
+          "name": "芒果",
+          "quality": "normal"
         }
       ],
       "source": "",
-      "note": "注：全表图作「蓝莓+芒果+苹果+金百香果」，12.13表苹果位作甜瓜",
-      "dishType": "饮品"
+      "note": "12-16 实测定论：百香果【金】+ 甜瓜 + 蓝莓 + 芒果（确认甜瓜位，不是苹果）",
+      "dishType": "饮品",
+      "buffValue": "8 次",
+      "meatType": ""
     },
     {
       "id": "r119",
@@ -3599,7 +3715,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "饮品"
+      "dishType": "饮品",
+      "buffValue": "70 秒",
+      "meatType": ""
     },
     {
       "id": "r120",
@@ -3613,7 +3731,11 @@
       "buffType": "大力敲伐",
       "ingredients": [
         {
-          "name": "奶",
+          "name": "草莓",
+          "quality": "gold"
+        },
+        {
+          "name": "蛋",
           "quality": "normal"
         },
         {
@@ -3623,15 +3745,13 @@
         {
           "name": "小麦",
           "quality": "normal"
-        },
-        {
-          "name": "草莓",
-          "quality": "gold"
         }
       ],
       "source": "",
-      "note": "",
-      "dishType": "甜点"
+      "note": "12-16 实测定论：草莓【金】+ 蛋 + 奶 + 小麦（恢复 12-13 的蛋+奶配方）",
+      "dishType": "甜点",
+      "buffValue": "15 次",
+      "meatType": ""
     },
     {
       "id": "r121",
@@ -3663,7 +3783,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "甜点"
+      "dishType": "甜点",
+      "buffValue": "10 次",
+      "meatType": ""
     },
     {
       "id": "r122",
@@ -3695,7 +3817,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "甜点"
+      "dishType": "甜点",
+      "buffValue": "10 次",
+      "meatType": ""
     },
     {
       "id": "r123",
@@ -3727,7 +3851,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "甜点"
+      "dishType": "甜点",
+      "buffValue": "10 次",
+      "meatType": ""
     },
     {
       "id": "r124",
@@ -3759,7 +3885,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "主食"
+      "dishType": "主食",
+      "buffValue": "60 次",
+      "meatType": "荤素"
     },
     {
       "id": "r125",
@@ -3791,7 +3919,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "烧烤"
+      "dishType": "烧烤",
+      "buffValue": "60 秒",
+      "meatType": "荤素"
     },
     {
       "id": "r126",
@@ -3823,7 +3953,9 @@
       ],
       "source": "",
       "note": "",
-      "dishType": "甜点"
+      "dishType": "甜点",
+      "buffValue": "15 次",
+      "meatType": ""
     },
     {
       "id": "r127",
@@ -3854,8 +3986,10 @@
         }
       ],
       "source": "",
-      "note": "",
-      "dishType": "主食"
+      "note": "原文卡面标注为「素菜 + 主食」（照录）",
+      "dishType": "主食",
+      "buffValue": "100 秒",
+      "meatType": "素菜"
     },
     {
       "id": "r128",
@@ -4593,5 +4727,82 @@
       "note": "源自全菜谱总表补录（秘制·纳蕾娜，需紫品质农田水果）",
       "id": "r156"
     }
-  ]
+  ],
+  "miracleFeast": {
+    "title": "奇迹盛宴量产方案 · 8 大菜系 × 最省料基底菜",
+    "rules": [
+      "奇迹盛宴需要烹饪 4 级才能出，烹饪 9 级增加出产概率；",
+      "基底菜的品质与出奇迹盛宴的概率无关，只与出「哪一种」奇迹盛宴有关；",
+      "想要全收集，需要分别做图上 8 大菜系的菜；",
+      "最省料推荐与备选皆可，以自己手里什么原料性价比高为主；",
+      "炸串碗若缺原料（番茄烤薯饼），可去别人的寄售架上现买。"
+    ],
+    "items": [
+      {
+        "feast": "奇迹盛宴大锅炖",
+        "category": "炖菜",
+        "base": "蒸海鲜",
+        "formula": "海鲜 + 海鲜",
+        "tool": "煮锅",
+        "alt": ""
+      },
+      {
+        "feast": "奇迹盛宴大烤串",
+        "category": "烧烤",
+        "base": "炽汁多果烤串",
+        "formula": "水果 + 水果",
+        "tool": "烤箱",
+        "alt": "果酥烤鱼（水果 + 海鱼 · 烤箱）"
+      },
+      {
+        "feast": "奇迹盛宴丰年饭",
+        "category": "主食",
+        "base": "乡野粥",
+        "formula": "谷物 + 蔬菜",
+        "tool": "煮锅",
+        "alt": "海鲜粥（海鲜 + 谷物 · 煮锅）"
+      },
+      {
+        "feast": "奇迹盛宴极火炒",
+        "category": "炒菜",
+        "base": "炒蟹贝",
+        "formula": "蟹 + 贝类",
+        "tool": "煮锅",
+        "alt": "炒鲜蔬（蔬菜 + 蔬菜）、鲜果叻沙海鲜（水果 + 海鲜）"
+      },
+      {
+        "feast": "奇迹盛宴甜点塔",
+        "category": "甜点",
+        "base": "麦烘蛋糕",
+        "formula": "谷物 + 蛋",
+        "tool": "烤箱",
+        "alt": ""
+      },
+      {
+        "feast": "奇迹盛宴瓦罐汤",
+        "category": "汤羹",
+        "base": "时鱼汤",
+        "formula": "鱼 + 鱼",
+        "tool": "煮锅",
+        "alt": ""
+      },
+      {
+        "feast": "奇迹盛宴畅饮桶",
+        "category": "饮品",
+        "base": "馥郁瓜果茶",
+        "formula": "水果 + 水果",
+        "tool": "榨汁机 / 煮锅",
+        "alt": "和煦花果茶（鲜花 + 鲜花 · 煮锅）"
+      },
+      {
+        "feast": "奇迹盛宴炸串碗",
+        "category": "炸物",
+        "base": "番茄烤薯饼",
+        "formula": "土豆 + 番茄",
+        "tool": "烤箱",
+        "alt": "裹裹虾炸鱼（虾 + 鱼 + 谷物 · 煮锅）"
+      }
+    ],
+    "source": "米游社玩家攻略《量产奇迹盛宴方案（反复做成本最低料理）》uid 76199241（2026-12-16）"
+  }
 }

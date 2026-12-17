@@ -177,7 +177,7 @@
           </section>
         </aside>
 
-        <!-- 右侧：实时排阵蓝图 + 默认折叠的 16 作物速查表 -->
+        <!-- 右侧：实时排阵蓝图 + 默认折叠的 17 作物速查表 -->
         <section class="split-right" id="crop-split-right">
           <div class="mobile-workbench-bar bar-emerald" id="mobile-crop-bar">
             <div class="mwb-summary" id="mobile-crop-summary">
@@ -195,22 +195,22 @@
               </div>
             </div>
             <div class="right-bar-actions">
-              <button type="button" id="btn-toggle-crop-ref" class="btn btn-soft-amber btn-sm drawer-toggle-btn">📒 展开全 16 作物速查表 ▾</button>
+              <button type="button" id="btn-toggle-crop-ref" class="btn btn-soft-amber btn-sm drawer-toggle-btn">📒 展开全 17 作物速查表 ▾</button>
               <button type="button" id="btn-export-crop-png" class="btn btn-emerald btn-sm">🖼️ 保存高清 PNG</button>
             </div>
           </div>
 
-          <!-- 默认折叠：全 16 种作物熟期 & 高阶紫/金菜谱速查表 -->
+          <!-- 默认折叠：全 17 种作物熟期 / 种子来源 / 售价 / 焕彩配色 & 高阶紫/金菜谱速查表 -->
           <section id="crop-ref-drawer" class="section-card accent-amber hidden">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">📒 全 16 种农作物熟期 &amp; 高阶紫/金菜谱速查表</h2>
-                <p class="panel-desc">种地前一眼对照 1 天熟 vs 2 天 3 茬，以及 4～9 级核心菜谱的紫/金食材刚需。</p>
+                <h2 class="panel-title">📒 全 17 种农作物速查表：熟期 · 种子来源 · 售价 · 焕彩配色</h2>
+                <p class="panel-desc">种地前一眼对照 1 天熟 vs 2 天 3 茬、种子去哪买、普通/果王/焕彩卖价，以及 4～9 级核心菜谱的紫/金食材刚需。</p>
               </div>
               <div class="seg-control seg-wrap" id="seg-crop-filter">
-                <button type="button" class="seg-btn active" data-val="all">全部 (16)</button>
+                <button type="button" class="seg-btn active" data-val="all">全部 (17)</button>
                 <button type="button" class="seg-btn" data-val="d1">⚡ 1天熟 (5)</button>
-                <button type="button" class="seg-btn" data-val="d2">♻️ 2天3茬 (11)</button>
+                <button type="button" class="seg-btn" data-val="d2">♻️ 2天3茬 (12)</button>
                 <button type="button" class="seg-btn" data-val="水果">🍓 水果</button>
                 <button type="button" class="seg-btn" data-val="蔬菜">🥬 蔬菜</button>
                 <button type="button" class="seg-btn" data-val="谷物">🌾 谷物</button>
@@ -219,7 +219,7 @@
 
             <div id="crop-tips-strip" class="crop-tips-strip"></div>
 
-            <div class="table-scroll" tabindex="0" role="region" aria-label="全16种农作物速查表">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="全17种农作物速查表">
               <table class="frost-table">
                 <thead>
                   <tr>
@@ -227,11 +227,35 @@
                     <th>熟期与茬数</th>
                     <th>植株分类</th>
                     <th>菜谱颜色归属</th>
+                    <th>种子来源</th>
+                    <th>单颗基础售价（碎钱）</th>
                     <th>核心 4～9 级紫/金菜谱刚需</th>
                   </tr>
                 </thead>
                 <tbody id="crop-ref-tbody"></tbody>
               </table>
+            </div>
+
+            <div class="crop-aura-block">
+              <div class="crop-aura-head">
+                <h3 class="crop-aura-title">🎨 全 17 种作物 × 4 种焕彩梦幻果王（问田 12 级）</h3>
+                <p id="crop-aura-rule" class="panel-desc"></p>
+              </div>
+              <div id="crop-aura-legend" class="crop-aura-legend"></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="全17种作物焕彩果王配色表">
+                <table class="frost-table aura-table">
+                  <thead>
+                    <tr>
+                      <th>作物</th>
+                      <th>焕彩 1</th>
+                      <th>焕彩 2</th>
+                      <th>焕彩 3</th>
+                      <th>焕彩 4 ★ 高价档</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crop-aura-tbody"></tbody>
+                </table>
+              </div>
             </div>
           </section>
 
@@ -399,88 +423,111 @@
 
     <!-- ==================== TAB 3：菜谱攻略 & 缺料配种（搜索绝对置顶 + 折叠抽屉） ==================== -->
     <main id="tab-recipes" class="container hidden">
-      <!-- A. 首屏绝对置顶：大号搜索框 + 快捷筛选 -->
-      <section class="section-card accent-coral recipe-hero-card">
-        <div class="recipe-hero-top">
-          <div class="recipe-search-wrap recipe-hero-search">
-            <input id="inp-recipe-search" type="text" class="recipe-search-input" placeholder="🔍 搜菜名 / 食材 / 友邻 / 特效（如：甜瓜、外婆菜饭、云果、翻土）" />
-            <button type="button" id="btn-clear-recipe-search" class="recipe-search-clear hidden" title="清空搜索">✕</button>
-          </div>
-          <div class="recipe-hero-side">
-            <span class="recipe-count-pill">命中 <strong id="recipe-count-badge">156</strong> 道</span>
-            <button type="button" id="btn-toggle-mobile-recipe-filters" class="btn btn-outline btn-sm mobile-only-filter-btn">🎛️ 更多筛选 ▾</button>
-          </div>
-        </div>
-
-        <div id="recipe-filters-stack" class="recipe-filters-stack mobile-collapsed">
-          <div class="ctrl-row recipe-dishtype-row">
-            <span class="ctrl-label">🍽️ 菜肴：</span>
-            <div class="seg-control seg-wrap" id="seg-recipe-dishtype">
-              <button type="button" class="seg-btn active" data-val="all">全部分类</button>
-              <button type="button" class="seg-btn" data-val="炒菜">炒菜 (9)</button>
-              <button type="button" class="seg-btn" data-val="炖菜">炖菜 (14)</button>
-              <button type="button" class="seg-btn" data-val="烧烤">烧烤 (15)</button>
-              <button type="button" class="seg-btn" data-val="汤羹">汤羹 (13)</button>
-              <button type="button" class="seg-btn" data-val="甜点">甜点 (24)</button>
-              <button type="button" class="seg-btn" data-val="饮品">饮品 (27)</button>
-              <button type="button" class="seg-btn" data-val="炸物">炸物 (6)</button>
-              <button type="button" class="seg-btn" data-val="主食">主食 (36)</button>
-              <button type="button" class="seg-btn" data-val="生日限定">生日限定 (4)</button>
-              <button type="button" class="seg-btn" data-val="奇迹盛宴">奇迹盛宴 (8)</button>
+      <div class="recipes-split" id="recipe-workbench">
+        <!-- 左侧：筛选侧边栏（PC 吸顶；手机/平板默认收起，由「更多筛选」展开） -->
+        <aside class="recipe-sidebar" id="recipe-sidebar" aria-label="菜谱筛选">
+          <div class="recipe-sidebar-head">
+            <span class="rs-title">🎛️ 筛选菜谱</span>
+            <div class="rs-head-actions">
+              <button type="button" id="btn-reset-recipe-filters" class="btn btn-ghost btn-xs" title="清空搜索并重置全部筛选">↺ 重置</button>
+              <button type="button" id="btn-close-recipe-sidebar" class="btn btn-ghost btn-xs rs-close-btn" aria-label="收起筛选">✕ 收起</button>
             </div>
           </div>
 
-          <div id="recipe-extra-filters" class="recipe-extra-filters">
-            <div class="ctrl-row">
-              <span class="ctrl-label">📂 等级/系列：</span>
-              <div class="seg-control seg-wrap" id="seg-recipe-level">
-                <button type="button" class="seg-btn active" data-val="all">全部</button>
-                <button type="button" class="seg-btn" data-val="simple">LV.1~4 简单</button>
-                <button type="button" class="seg-btn" data-val="sign">LV.5~7 招牌</button>
-                <button type="button" class="seg-btn" data-val="banquet">LV.8~9 宴客</button>
-                <button type="button" class="seg-btn" data-val="secret">秘制菜 (20)</button>
-                <button type="button" class="seg-btn" data-val="feast">奇迹盛宴 (8)</button>
-                <button type="button" class="seg-btn" data-val="assorted">什锦系列 (9)</button>
+          <div id="recipe-filters-stack" class="recipe-filters-stack">
+            <div class="rs-group tone-coral">
+              <div class="rs-group-title">🍽️ 菜肴分类</div>
+              <div class="seg-control rs-list" id="seg-recipe-dishtype" role="group" aria-label="按菜肴分类筛选">
+                <button type="button" class="seg-btn active" data-val="all"><span class="rsb-name">🗂️ 全部菜肴</span><em class="rsb-n">156</em></button>
+                <button type="button" class="seg-btn" data-val="炒菜"><span class="rsb-name">🥘 炒菜</span><em class="rsb-n">9</em></button>
+                <button type="button" class="seg-btn" data-val="炖菜"><span class="rsb-name">🍲 炖菜</span><em class="rsb-n">14</em></button>
+                <button type="button" class="seg-btn" data-val="烧烤"><span class="rsb-name">🍢 烧烤</span><em class="rsb-n">15</em></button>
+                <button type="button" class="seg-btn" data-val="汤羹"><span class="rsb-name">🥣 汤羹</span><em class="rsb-n">13</em></button>
+                <button type="button" class="seg-btn" data-val="甜点"><span class="rsb-name">🍰 甜点</span><em class="rsb-n">24</em></button>
+                <button type="button" class="seg-btn" data-val="饮品"><span class="rsb-name">🧋 饮品</span><em class="rsb-n">27</em></button>
+                <button type="button" class="seg-btn" data-val="炸物"><span class="rsb-name">🍤 炸物</span><em class="rsb-n">6</em></button>
+                <button type="button" class="seg-btn" data-val="主食"><span class="rsb-name">🍚 主食</span><em class="rsb-n">36</em></button>
+                <button type="button" class="seg-btn" data-val="生日限定"><span class="rsb-name">🎂 生日限定</span><em class="rsb-n">4</em></button>
+                <button type="button" class="seg-btn" data-val="奇迹盛宴"><span class="rsb-name">🎉 奇迹盛宴</span><em class="rsb-n">8</em></button>
               </div>
             </div>
-            <div class="ctrl-row">
-              <span class="ctrl-label">✨ 品质与状态：</span>
-              <div class="seg-control seg-wrap" id="seg-recipe-quality">
+
+            <div class="rs-group tone-violet">
+              <div class="rs-group-title">📂 等级 / 系列</div>
+              <div class="seg-control rs-list" id="seg-recipe-level" role="group" aria-label="按等级或系列筛选">
+                <button type="button" class="seg-btn active" data-val="all"><span class="rsb-name">全部等级</span><em class="rsb-n">156</em></button>
+                <button type="button" class="seg-btn" data-val="simple"><span class="rsb-name">LV.1~4 简单</span><em class="rsb-n">44</em></button>
+                <button type="button" class="seg-btn" data-val="sign"><span class="rsb-name">LV.5~7 招牌</span><em class="rsb-n">43</em></button>
+                <button type="button" class="seg-btn" data-val="banquet"><span class="rsb-name">LV.8~9 宴客</span><em class="rsb-n">32</em></button>
+                <button type="button" class="seg-btn" data-val="secret"><span class="rsb-name">🔒 秘制菜</span><em class="rsb-n">20</em></button>
+                <button type="button" class="seg-btn" data-val="feast"><span class="rsb-name">🎉 奇迹盛宴</span><em class="rsb-n">8</em></button>
+                <button type="button" class="seg-btn" data-val="assorted"><span class="rsb-name">🍱 什锦系列</span><em class="rsb-n">9</em></button>
+              </div>
+            </div>
+
+            <div class="rs-group tone-amber">
+              <div class="rs-group-title">✨ 品质</div>
+              <div class="seg-control rs-chips" id="seg-recipe-quality" role="group" aria-label="按品质筛选">
                 <button type="button" class="seg-btn active" data-val="all">全部品质</button>
-                <button type="button" class="seg-btn" data-val="normal">普通</button>
-                <button type="button" class="seg-btn" data-val="purple">🟣 紫菜</button>
-                <button type="button" class="seg-btn" data-val="gold">🟡 金菜</button>
+                <button type="button" class="seg-btn" data-val="normal">普通 55</button>
+                <button type="button" class="seg-btn" data-val="purple">🟣 紫菜 63</button>
+                <button type="button" class="seg-btn" data-val="gold">🟡 金菜 38</button>
               </div>
-              <div class="seg-control seg-wrap" id="seg-recipe-status">
+            </div>
+
+            <div class="rs-group tone-emerald">
+              <div class="rs-group-title">📌 背包状态</div>
+              <div class="seg-control rs-chips" id="seg-recipe-status" role="group" aria-label="按背包状态筛选">
                 <button type="button" class="seg-btn active" data-val="all">全部状态</button>
                 <button type="button" class="seg-btn" data-val="ready">✅ 作物够做</button>
                 <button type="button" class="seg-btn" data-val="missing">⚠️ 缺作物</button>
                 <button type="button" class="seg-btn" data-val="pinned">⭐ 备菜清单</button>
               </div>
-              <label class="compact-input-wrap" style="padding:3px 9px">
-                <span>⚡ 特效</span>
-                <select id="sel-recipe-buff" class="clean-select">
-                  <option value="all">全部特效</option>
-                  <option value="大力播洒">大力播洒（浇水）</option>
-                  <option value="快速翻土">快速翻土（种地）</option>
-                  <option value="大力敲伐">大力敲伐（砍树挖矿）</option>
-                  <option value="钓鱼之力">钓鱼之力</option>
-                  <option value="轻盈潜行">轻盈潜行（捉虫赶海）</option>
-                  <option value="快乐传递">快乐传递</option>
+            </div>
+
+            <div class="rs-group tone-sky">
+              <div class="rs-group-title">⚡ 料理特效</div>
+              <label class="rs-select-wrap">
+                <select id="sel-recipe-buff" class="clean-select" aria-label="按料理特效筛选">
+                  <option value="all">全部特效（156）</option>
+                  <option value="大力播洒">大力播洒（浇水）· 23</option>
+                  <option value="快速翻土">快速翻土（种地）· 20</option>
+                  <option value="大力敲伐">大力敲伐（砍树挖矿）· 10</option>
+                  <option value="钓鱼之力">钓鱼之力 · 13</option>
+                  <option value="轻盈潜行">轻盈潜行（捉虫赶海）· 13</option>
+                  <option value="快乐传递">快乐传递 · 4</option>
                 </select>
               </label>
             </div>
-            <div id="recipe-tips-strip" class="crop-tips-strip" style="margin-bottom:0;margin-top:4px"></div>
           </div>
-        </div>
-      </section>
+
+          <details class="rs-tips">
+            <summary>🍳 烹饪要点速查 <span class="rs-tips-n" id="recipe-tips-count"></span></summary>
+            <div id="recipe-tips-strip" class="crop-tips-strip rs-tips-strip"></div>
+          </details>
+        </aside>
+
+        <section class="recipe-main">
+          <!-- A. 首屏搜索条（置顶） -->
+          <section class="section-card accent-coral recipe-hero-card">
+            <div class="recipe-hero-top">
+              <div class="recipe-search-wrap recipe-hero-search">
+                <input id="inp-recipe-search" type="text" class="recipe-search-input" placeholder="🔍 搜菜名 / 食材 / 友邻 / 特效（如：甜瓜、外婆菜饭、云果、翻土）" />
+                <button type="button" id="btn-clear-recipe-search" class="recipe-search-clear hidden" title="清空搜索">✕</button>
+              </div>
+              <div class="recipe-hero-side">
+                <span class="recipe-count-pill">命中 <strong id="recipe-count-badge">156</strong> 道</span>
+                <button type="button" id="btn-toggle-mobile-recipe-filters" class="btn btn-outline btn-sm mobile-only-filter-btn">🎛️ 更多筛选 ▾</button>
+              </div>
+            </div>
+          </section>
 
       <!-- B. 紧凑单行工具抽屉条（背包录入 & 缺料推荐种田默认收起） -->
       <section class="section-card accent-amber recipe-tools-dock" id="recipe-tools-dock">
         <div class="tools-dock-bar">
           <div class="tools-dock-info">
-            <span id="recipe-dock-summary" class="dock-summary-text">🎒 背包已录 0/16 种 · ⭐ 备菜 0 道</span>
-            <span id="bag-summary-pill" class="meta-pill hidden">已录 0/16 种</span>
+            <span id="recipe-dock-summary" class="dock-summary-text">🎒 背包已录 0/17 种 · ⭐ 备菜 0 道</span>
+            <span id="bag-summary-pill" class="meta-pill hidden">已录 0/17 种</span>
           </div>
           <div class="tools-dock-actions">
             <button type="button" id="btn-toggle-bag" class="btn btn-soft-amber btn-xs drawer-toggle-btn">🎒 录入背包库存 ▾</button>
@@ -511,8 +558,24 @@
         </div>
       </section>
 
+      <!-- B2. 奇迹盛宴量产速查（12-16 实测 · 默认收起） -->
+      <section class="section-card accent-violet miracle-card" id="miracle-feast-card">
+        <div class="tools-dock-bar">
+          <div class="tools-dock-info">
+            <h2 class="panel-title" style="margin:0;font-size:15px">🎉 奇迹盛宴量产速查 · 8 大菜系 × 最省料基底菜</h2>
+            <p class="panel-desc" style="margin:2px 0 0">想做哪道奇迹盛宴，就反复做对应「菜肴分类」的最省料基底菜（普通品质即可）。</p>
+          </div>
+          <div class="tools-dock-actions">
+            <button type="button" id="btn-toggle-miracle" class="btn btn-soft-violet btn-sm drawer-toggle-btn">展开量产方案 ▾</button>
+          </div>
+        </div>
+        <div id="miracle-body" class="drawer-body hidden" style="margin-top:12px"></div>
+      </section>
+
       <!-- C. 全 156 道菜谱结果卡片（首屏直达） -->
       <section id="recipes-grid" class="recipes-grid"></section>
+        </section>
+      </div>
     </main>
 
     <!-- ==================== TAB 4：全岛花圃总控台 ==================== -->
@@ -538,13 +601,27 @@
 
     <!-- ==================== TAB 5：友邻图鉴（获取 / 喜好 / 能力 / 送礼） ==================== -->
     <main id="tab-neighbors" class="container hidden">
-      <section class="section-card accent-sky">
-        <div class="panel-head">
-          <div>
+      <!-- 送礼决策中心：紧凑折叠条（要点 chips + 两个抽屉按钮），默认收起 -->
+      <section class="section-card accent-sky neighbor-center-card">
+        <div class="neighbor-center-head">
+          <div class="neighbor-center-lead">
             <h2 class="panel-title">💌 友邻图鉴 · 送礼决策中心</h2>
+            <div class="neighbor-quick-chips" aria-label="送礼要点速览">
+              <span class="qchip qchip-like">喜爱 +3 / +4</span>
+              <span class="qchip qchip-favor">好感 +2 / +3</span>
+              <span class="qchip qchip-hate">反感务必避开</span>
+              <span class="qchip">先闲聊再送礼</span>
+              <span class="qchip">礼物纸额外加好感</span>
+              <span class="qchip">家具只耗碎木 + 碎石</span>
+            </div>
+          </div>
+          <div class="neighbor-center-actions">
+            <button type="button" id="btn-toggle-rules" class="btn btn-soft-indigo btn-sm drawer-toggle-btn">📋 送礼规则 ▾</button>
+            <button type="button" id="btn-toggle-giftloop" class="btn btn-soft-amber btn-sm drawer-toggle-btn">🔁 家具互换循环 ▾</button>
           </div>
         </div>
-        <div id="neighbor-rules" class="neighbor-rules-grid"></div>
+        <div id="neighbor-rules" class="neighbor-rules-grid hidden"></div>
+        <div id="neighbor-giftloop-body" class="hidden"></div>
       </section>
 
       <!-- 顶部友邻头像栏：点击切换查看详情 -->
