@@ -886,7 +886,10 @@
       bar.className = hasOpt ? 'info-banner warn' : 'info-banner';
       const parts = [];
       if (isExactFlowerPatch) {
-        parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设（前片优先塞满高判定，余量成末片），共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
+        const splitDesc = state.optStyle === 'fusion'
+          ? '规整布局最优拆分，余量均匀摊分到各片'
+          : '前片优先塞满高判定，余量成末片';
+        parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设（${splitDesc}），共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {

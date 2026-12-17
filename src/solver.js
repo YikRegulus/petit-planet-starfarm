@@ -1350,6 +1350,95 @@ function solveZoneMultiPatch({ nA, nB, mode, patchR, patchC, customPatchCount = 
 }
 
 /**
+ * 融合择优（dongwanzhi 规整布局）专用多片拆分。
+ * 思路：保持站点原始规整阵型不动，只把总花数「均匀摊分」到 k 片——每片配比≈整体配比，
+ * 逐片交给站点求解；站点在花数落在其单片容量内时 0 丢花且保持规整。
+ * 从最小可行 k 向上搜索，找到第一个「所有片都不丢花」的方案即为最优拆分；
+ * 余量（摊分余数）自然分散到前几片，不会堆积成失衡的末片。
+ * 若用户指定片数 customPatchCount，则固定该片数摊分。
+ */
+function solveFusionMultiPatch({ nA, nB, mode, patchR, patchC, customPatchCount = null }) {
+  const dwz = getDwzSolver();
+  if (!dwz) return null;
+  const isSelf = mode === 'self';
+  const total = isSelf ? nA : (nA + nB);
+  if (total === 0 || (isSelf && nA < 2) || (!isSelf && (nA < 1 || nB < 1))) return null;
+
+  const minValid = isSelf ? 2 : 1;
+  const maxValid = isSelf ? Math.floor(nA / 2) : Math.min(nA, nB);
+  if (maxValid < minValid) return null;
+
+  // 按比例把 (nA,nB) 摊分到 k 片：第 i 片取 floor(x*(i+1)/k)-floor(x*i/k)，余数自然摊到各片
+  function spread(k) {
+    if (isSelf) {
+      const out = [];
+      for (let i = 0; i < k; i++) {
+        out.push(Math.floor(nA * (i + 1) / k) - Math.floor(nA * i / k));
+      }
+      return out.map(a => ({ a, b: 0 }));
+    }
+    const out = [];
+    for (let i = 0; i < k; i++) {
+      out.push({
+        a: Math.floor(nA * (i + 1) / k) - Math.floor(nA * i / k),
+        b: Math.floor(nB * (i + 1) / k) - Math.floor(nB * i / k),
+      });
+    }
+    return out;
+  }
+
+  // 求解一组拆分：逐片交站点，要求每片 0 丢花；返回 patches 或 null
+  function solveSpread(splits) {
+    const patches = [];
+    for (let i = 0; i < splits.length; i++) {
+      const sp = splits[i];
+      if (sp.a < minValid || (!isSelf && sp.b < 1)) return null;
+      const res = isSelf
+        ? dwz.solveSelf(sp.a, { maxR: patchR, maxC: patchC })
+        : dwz.solveCross(sp.a, sp.b, { maxR: patchR, maxC: patchC });
+      if (!res || !res.grid || !res.grid.length) return null;
+      // 单片丢花 => 该拆分方案不成立（换更大 k 重试）
+      if ((isSelf ? sp.a : sp.a + sp.b) > (isSelf ? res.usedA : res.usedA + res.usedB)) return null;
+      const ev = evaluateGrid(res.grid, mode);
+      patches.push({
+        patchIdx: i,
+        nA: isSelf ? sp.a : res.usedA,
+        nB: isSelf ? 0 : res.usedB,
+        grid: res.grid,
+        eval: ev,
+        tag: res.isIslandUpgrade ? 'dwz_island' : (isSelf ? 'dwz_self' : 'dwz_cross'),
+      });
+    }
+    return patches;
+  }
+
+  // 若用户指定片数，固定它；否则从最小片数向上搜索最小不丢花方案
+  let chosenK = null;
+  let chosenPatches = null;
+  if (customPatchCount && customPatchCount >= minValid && customPatchCount <= maxValid) {
+    const patches = solveSpread(spread(customPatchCount));
+    if (patches) { chosenK = customPatchCount; chosenPatches = patches; }
+  }
+  if (!chosenPatches) {
+    // 从最小可行片数向上搜索，取第一个「所有片都不丢花」的方案即为最优拆分：
+    // 铺的地块最少、余数已摊分到各片，且每片都保持站点规整布局。
+    for (let k = minValid; k <= maxValid; k++) {
+      const patches = solveSpread(spread(k));
+      if (patches) { chosenK = k; chosenPatches = patches; break; }
+    }
+  }
+  if (!chosenPatches) return null;
+
+  return {
+    patches: chosenPatches,
+    minPatches: chosenK,        // 默认即最优拆分（最少不丢花片数）
+    maxValidPatches: maxValid,  // 允许手动增加片数摊薄拥挤（底层会重新均匀摊分且保证不丢花）
+    numPatches: chosenPatches.length,
+    cap: Math.ceil(total / chosenK),
+  };
+}
+
+/**
  * 纯自由模式选中模板后，把模板阵型按配比均匀拆成约 50 株/片的独立花圃模板。
  * 每片都重新走 solveZone，保留模板奖励与相同的偏好模式；每片边界按空地独立计算判定。
  */
@@ -2281,20 +2370,36 @@ function planSpecies(species, rawCounts, options = {}) {
     const effR = (layoutMode === 'patch' && patchR && patchR >= 2) ? Math.floor(patchR) : null;
     const effC = (layoutMode === 'patch' && patchC && patchC >= 2) ? Math.floor(patchC) : null;
 
-    if (layoutMode === 'patch' && effR && effC && optStyle !== 'fusion') {
-      const mp = solveZoneMultiPatch({
-        nA,
-        nB,
-        mode: solveMode,
-        patchR: effR,
-        patchC: effC,
-        customPatchCount: customPatchCounts[r.id] || null,
-        optStyle,
-      });
+    if (layoutMode === 'patch' && effR && effC) {
+      // 规整防抢洞(fusion)：保留站点规整布局，均匀摊分到最小可行片数，余量再分配到各片
+      // 其余偏好：沿用原「前片塞满 + 末片余量」拆分
+      const mp = optStyle === 'fusion'
+        ? solveFusionMultiPatch({
+            nA,
+            nB,
+            mode: solveMode,
+            patchR: effR,
+            patchC: effC,
+            customPatchCount: customPatchCounts[r.id] || null,
+          })
+        : solveZoneMultiPatch({
+            nA,
+            nB,
+            mode: solveMode,
+            patchR: effR,
+            patchC: effC,
+            customPatchCount: customPatchCounts[r.id] || null,
+            optStyle,
+          });
       if (!mp || !mp.patches.length) continue;
       patches = mp.patches;
       minPatches = mp.minPatches;
       maxValidPatches = mp.maxValidPatches;
+      // fusion 逐片已按站点实际株数记账，重算总数（不再走后续自有 7:1 截断/剪枝）
+      if (optStyle === 'fusion') {
+        nA = patches.reduce((s, p) => s + p.nA, 0);
+        nB = patches.reduce((s, p) => s + p.nB, 0);
+      }
     } else {
       // 纯自由模式，或仅限定宽/仅限定高（另一维留空=不限），直接按单区最优求解！
       const solved = solveZone({
