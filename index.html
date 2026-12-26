@@ -61,7 +61,7 @@
               <span class="nav-tab-icon">🗺️</span>
               <span class="nav-tab-text">
                 <span class="nav-tab-title">全岛总控 <span id="island-active-badge" class="nav-badge">0</span></span>
-                <span class="nav-tab-sub">蓝10 · 紫8 · 金6 雷达</span>
+                <span class="nav-tab-sub">白10 · 蓝10 · 紫8 · 金6</span>
               </span>
             </button>
             <button type="button" class="nav-tab" data-tab="neighbors">
@@ -333,17 +333,13 @@
               <div class="ctrl-row">
                 <span class="ctrl-label">⚙️ 偏好：</span>
                 <div class="seg-control seg-wrap" id="seg-opt-style">
-                  <button type="button" class="seg-btn" data-val="max" title="追求理论绝对最高有向判定次数，同时优先采用高判定模板阵型">🔥 极限判定</button>
-                  <button type="button" class="seg-btn active" data-val="fusion" title="采用 dongwanzhi 岛式七包一升级 + 交替双排，7包1岛式隔离块判定优先且闷死/无搭档罚分，布局带隔断时自动切成独立花圃片；自交固定 2×K 双排长条">✨ 规整防抢洞</button>
+                  <button type="button" class="seg-btn active" data-val="balanced" title="纯 M1 理论天花板：连续菱形棋盘，100% 零同色干扰，不挑扫描顺序，稳定产率 60.5%~61.4%">💎 极限棋盘 (M1)</button>
+                  <button type="button" class="seg-btn" data-val="neat" title="省白花规整布局：异色优先单排 WBWB 连续交替条（1:1 省白花、0 同色干扰、直线好浇水），自交 2×K 双排长条">🌿 规整直线 (WBWB)</button>
+                  <button type="button" class="seg-btn" data-val="water2x3" title="纯方便 6 格水壶浇水：异色优先 4包2 独立 2×3 块（一壶浇满 1 块），不足 2:1 的余量拼成连续 WBWB 条，自交 2×K 双排长条">💧 省水 2×3 (4包2)</button>
                 </div>
               </div>
 
               <div class="ctrl-row">
-                <label id="wrap-mixhub-toggle" class="chip-check hidden" title="同一母本花（如白冰凌花）同时向多阶无串粉搭档（奶黄/橙/浅蓝）输出判定，同区混排大幅提升效率">
-                  <input id="chk-mixhub" type="checkbox" />
-                  <span>🔀 共用母本混排</span>
-                </label>
-
                 <label id="wrap-optional-toggle" class="chip-check hidden">
                   <input id="chk-optional" type="checkbox" />
                   <span>开启图鉴支线</span>
@@ -407,10 +403,7 @@
 
           <section class="toolbar-row">
             <div class="toolbar-left">
-              <label class="chip-check chip-check-white">
-                <input type="checkbox" id="chk-hole-heat" />
-                <span>🔥 显示空位抢洞热力</span>
-              </label>
+              <span class="panel-note">📐 M1 实证引擎：满浇单次有效率 <strong>61.4%</strong> · 纯净新色率 <strong>29.7%</strong> · 严禁 2/3 排 AABB</span>
             </div>
             <div class="water-pill">💧 找 4 位好友浇满水 · 每片阵型<strong>外围 1 圈</strong>均须留可出芽地面（草地 / 幼苗图标沙土路）</div>
           </section>
@@ -693,12 +686,12 @@
         </div>
         <div class="modal-body">
           <div class="rule-card">
-            <h4>🌸 鲜花杂交：单株判定与出芽规则</h4>
+            <h4>🌸 鲜花杂交：M1 配对双锁与共享上限</h4>
             <ul>
-              <li><strong>资格</strong>：当日浇水且非幼苗（花苞 / 盛开 / 摘后退苞）参与次日判定。</li>
-              <li><strong>外围出芽</strong>：阵型<strong>外围 1 圈</strong>须留可出芽地面，勿贴边铺死砖或放围栏。</li>
-              <li><strong>防闷死</strong>：8 邻域须有 ≥1 空地；全满即 0 次判定。1 稀配多用 <strong>七围一（14 次）</strong>，禁八围一（8 次）。</li>
-              <li><strong>每日上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>。原色复制占上限，次日及时铲走。</li>
+              <li><strong>配对机制（M1）</strong>：每株花随机选 1 株未锁定的同种邻花并<strong>立即锁定双方</strong>（无论配方无效或掷骰失败）。满 4 好友浇水有效配方成功率约 <strong>61.4%</strong>。</li>
+              <li><strong>纯 M1 三档推荐</strong>：追求稳吃上限用 <strong>连续菱形棋盘</strong>（1.5:1 白花，0 干扰，稳 <strong>60.5%~61.4%</strong>）；追求省花规整用 <strong>单排 WBWB 直线条</strong>（1:1 白花，0 干扰，直线好浇）；纯图 2×3 一壶一块浇水用 <strong>省水 2×3（4包2）</strong>（2:1 白花，产率约 <strong>54.9%</strong>）。<strong>严禁 2/3 排 AABB！</strong></li>
+              <li><strong>外围出芽</strong>：阵型<strong>外围 1 圈</strong>须留可出芽地面（草地/幼苗图标沙土路），正交空位优先落芽。</li>
+              <li><strong>全岛共享每日上限</strong>：<strong>白 10 / 蓝 10 / 紫 8 / 金 6</strong>。<strong>新色与复制按实际子代品质合并计数</strong>，满额直接取消不出苗。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">
@@ -729,8 +722,6 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
-  <script defer src="src/dwz_presets.js"></script>
-  <script defer src="src/dwz_solver.js"></script>
   <script defer src="src/solver.js"></script>
   <script defer src="src/crop_solver.js"></script>
   <script defer src="src/app.js"></script>

@@ -38,11 +38,9 @@
     flowerPatchR: 3,
     flowerPatchC: 6,
     customPatchCounts: {},         // `${speciesId}:${recipeId}` -> number
-    optStyle: 'fusion',            // 'max' | 'fusion'（neat 已被 fusion 取代，仅作旧存档兼容）
+    optStyle: 'balanced',          // 'balanced' | 'neat' | 'water2x3'（纯 M1 引擎三档）
     includeOptional: false,
     strictAntiLeak: false,
-    mixSharedHub: false,
-    showHoleHeat: false,
 
     // 鲜花分片交互状态（key = `${speciesId}:${recipeId}:${patchIdx}`）
     currentPlan: null,
@@ -225,8 +223,6 @@
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
       strictAntiLeak: state.strictAntiLeak,
-      mixSharedHub: state.mixSharedHub,
-      showHoleHeat: state.showHoleHeat,
       islandView: state.islandView,
       cropGoal: state.cropGoal,
       cropMaxPlots: state.cropMaxPlots,
@@ -274,7 +270,7 @@
       const keys = [
         'activeTab', 'speciesId', 'countsBySpecies', 'activeSpeciesMap',
         'flowerLayoutMode', 'flowerPatchR', 'flowerPatchC', 'customPatchCounts',
-        'optStyle', 'includeOptional', 'strictAntiLeak', 'mixSharedHub', 'showHoleHeat', 'islandView',
+        'optStyle', 'includeOptional', 'strictAntiLeak', 'islandView',
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
@@ -283,8 +279,10 @@
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
       }
-      // 旧存档兼容：规整防抢洞(neat)已由融合择优(fusion)取代，迁移旧值避免界面无选中项
-      if (state.optStyle === 'neat') state.optStyle = 'fusion';
+      // 旧存档兼容：fusion -> balanced；compact/max -> water2x3；非法值回落 balanced
+      if (state.optStyle === 'fusion') state.optStyle = 'balanced';
+      else if (state.optStyle === 'compact' || state.optStyle === 'max') state.optStyle = 'water2x3';
+      else if (state.optStyle !== 'balanced' && state.optStyle !== 'neat' && state.optStyle !== 'water2x3') state.optStyle = 'balanced';
     } catch (_) {}
   }
 
@@ -540,13 +538,13 @@
       const total = speciesTotalFlowers(sp);
       const layoutShort = state.flowerLayoutMode === 'patch' ? formatDimPair(state.flowerPatchC, state.flowerPatchR) : '纯自由';
       const islandTxt = sp.id === 'custom' ? '自由计算' : (isSpeciesActiveOnIsland(sp) ? '在种中' : '已封地');
-      const rolls = state.currentPlan
-        ? state.currentPlan.zones.reduce((s, z) => s + z.patches.reduce((ps, p) => ps + getPatchDisplayed(sp, z, p).ev.totalRolls, 0), 0)
+      const expC = state.currentPlan
+        ? state.currentPlan.zones.reduce((s, z) => s + z.patches.reduce((ps, p) => ps + getPatchDisplayed(sp, z, p).ev.expectedChildren, 0), 0)
         : 0;
       if (flwSum) {
-        flwSum.innerHTML = `<span class="mwb-title">${sp.icon} ${sp.name} · ${total} 株</span><span class="mwb-meta">${layoutShort} · ${rolls} 次判定 · ${islandTxt}</span>`;
+        flwSum.innerHTML = `<span class="mwb-title">${sp.icon} ${sp.name} · ${total} 株</span><span class="mwb-meta">${layoutShort} · 期望 ${expC.toFixed(1)} 芽 · ${islandTxt}</span>`;
       }
-      if (flwFoot) flwFoot.textContent = `${sp.name} · ${total}株 · ${rolls}次`;
+      if (flwFoot) flwFoot.textContent = `${sp.name} · ${total}株 · ~${expC.toFixed(1)}芽`;
     }
 
     // 2. 农田摘要条 + 抽屉底栏
@@ -850,22 +848,10 @@
     syncFlowerPresetButtons();
 
     document.querySelectorAll('#seg-opt-style .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.optStyle));
-    const hasSharedCrossHub = (() => {
-      const freq = {};
-      for (const r of sp.recipes) {
-        if (r.mode === 'self') continue;
-        freq[r.a] = (freq[r.a] || 0) + 1;
-        freq[r.b] = (freq[r.b] || 0) + 1;
-      }
-      return Object.values(freq).some(c => c >= 2);
-    })();
-    document.getElementById('wrap-mixhub-toggle').classList.toggle('hidden', !hasSharedCrossHub);
-    document.getElementById('chk-mixhub').checked = state.mixSharedHub;
     document.getElementById('wrap-optional-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.optional));
     document.getElementById('chk-optional').checked = state.includeOptional;
     document.getElementById('wrap-antileak-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.selfLeakOf));
     document.getElementById('chk-antileak').checked = state.strictAntiLeak;
-    document.getElementById('chk-hole-heat').checked = state.showHoleHeat;
   }
 
   function syncFlowerPresetButtons() {
@@ -899,7 +885,7 @@
     const isManual = !!state.manualGrids[pk];
     let grid = isManual ? state.manualGrids[pk] : p.grid;
     if (!isManual && state.patchRotations[pk]) grid = rotateGrid90(grid);
-    const ev = z.isHubMix ? evaluateMixedGrid(grid, z.partners) : evaluateGrid(grid, z.mode);
+    const ev = evaluateGrid(grid, z.mode);
     return { pk, grid, ev, isManual };
   }
 
@@ -912,10 +898,6 @@
       const k = `${sp.id}:${r.id}`;
       if (state.customPatchCounts[k]) perRecipePatchCounts[r.id] = state.customPatchCounts[k];
     }
-    for (const f of sp.flowers) {
-      const mk = `${sp.id}:hub_mix_${f.id}`;
-      if (state.customPatchCounts[mk]) perRecipePatchCounts[`hub_mix_${f.id}`] = state.customPatchCounts[mk];
-    }
 
     const plan = planSpecies(sp, counts, {
       layoutMode: state.flowerLayoutMode,
@@ -925,7 +907,6 @@
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
       strictAntiLeak: state.strictAntiLeak,
-      mixSharedHub: state.mixSharedHub,
     });
 
     state.currentPlan = plan;
@@ -936,21 +917,23 @@
   }
 
   function renderFlowerSummaryAndZones(sp, plan) {
-    let realTotalRolls = 0;
+    let realExpChildren = 0;
+    let realExpNew = 0;
+    let realInvalid = 0;
     let totalPatchCount = 0;
     for (const z of plan.zones) {
       for (const p of z.patches) {
-        realTotalRolls += getPatchDisplayed(sp, z, p).ev.totalRolls;
+        const ev = getPatchDisplayed(sp, z, p).ev;
+        realExpChildren += ev.expectedChildren;
+        realExpNew += ev.expectedNew;
+        realInvalid += ev.invalidEdges;
         totalPatchCount++;
       }
     }
-    const hasAutoSplit = plan.zones.some(z => z.autoSplit);
 
     const sharedFlower = sp.flowers.find(f => f.role === 'shared') || sp.flowers[0];
     const sharedUsed = plan.used[sharedFlower.id] || 0;
     const sharedTotal = plan.counts[sharedFlower.id] || 0;
-    const totalUsedFlowers = Object.values(plan.used).reduce((a, b) => a + b, 0);
-    const avgRolls = totalUsedFlowers > 0 ? (realTotalRolls / totalUsedFlowers).toFixed(2) : '0.00';
     const topGoal = plan.zones.length > 0
       ? `${plan.zones[0].recipe.outName}（${TIER_META[plan.zones[0].recipe.outTier].short}）`
       : '暂无有效分区';
@@ -959,12 +942,12 @@
     const flwDimText = formatDimPair(state.flowerPatchC, state.flowerPatchR);
     document.getElementById('flower-kpi-row').innerHTML = `
       <div class="kpi-card c-rose">
-        <span class="kpi-label">有效判定</span>
-        <span class="kpi-val rose">${realTotalRolls} 次<span class="kpi-sub">均${avgRolls}</span></span>
+        <span class="kpi-label">日均期望产出</span>
+        <span class="kpi-val rose">${realExpChildren.toFixed(1)} 芽<span class="kpi-sub">新色~${realExpNew.toFixed(1)}</span></span>
       </div>
       <div class="kpi-card c-emerald">
         <span class="kpi-label">排阵分区</span>
-        <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : (hasAutoSplit ? `${totalPatchCount} 片 (模板自动分片)` : `${plan.zones.length} 个区`)}</span>
+        <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : `${plan.zones.length} 个区`}</span>
       </div>
       <div class="kpi-card c-sky">
         <span class="kpi-label">${sharedFlower.name}</span>
@@ -982,27 +965,25 @@
     } else {
       const remParts = sp.flowers.filter(f => (plan.remaining[f.id] || 0) > 0).map(f => `${f.name} 结余 ${plan.remaining[f.id]} 朵`);
       const hasOpt = plan.zones.some(z => z.recipe.optional);
-      bar.className = hasOpt ? 'info-banner warn' : 'info-banner';
+      bar.className = (hasOpt || realInvalid > 0) ? 'info-banner warn' : 'info-banner';
       const parts = [];
       if (isExactFlowerPatch) {
-        const splitDesc = state.optStyle === 'fusion'
-          ? '规整布局最优拆分，余量均匀摊分到各片'
-          : '前片优先塞满高判定，余量成末片';
-        parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设（${splitDesc}），共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
+        parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设，共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        parts.push(`当前为 <strong>纯自由最大期望</strong> 模式，共 ${plan.zones.length} 个花区${hasAutoSplit ? `，模板自动拆为 <strong>${totalPatchCount} 片</strong>独立花圃` : ''}`);
+        const styleLabel = state.optStyle === 'water2x3' ? '省水 2×3 (4包2)' : (state.optStyle === 'neat' ? '规整直线 (WBWB)' : '极限棋盘 (M1)');
+        parts.push(`当前为 <strong>${styleLabel}</strong> 模式，共 ${plan.zones.length} 个花区`);
       }
-      if (plan.mixSharedHub) parts.push('🔀 <strong>已启用共用母本混排</strong>（同排母本同时服务多阶无串粉搭档，取消勾选可对比拆区）');
+      parts.push(realInvalid === 0 ? '✅ 0 同色干扰' : `⚠️ 存在 <strong>${realInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
       parts.push(remParts.length ? `未用结余：${remParts.join('、')}` : '全部输入花株已 100% 用完');
       if (hasOpt) parts.push('<strong>⚠ 已开启图鉴支线，出花后请撤掉防抢每日 10 蓝上限</strong>');
-      bar.innerHTML = `${hasOpt ? '⚠️' : '✅'} ${parts.join(' ｜ ')}`;
+      bar.innerHTML = `${(hasOpt || realInvalid > 0) ? '⚠️' : '✅'} ${parts.join(' ｜ ')}`;
     }
 
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
-      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>支持「纯自由最大期望」与「按单片花圃（如多片 6×3）自动拆片」</p></div>`;
+      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成 M1 最优排阵</h3><p>支持「极限棋盘 (M1)」、「规整直线 (WBWB)」与「省水 2×3 (4包2)」三档</p></div>`;
       updateMobileSummaryBars();
       return;
     }
@@ -1011,14 +992,13 @@
       const r = z.recipe;
       const tier = TIER_META[r.outTier];
       const isSelf = z.mode === 'self';
-      const zoneRolls = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.totalRolls, 0);
+      const zoneExpC = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.expectedChildren, 0);
+      const zoneExpN = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.expectedNew, 0);
       const zoneBuried = z.patches.reduce((s, p) => s + getPatchDisplayed(sp, z, p).ev.buried, 0);
 
-      const titleText = z.isHubMix
-        ? `${z.nH} 朵${z.hubFlower.short}（共用母本）+ ${z.partners.map(pm => `${pm.count} 朵${pm.flower.short}`).join(' + ')} → 混排冲「${r.outName}」`
-        : (isSelf
-          ? `${z.nA} 朵${z.flowerA.short}（纯自交）→ 冲「${r.outName}」`
-          : `${z.nA} 朵${z.flowerA.short} + ${z.nB} 朵${z.flowerB.short} → 冲「${r.outName}」`);
+      const titleText = isSelf
+        ? `${z.nA} 朵${z.flowerA.short}（纯自交）→ 冲「${r.outName}」`
+        : `${z.nA} 朵${z.flowerA.short} + ${z.nB} 朵${z.flowerB.short} → 冲「${r.outName}」`;
 
       // 仅当宽高均指定时提供「手动调拆片数 −/+」控件
       const patchCtrlHtml = isExactFlowerPatch ? `
@@ -1041,22 +1021,15 @@
         if (z.hasLeakRisk) {
           leakPill = ev.selfLeakRolls === 0
             ? `<span class="meta-pill leak-safe">🛡️ 0 串粉</span>`
-            : `<span class="meta-pill leak-warn">⚡ 顺带自交 ${r.selfLeakOut}：${ev.selfLeakRolls} 次</span>`;
+            : `<span class="meta-pill leak-warn">⚡ 顺带自交 ${r.selfLeakOut}：${ev.selfLeakRolls} 边</span>`;
         }
+        const invalidPill = ev.invalidEdges > 0
+          ? `<span class="meta-pill leak-warn">⚠ 同色干扰 ${ev.invalidEdges} 处</span>`
+          : `<span class="meta-pill leak-safe">✓ 纯净度 ${ev.avgPurity}%</span>`;
 
-        const pTitle = z.isHubMix
-          ? (() => {
-            const breakdown = z.partners.map((pm, k) => {
-              const outShort = pm.recipe.outName.replace(sp.name, '') || pm.recipe.outName;
-              return `${outShort}${ev.rollsByPartner[k] || 0}次`;
-            }).join(' + ');
-            return z.patches.length > 1
-              ? `第 ${pi + 1} 片：${p.nH}朵${z.hubFlower.short}混排 ｜ ${breakdown}`
-              : `占地 ${ev.H}×${ev.W} ｜ ${breakdown}`;
-          })()
-          : (z.patches.length > 1
-            ? `第 ${pi + 1} 片${pi === z.patches.length - 1 && p.nA + p.nB < z.patches[0].nA + z.patches[0].nB ? '（余量末片）' : ''}：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
-            : `占地 ${ev.H}×${ev.W} ｜ ${isSelf ? `${ev.edges} 条边` : `${z.flowerA.short}${ev.rollsA} + ${z.flowerB.short}${ev.rollsB}`}`);
+        const pTitle = z.patches.length > 1
+          ? `第 ${pi + 1} 片：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
+          : `占地 ${ev.H}×${ev.W} ｜ 稀缺产率 ${(ev.perRare * 100).toFixed(1)}%`;
 
         const colHeads = `<tr><th></th>${Array.from({ length: ev.W }, (_, c) => `<th class="grid-col-head">${colLabel(c)}</th>`).join('')}</tr>`;
         const bodyRows = grid.map((row, rIdx) => {
@@ -1067,28 +1040,25 @@
             const inRange = !isEdit && sel && Math.abs(sel.r - rIdx) <= 1 && Math.abs(sel.c - cIdx) <= 1 && !isSel;
             let isPartner = false;
             if (inRange && sel && grid[sel.r][sel.c] && cell) {
-              if (z.isHubMix) {
-                const sv = grid[sel.r][sel.c];
-                isPartner = (sv === 'H' && cell !== 'H') || (sv !== 'H' && cell === 'H');
-              } else {
-                isPartner = isSelf ? (cell === 'A') : (cell !== grid[sel.r][sel.c]);
-              }
+              isPartner = isSelf ? (cell === 'A') : (cell !== grid[sel.r][sel.c]);
             }
             if (!cell) {
-              const load = ev.holeLoad[rIdx][cIdx];
-              const hot = state.showHoleHeat && load >= 5;
-              return `<td><div class="flower-cell empty ${hot ? 'hot-hole' : ''} ${isSel ? 'selected' : ''} ${isPicked ? 'swap-picked' : ''} ${inRange ? 'in-range' : ''}" data-pk="${pk}" data-r="${rIdx}" data-c="${cIdx}">·${state.showHoleHeat && load > 0 ? `<span class="hole-load-tag">${load}花</span>` : ''}</div></td>`;
+              return `<td><div class="flower-cell empty ${isSel ? 'selected' : ''} ${isPicked ? 'swap-picked' : ''} ${inRange ? 'in-range' : ''}" data-pk="${pk}" data-r="${rIdx}" data-c="${cIdx}">·</div></td>`;
             }
             const f = resolveZoneFlower(z, cell);
             const pal = COLOR_HEX[f.color] || COLOR_HEX.white;
-            const rolls = ev.cellRolls[rIdx][cIdx];
             const buried = ev.cellBuried[rIdx][cIdx];
+            const validN = ev.cellValid[rIdx][cIdx];
+            const invalidN = ev.cellInvalid[rIdx][cIdx];
+            const pur = ev.cellPurity[rIdx][cIdx];
+            const badgeText = buried ? '闷' : (validN + invalidN === 0 ? '孤' : (invalidN === 0 ? '✓' : String(pur)));
+            const badgeWarn = buried || invalidN > 0;
             return `
               <td>
                 <div class="flower-cell ${buried ? 'buried' : ''} ${isSel ? 'selected' : ''} ${isPicked ? 'swap-picked' : ''} ${inRange ? (isPartner ? 'in-range-partner' : 'in-range') : ''}"
                      style="background:${pal.cellBg};border-color:${pal.cellBorder}" data-pk="${pk}" data-r="${rIdx}" data-c="${cIdx}">
                   ${flowerSVG(f.color, 28)}
-                  <span class="cell-badge ${buried ? 'buried-badge' : ''}" style="background:${pal.badge}">${buried ? '闷' : rolls}</span>
+                  <span class="cell-badge ${badgeWarn ? 'buried-badge' : ''}" style="background:${badgeWarn ? '#D63A49' : pal.badge}">${badgeText}</span>
                 </div>
               </td>`;
           }).join('');
@@ -1109,7 +1079,8 @@
               <div class="patch-subtitle">
                 <span>${pTitle}</span>
                 <span class="meta-pill">占地 ${ev.H}×${ev.W}</span>
-                <span class="meta-pill rolls-${r.outTier}">${ev.totalRolls} 次判定</span>
+                <span class="meta-pill rolls-${r.outTier}">期望 ${ev.expectedChildren.toFixed(1)} 芽（新色 ${ev.expectedNew.toFixed(1)}）</span>
+                ${invalidPill}
                 ${isManual ? '<span class="meta-pill edited">✋ 已手动微调</span>' : ''}
                 ${leakPill}
               </div>
@@ -1129,7 +1100,7 @@
             <div class="grid-scroll-wrap" tabindex="0" role="region" aria-label="花圃排阵蓝图网格">
               <div class="grid-scroll-inner">
                 <div class="grid-outer-frame">
-                  <span class="outer-ring-tag">🌱 四周虚线外围请预留 1 格可出芽地面（草地 / 幼苗图标沙土路，新花会直接刷在外围）</span>
+                  <span class="outer-ring-tag">🌱 四周虚线外围请预留 1 格可出芽地面（草地 / 幼苗图标沙土路，正交空位优先落芽）</span>
                   <table class="grid-table">
                     <thead>${colHeads}</thead>
                     <tbody>${bodyRows}</tbody>
@@ -1150,11 +1121,11 @@
             </div>
             <div class="zone-pills">
               <span class="meta-pill">${z.patches.length} 片</span>
-              <span class="meta-pill rolls-${r.outTier}">合计 ${zoneRolls} 次判定</span>
+              <span class="meta-pill rolls-${r.outTier}">合计期望 ${zoneExpC.toFixed(1)} 芽（新色 ${zoneExpN.toFixed(1)}）</span>
             </div>
           </div>
           <div class="zone-subbar">
-            <span>${r.warn ? `⚠️ ${r.warn}` : `💡 ${r.note || '独立纯净花区'}`}${z.trimmedInfo ? ` ｜ 🎯 <strong>${z.trimmedInfo}</strong>` : ''}${z.autoSplit ? ' ｜ 🧩 模板自动分片，片间按独立花圃计算' : ''}${zoneBuried > 0 ? ` ｜ <strong style="color:var(--danger)">⚠ 有 ${zoneBuried} 株闷死</strong>` : ' ｜ ✅ 0 株闷死'}</span>
+            <span>${r.warn ? `⚠️ ${r.warn}` : `💡 ${r.note || '独立纯净花区'}`}${z.trimmedInfo ? ` ｜ 🎯 <strong>${z.trimmedInfo}</strong>` : ''}${zoneBuried > 0 ? ` ｜ <strong style="color:var(--danger)">⚠ 有 ${zoneBuried} 株闷死</strong>` : ' ｜ ✅ 0 株闷死'}</span>
             ${patchCtrlHtml}
           </div>
           <div class="patches-wrap">${patchesHtml}</div>
@@ -1240,23 +1211,26 @@
 
   function buildFlowerInspector(z, grid, ev, sel, isEdit, picked) {
     if (isEdit) {
-      if (!picked) return '✋ <strong>手动挪花模式</strong>：点任意一格抓起，再点目标格立即互换/挪动，实时重算每格判定数';
+      if (!picked) return '✋ <strong>手动挪花模式</strong>：点任意一格抓起，再点目标格立即互换/挪动，实时重算 M1 期望与干扰';
       const coord = `${colLabel(picked.c)}${picked.r + 1}`;
       const pv = grid[picked.r][picked.c];
       const pf = resolveZoneFlower(z, pv);
       return `✋ 已抓起 <strong>${coord}（${pf ? pf.name : '空位'}）</strong> → 点目标格互换（再点自身取消）`;
     }
-    if (!sel) return '👆 点任意花朵看<strong>九宫格判定范围</strong>；点空位看<strong>抢洞热力</strong>；点左侧行号<strong>逐行打勾</strong>';
+    if (!sel) return '👆 点任意花朵看<strong>有效邻花纯净度</strong>；角标 <code>✓</code>=零干扰、数字=纯净度%、<code>闷</code>=无空位；点行号<strong>逐行打勾</strong>';
     const { r, c } = sel;
     const coord = `${colLabel(c)}${r + 1}`;
     const v = grid[r][c];
     if (!v) {
-      const load = ev.holeLoad[r][c];
-      return `📍 空位 <strong>${coord}</strong>：周围 <strong>${load} 株</strong>花可能向此出芽${load >= 5 ? '（🔥 较热门空位，次日及时铲新芽！）' : '（空位宽裕）'}`;
+      const adj = ev.cellAdjacent[r][c];
+      return `📍 空位 <strong>${coord}</strong>：周围相邻 <strong>${adj} 株</strong>花，可作为新花苞落点（正交空位优先）`;
     }
     const f = resolveZoneFlower(z, v);
-    if (ev.cellBuried[r][c]) return `⚠️ <strong>${coord} · ${f.name}</strong>：周围 8 格全满（<strong>0 空地闷死</strong>），判定 <strong>0 次</strong>！请用「✋ 挪花」腾出空位。`;
-    return `🌸 <strong>${coord} · ${f.name}</strong>：向外判定 <strong>${ev.cellRolls[r][c]} 次</strong>（橙框为合法邻花）｜ 周围可用空地 <strong>${ev.cellEmpties[r][c]} 格</strong>`;
+    if (ev.cellBuried[r][c]) return `⚠️ <strong>${coord} · ${f.name}</strong>：周围 8 格全满（<strong>0 空地闷死</strong>），无法出芽！请用「✋ 挪花」腾出空位。`;
+    const validN = ev.cellValid[r][c];
+    const invalidN = ev.cellInvalid[r][c];
+    const pur = ev.cellPurity[r][c];
+    return `🌸 <strong>${coord} · ${f.name}</strong>：有效邻花占比 <strong>${pur}%</strong>（${validN} 有效 / ${invalidN} 同色干扰）｜ 周围可用空地 <strong>${ev.cellEmpties[r][c]} 格</strong>`;
   }
 
   // ==================== TAB 2：全岛花圃总控台（全 13 花种直接填数 + 双向同步） ====================
@@ -1265,7 +1239,7 @@
     const cnt = getSpeciesCounts(sp);
     const totalFlowers = Object.values(cnt).reduce((a, b) => a + (b || 0), 0);
     if (totalFlowers === 0) {
-      return { totalFlowers: 0, totalRolls: 0, rollsByTier: { B: 0, A: 0, S: 0 }, flowersByTier: { B: 0, A: 0, S: 0 }, zoneCount: 0 };
+      return { totalFlowers: 0, expectedChildren: 0, expectedNew: 0, expectedByTier: { C: 0, B: 0, A: 0, S: 0 }, zoneCount: 0 };
     }
     const plan = planSpecies(sp, cnt, {
       layoutMode: state.flowerLayoutMode,
@@ -1274,77 +1248,72 @@
       optStyle: state.optStyle,
       includeOptional: sp.flowers.some(f => f.role === 'optional' && (cnt[f.id] || 0) > 0),
       strictAntiLeak: state.strictAntiLeak,
-      mixSharedHub: state.mixSharedHub,
     });
-    const rollsByTier = { B: 0, A: 0, S: 0 };
-    let totalRolls = 0;
+    const expectedByTier = { C: 0, B: 0, A: 0, S: 0 };
+    let expectedChildren = 0, expectedNew = 0;
     for (const z of plan.zones) {
       for (const p of z.patches) {
         const ev = getPatchDisplayed(sp, z, p).ev;
-        totalRolls += ev.totalRolls;
-        if (z.isHubMix && ev.rollsByTier) {
-          rollsByTier.B += ev.rollsByTier.B || 0;
-          rollsByTier.A += ev.rollsByTier.A || 0;
-          rollsByTier.S += ev.rollsByTier.S || 0;
-        } else {
-          rollsByTier[z.recipe.outTier] += ev.totalRolls;
-        }
+        expectedChildren += ev.expectedChildren;
+        expectedNew += ev.expectedNew;
+        expectedByTier[z.recipe.outTier] += ev.expectedNew;
+        expectedByTier[z.flowerA.tier] += ev.expectedCopyA;
+        if (z.mode !== 'self') expectedByTier[z.flowerB.tier] += ev.expectedCopyB;
       }
     }
     return {
       totalFlowers,
-      totalRolls,
-      rollsByTier,
-      flowersByTier: plan.flowersByTier,
+      expectedChildren,
+      expectedNew,
+      expectedByTier,
       zoneCount: plan.zones.length,
     };
   }
 
   function renderIslandCapsOnly() {
     const allReal = FLOWER_SPECIES.filter(s => s.id !== 'custom');
-    const sumRolls = { B: 0, A: 0, S: 0 };
-    const sumFlowers = { B: 0, A: 0, S: 0 };
+    const sumTier = { C: 0, B: 0, A: 0, S: 0 };
     let hasPlanetBlue = false, hasGoldBlue = false;
 
     for (const sp of allReal) {
       const info = computeSpeciesSummaryForIsland(sp);
-      // 同步刷新卡片底部实时判定数
       const footStat = document.querySelector(`[data-island-stat="${sp.id}"]`);
       if (footStat) {
-        footStat.innerHTML = info.totalRolls > 0
-          ? `<strong>${info.totalRolls} 次判定</strong>（蓝${info.rollsByTier.B} / 紫${info.rollsByTier.A} / 金${info.rollsByTier.S}）`
+        footStat.innerHTML = info.expectedChildren > 0
+          ? `<strong>期望 ${info.expectedChildren.toFixed(1)} 芽</strong>（白${info.expectedByTier.C.toFixed(1)} / 蓝${info.expectedByTier.B.toFixed(1)} / 紫${info.expectedByTier.A.toFixed(1)} / 金${info.expectedByTier.S.toFixed(1)}）`
           : `暂无有效配对（已填 ${info.totalFlowers} 株）`;
       }
       if (!isSpeciesActiveOnIsland(sp) || info.totalFlowers === 0) continue;
-      sumRolls.B += info.rollsByTier.B;
-      sumRolls.A += info.rollsByTier.A;
-      sumRolls.S += info.rollsByTier.S;
-      sumFlowers.B += info.flowersByTier.B || 0;
-      sumFlowers.A += info.flowersByTier.A || 0;
-      sumFlowers.S += info.flowersByTier.S || 0;
-      if (sp.category === 'planet' && info.rollsByTier.B > 0) hasPlanetBlue = true;
-      if (sp.category === 'gold' && info.rollsByTier.B > 0) hasGoldBlue = true;
+      for (const t of ['C', 'B', 'A', 'S']) sumTier[t] += info.expectedByTier[t] || 0;
+      if (sp.category === 'planet' && info.expectedByTier.B > 0.05) hasPlanetBlue = true;
+      if (sp.category === 'gold' && info.expectedByTier.B > 0.05) hasGoldBlue = true;
     }
 
-    const bluePct = Math.min(100, Math.round((sumFlowers.B / 220) * 100));
-    const purplePct = Math.min(100, Math.round((sumRolls.A / 480) * 100));
-    const goldPct = Math.min(100, Math.round((sumRolls.S / 220) * 100));
+    const whitePct = Math.min(100, Math.round((sumTier.C / 10) * 100));
+    const bluePct = Math.min(100, Math.round((sumTier.B / 10) * 100));
+    const purplePct = Math.min(100, Math.round((sumTier.A / 8) * 100));
+    const goldPct = Math.min(100, Math.round((sumTier.S / 6) * 100));
 
     document.getElementById('island-cap-cards').innerHTML = `
+      <div class="cap-card">
+        <div class="cap-card-top"><span>⚪ 白品上限 10/日</span><span>~${sumTier.C.toFixed(1)} / 10 芽</span></div>
+        <div class="cap-track"><div class="cap-fill" style="width:${whitePct}%;background:#8C857B"></div></div>
+        <div class="cap-sub">基础亲本复制共享 10/日（占 ${whitePct}%）</div>
+      </div>
       <div class="cap-card cap-B">
-        <div class="cap-card-top"><span style="color:var(--sky)">🔵 蓝品上限 10/日</span><span>${sumRolls.B} 次 · ${sumFlowers.B} 株</span></div>
+        <div class="cap-card-top"><span style="color:var(--sky)">🔵 蓝品上限 10/日</span><span>~${sumTier.B.toFixed(1)} / 10 芽</span></div>
         <div class="cap-track"><div class="cap-fill" style="width:${bluePct}%;background:var(--sky)"></div></div>
-        <div class="cap-sub">满 4 好友参考 ~220 株吃满（当前约 ${bluePct}%）</div>
+        <div class="cap-sub">新色+复制合并计入（占 ${bluePct}%）</div>
       </div>
       <div class="cap-card cap-A">
-        <div class="cap-card-top"><span style="color:var(--violet)">🟣 紫品上限 8/日</span><span>${sumRolls.A} 次 · ${sumFlowers.A} 株</span></div>
+        <div class="cap-card-top"><span style="color:var(--violet)">🟣 紫品上限 8/日</span><span>~${sumTier.A.toFixed(1)} / 8 芽</span></div>
         <div class="cap-track"><div class="cap-fill" style="width:${purplePct}%;background:var(--violet)"></div></div>
-        <div class="cap-sub">与蓝品上限完全独立，星球紫花可放心全开！</div>
+        <div class="cap-sub">新色+复制合并计入（占 ${purplePct}%）</div>
       </div>
       <div class="cap-card cap-S">
-        <div class="cap-card-top"><span style="color:var(--amber)">🟡 金品上限 6/日</span><span>${sumRolls.S} 次 · ${sumFlowers.S} 株</span></div>
+        <div class="cap-card-top"><span style="color:var(--amber)">🟡 金品上限 6/日</span><span>~${sumTier.S.toFixed(1)} / 6 芽</span></div>
         <div class="cap-track"><div class="cap-fill" style="width:${goldPct}%;background:var(--amber)"></div></div>
-        <div class="cap-sub">最高优先！全岛白花与浇水优先倾斜此处</div>
+        <div class="cap-sub">最高优先！满额直接取消（占 ${goldPct}%）</div>
       </div>`;
 
     const conflictEl = document.getElementById('island-conflict-banner');
@@ -1400,7 +1369,7 @@
         </div>
 
         <div class="island-sp-foot">
-          <span data-island-stat="${sp.id}">${info.totalRolls > 0 ? `<strong>${info.totalRolls} 次判定</strong>（蓝${info.rollsByTier.B} / 紫${info.rollsByTier.A} / 金${info.rollsByTier.S}）` : `暂无有效配对（已填 ${info.totalFlowers} 株）`}</span>
+          <span data-island-stat="${sp.id}">${info.expectedChildren > 0 ? `<strong>期望 ${info.expectedChildren.toFixed(1)} 芽</strong>（白${info.expectedByTier.C.toFixed(1)} / 蓝${info.expectedByTier.B.toFixed(1)} / 紫${info.expectedByTier.A.toFixed(1)} / 金${info.expectedByTier.S.toFixed(1)}）` : `暂无有效配对（已填 ${info.totalFlowers} 株）`}</span>
           <button class="btn btn-soft-violet btn-xs" data-isl-jump="${sp.id}">查看排阵详情 →</button>
         </div>
       </div>`;
@@ -2677,7 +2646,8 @@
     });
 
     const scale = 2, cellSize = 52, gap = 6, padX = 36, headerH = 98, cardHeadH = 56, cardPad = 26, cardGap = 20;
-    const totalRolls = items.reduce((s, d) => s + d.ev.totalRolls, 0);
+    const totalExp = items.reduce((s, d) => s + d.ev.expectedChildren, 0);
+    const totalNew = items.reduce((s, d) => s + d.ev.expectedNew, 0);
     const canvasW = Math.max(700, ...items.map(d => d.gridW + 64)) + padX * 2;
     const canvasH = headerH + items.reduce((s, d) => s + cardHeadH + d.gridH + cardPad + cardGap, 24) + 34;
 
@@ -2699,10 +2669,10 @@
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 20px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`🌸 星布谷地 · ${sp.name}杂交最优蓝图`, padX + 20, 48);
+    ctx.fillText(`🌸 星布谷地 · ${sp.name}杂交 M1 最优蓝图`, padX + 20, 48);
     ctx.font = '12.5px "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillText(`合计 ${totalRolls} 次判定 ｜ 共 ${items.length} 片花圃 ｜ ${state.flowerLayoutMode === 'patch' ? formatDimPair(state.flowerPatchC, state.flowerPatchR) : '纯自由最大期望'} ｜ 务必找4好友浇满水！`, padX + 20, 72);
+    ctx.fillText(`日均期望 ${totalExp.toFixed(1)} 芽（新色~${totalNew.toFixed(1)}） ｜ 共 ${items.length} 片花圃 ｜ 务必找4好友浇满水！`, padX + 20, 72);
 
     function drawFlower(cx, cy, colorKey) {
       const pal = COLOR_HEX[colorKey] || COLOR_HEX.white;
@@ -2723,15 +2693,13 @@
 
       const isSelf = z.mode === 'self';
       const sub = z.patches.length > 1 ? ` [第${pi + 1}/${z.patches.length}片]` : '';
-      const title = z.isHubMix
-        ? `第${zi + 1}优先 · 混排：${p.nH}朵${z.hubFlower.short} + ${z.partners.map((pm, k) => `${p.partnerCounts[k]}朵${pm.flower.short}`).join(' + ')} →「${r.outName}」${sub}`
-        : (isSelf
-          ? `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short}（自交）→「${r.outName}」${sub}`
-          : `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short} + ${p.nB}朵${z.flowerB.short} →「${r.outName}」${sub}`);
+      const title = isSelf
+        ? `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short}（自交）→「${r.outName}」${sub}`
+        : `第${zi + 1}优先 · ${p.nA}朵${z.flowerA.short} + ${p.nB}朵${z.flowerB.short} →「${r.outName}」${sub}`;
       ctx.fillStyle = '#1E2430'; ctx.font = 'bold 14.5px "Microsoft YaHei", sans-serif';
       ctx.fillText(title, padX + 18, y + 31);
 
-      const pill = `${ev.H}×${ev.W} ｜ ${ev.totalRolls} 次判定`;
+      const pill = `${ev.H}×${ev.W} ｜ ~${ev.expectedChildren.toFixed(1)}芽`;
       ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
       const pw = ctx.measureText(pill).width + 22;
       roundRect(ctx, canvasW - padX - pw - 16, y + 14, pw, 26, 13);
@@ -2765,11 +2733,13 @@
             ctx.fillStyle = pal.cellBg; ctx.fill();
             ctx.strokeStyle = ev.cellBuried[rr][cc] ? '#D63A49' : pal.cellBorder; ctx.lineWidth = 1.7; ctx.stroke();
             drawFlower(cx + cellSize / 2, cy + cellSize / 2, f.color);
-            const rolls = ev.cellRolls[rr][cc], bur = ev.cellBuried[rr][cc];
+            const bur = ev.cellBuried[rr][cc];
+            const vn = ev.cellValid[rr][cc], inv = ev.cellInvalid[rr][cc], pur = ev.cellPurity[rr][cc];
+            const bTxt = bur ? '闷' : (vn + inv === 0 ? '孤' : (inv === 0 ? '✓' : String(pur)));
             ctx.beginPath(); ctx.arc(cx + cellSize - 4, cy + 4, 10, 0, Math.PI * 2);
-            ctx.fillStyle = bur ? '#D63A49' : pal.badge; ctx.fill();
-            ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.font = 'bold 10.5px sans-serif';
-            ctx.fillText(bur ? '闷' : String(rolls), cx + cellSize - 4, cy + 8);
+            ctx.fillStyle = (bur || inv > 0) ? '#D63A49' : pal.badge; ctx.fill();
+            ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(bTxt, cx + cellSize - 4, cy + 8);
           }
         }
       }
@@ -2778,10 +2748,10 @@
     }
 
     ctx.fillStyle = '#16734E'; ctx.font = 'bold 11.5px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`🌱 重要：每片外围 1 圈请预留可出芽地面（草地/幼苗图标沙土路），新芽会直接刷在外围！ ｜ ${SITE_META ? SITE_META.footerNote : ''}`, padX, canvasH - 14);
+    ctx.fillText(`🌱 重要：每片外围 1 圈请预留可出芽地面（草地/幼苗图标沙土路），严禁 2/3 排 AABB ｜ ${SITE_META ? SITE_META.footerNote : ''}`, padX, canvasH - 14);
 
     const a = document.createElement('a');
-    a.download = `星布谷地_${sp.name}_${totalRolls}次.png`;
+    a.download = `星布谷地_${sp.name}_M1期望${totalExp.toFixed(1)}芽.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
     showToast('✅ 已保存高清 PNG 鲜花蓝图！');
@@ -3260,22 +3230,19 @@
         recomputeFlowers();
       });
     });
-    document.getElementById('chk-mixhub').addEventListener('change', e => { state.mixSharedHub = e.target.checked; state.customPatchCounts = {}; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
     document.getElementById('chk-optional').addEventListener('change', e => { state.includeOptional = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
     document.getElementById('chk-antileak').addEventListener('change', e => { state.strictAntiLeak = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
-    document.getElementById('chk-hole-heat').addEventListener('change', e => { state.showHoleHeat = e.target.checked; saveLocal(); if (state.currentPlan) renderFlowerSummaryAndZones(getSpecies(state.speciesId), state.currentPlan); });
 
     document.getElementById('btn-reset-species').addEventListener('click', () => {
       const sp = getSpecies(state.speciesId);
-      // 恢复默认：仅重置布局 / 偏好 / 母本混排 / 图鉴支线开关与手动挪花，已录入的花卉数量保持不变
+      // 恢复默认：仅重置布局 / 偏好 / 图鉴支线开关与手动挪花，已录入的花卉数量保持不变
       state.flowerLayoutMode = 'free';
       state.flowerPatchR = 3;
       state.flowerPatchC = 6;
       state.customPatchCounts = {};
-      state.optStyle = 'fusion';
+      state.optStyle = 'balanced';
       state.includeOptional = false;
       state.strictAntiLeak = false;
-      state.mixSharedHub = false;
       clearSpeciesManualGrids(sp.id);
       for (const k of Object.keys(state.patchRotations)) if (k.startsWith(sp.id + ':')) delete state.patchRotations[k];
       for (const k of Object.keys(state.editModePatches)) if (k.startsWith(sp.id + ':')) delete state.editModePatches[k];
