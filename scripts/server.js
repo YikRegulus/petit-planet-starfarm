@@ -2,8 +2,9 @@
  * 《星布谷地》种星工作台（petit-planet-starfarm）—— 零依赖本地静态预览服务器
  *
  * 特性：
- * - 零外部 npm 依赖，Node.js 原生运行，24h 挂机内存占用 < 25MB
- * - data/*.json 自动下发 no-store 防缓存头：本地修改 JSON 无需重启服务，朋友刷新网页 0 秒生效
+ * - 零外部 npm 依赖，Node.js 原生运行，支持 gzip 压缩与 ETag 304 缓存校验
+ * - 文本资源（HTML/CSS/JS/JSON）使用 no-cache + ETag：修改即刻生效，未修改 0ms 复用
+ * - 图片资源（PNG/JPG/WebP/SVG/ICO）强缓存提升加载速度
  * - 严格路径防穿越校验 + 基础安全响应头
  */
 
@@ -11,6 +12,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const zlib = require('zlib');
 
 const PORT = parseInt(process.env.PORT || '8765', 10);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -24,8 +26,12 @@ const MIME = {
   '.svg':  'image/svg+xml',
   '.png':  'image/png',
   '.jpg':  'image/jpeg',
+  '.webp': 'image/webp',
   '.ico':  'image/x-icon',
 };
+
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg']);
+const ASSET_EXTS = new Set(['.png', '.jpg', '.webp', '.svg', '.ico']);
 
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -63,20 +69,44 @@ const server = http.createServer((req, res) => {
     }
 
     const ext = path.extname(filePath).toLowerCase();
-    const isJson = ext === '.json';
-    const isAsset = ext === '.png' || ext === '.jpg' || ext === '.svg' || ext === '.ico';
+    const isAsset = ASSET_EXTS.has(ext);
+    const etag = `W/"${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
+    const cacheControl = isAsset ? 'public, max-age=604800' : 'no-cache';
+
     const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Content-Length': stat.size,
+      'ETag': etag,
+      'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
-      // data/*.json 禁缓存保障热更新，图标强缓存提升访问速度
-      'Cache-Control': isJson ? 'no-store, no-cache, must-revalidate, max-age=0' : (isAsset ? 'public, max-age=604800' : 'no-cache'),
     };
 
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    const useGzip = COMPRESSIBLE.has(ext) && stat.size > 512 && /\bgzip\b/i.test(acceptEnc);
+    if (COMPRESSIBLE.has(ext)) headers['Vary'] = 'Accept-Encoding';
+
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, { 'ETag': etag, 'Cache-Control': cacheControl });
+      return res.end();
+    }
+
+    if (useGzip) {
+      headers['Content-Encoding'] = 'gzip';
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') return res.end();
+      const raw = fs.createReadStream(filePath);
+      const gz = zlib.createGzip({ level: 6 });
+      raw.on('error', () => res.destroy());
+      gz.on('error', () => res.destroy());
+      return raw.pipe(gz).pipe(res);
+    }
+
+    headers['Content-Length'] = stat.size;
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(filePath).pipe(res);
+    const raw = fs.createReadStream(filePath);
+    raw.on('error', () => res.destroy());
+    raw.pipe(res);
   });
 });
 
@@ -92,6 +122,6 @@ server.listen(PORT, HOST, () => {
       }
     }
   }
-  console.log('  提示：直接修改 data/*.json 无需重启，刷新浏览器即刻生效');
+  console.log('  提示：修改 data/*.json 或源码后刷新浏览器即刻生效（gzip + ETag 304）');
   console.log('====================================================');
 });

@@ -1,7 +1,4 @@
 {
-  "meta": {
-    "title": "友邻图鉴 · 获取 / 喜好 / 能力 / 送礼"
-  },
   "rules": [
     {
       "icon": "🎁",
@@ -38,15 +35,12 @@
     {
       "id": "yunguo",
       "name": "云果",
-      "emoji": "🌱",
       "job": "种植家",
       "system": "禾夏",
       "regionKey": "hexia-h83",
       "region": "禾夏 H83 区",
-      "area": "禾夏 H83 区",
       "birthday": "9 月 19 日",
       "signature": "粒粒皆辛苦，蔬果配五谷",
-      "intro": "胆小腼腆、容易害羞到冒烟的田间守护者，认真照看蔬果的水分、肥料与虫害。",
       "wayGet": "禾夏 H83 区初次偶遇，公测初始友邻之一。",
       "ability": {
         "name": "蔬果作物园",
@@ -85,7 +79,6 @@
       "house": "树胶×10、碎木×15",
       "en": "Yunguo",
       "gender": "♀",
-      "star": 5,
       "avatar": "assets/neighbors/yunguo_avatar.webp",
       "avatarCard": "assets/neighbors/yunguo.webp",
       "skills": [
@@ -114,15 +107,12 @@
     {
       "id": "yizuoki",
       "name": "伊佐奇",
-      "emoji": "🪲",
       "job": "斗虫训练师",
       "system": "禾夏",
       "regionKey": "hexia-h83",
       "region": "禾夏 H83 区",
-      "area": "禾夏 H83 区",
       "birthday": "7 月 22 日",
       "signature": "勇气、永不言败——",
-      "intro": "热爱抓甲虫与斗虫、屡败屡战的元气少年。",
       "wayGet": "禾夏 H83 区初次偶遇。",
       "ability": {
         "name": "能力待公测公布",
@@ -159,7 +149,6 @@
       "house": "树胶×10、铁矿×10、碎木×20",
       "en": "Isaki",
       "gender": "♂",
-      "star": 3,
       "avatar": "assets/neighbors/yizuoki_avatar.webp",
       "avatarCard": "assets/neighbors/yizuoki.webp",
       "skills": [
@@ -191,15 +180,12 @@
     {
       "id": "duojielang",
       "name": "多杰朗",
-      "emoji": "🎩",
       "job": "制帽师",
       "system": "禾夏",
       "regionKey": "hexia-h83",
       "region": "禾夏 H83 区",
-      "area": "禾夏 H83 区",
       "birthday": "5 月 2 日",
       "signature": "将好运做成帽子",
-      "intro": "魁梧沉稳的编帽手艺人，愿每顶亲手编织的帽子为客人带去好运。",
       "wayGet": "禾夏 H83 区初次偶遇。",
       "ability": {
         "name": "能力待公测补充",
@@ -234,7 +220,6 @@
       "house": "碎木×20、原木×10、树胶×10",
       "en": "Dorjelang",
       "gender": "♂",
-      "star": 4,
       "avatar": "assets/neighbors/duojielang_avatar.webp",
       "avatarCard": "assets/neighbors/duojielang.webp",
       "skills": [
@@ -276,15 +261,12 @@
     {
       "id": "manman",
       "name": "蛮蛮",
-      "emoji": "🥋",
       "job": "武打演员",
       "system": "禾夏",
       "regionKey": "hexia-h83",
       "region": "禾夏 H83 区",
-      "area": "禾夏 H83 区",
       "birthday": "2 月 22 日",
       "signature": "咏春，蛮蛮。",
-      "intro": "练就一身咏春拳脚、心怀江湖侠气与义海豪情的武打演员。",
       "wayGet": "禾夏 H83 区初次偶遇。",
       "ability": {
         "name": "咏春切磋",
@@ -317,7 +299,6 @@
       "house": "原木×15、树胶×10、银杏木×10",
       "en": "Manna",
       "gender": "♂",
-      "star": 2.5,
       "avatar": "assets/neighbors/manman_avatar.webp",
       "avatarCard": "assets/neighbors/manman.webp",
       "skills": [
@@ -345,15 +326,12 @@
     {
       "id": "safeili",
       "name": "萨飞里",
-      "emoji": "🧭",
       "job": "探险向导",
       "system": "塔法",
       "regionKey": "tafa-t31",
       "region": "塔法 T31 区",
-      "area": "塔法 T31 区",
       "birthday": "8 月 8 日",
       "signature": "我和我的耳朵随时都在。",
-      "intro": "总有计划、总有妙招的可靠探险向导，遇到难题就转转耳朵、来一条烤鱼。",
       "wayGet": "塔法 T31 区初次偶遇。",
       "ability": {
         "name": "特别合作探险",
@@ -389,7 +367,6 @@
       "house": "树胶×10、铁矿×10、猴面包木×8",
       "en": "Safiri",
       "gender": "♂",
-      "star": 4.5,
       "avatar": "assets/neighbors/safeili_avatar.webp",
       "avatarCard": "assets/neighbors/safeili.webp",
       "skills": [
@@ -417,15 +394,12 @@
     {
       "id": "hapeinuo",
       "name": "哈佩诺",
-      "emoji": "🚨",
       "job": "星海巡查员",
       "system": "塔法",
       "regionKey": "tafa-t31",
       "region": "塔法 T31 区",
-      "area": "塔法 T31 区",
       "birthday": "12 月 7 日",
       "signature": "交规千万条，安全最重要。",
-      "intro": "星海巡查员，公测开服后首个生日节点（官方 12-07 已修复《哈佩诺生日派对》备忘事项）。",
       "wayGet": "塔法 T31 区初次偶遇。",
       "ability": {
         "name": "趣味交通问答",
@@ -461,7 +435,6 @@
       "house": "仙人掌纤维×10、树胶×10、龙血木×15",
       "en": "Harpeno",
       "gender": "♀",
-      "star": 3.5,
       "avatar": "assets/neighbors/hapeinuo_avatar.webp",
       "avatarCard": "assets/neighbors/hapeinuo.webp",
       "skills": [
@@ -493,15 +466,12 @@
     {
       "id": "tika",
       "name": "缇卡",
-      "emoji": "🥑",
       "job": "农学生",
       "system": "塔法",
       "regionKey": "tafa-t31",
       "region": "塔法 T31 区",
-      "area": "塔法 T31 区",
       "birthday": "8 月 16 日",
       "signature": "今天、更成熟一点点！",
-      "intro": "农学生，把果农基本功「除草」刻进日常。",
       "wayGet": "塔法 T31 区初次偶遇。",
       "ability": {
         "name": "能力待公测补充",
@@ -539,7 +509,6 @@
       "house": "龙血木×10、热木×15、树胶×10",
       "en": "Tika",
       "gender": "♀",
-      "star": 4.5,
       "avatar": "assets/neighbors/tika_avatar.webp",
       "avatarCard": "assets/neighbors/tika.webp",
       "skills": [
@@ -571,15 +540,12 @@
     {
       "id": "rebeier",
       "name": "热贝尔",
-      "emoji": "💎",
       "job": "宝石小匠",
       "system": "诺森",
       "regionKey": "muxueji-h84",
       "region": "沐雪季 · 禾夏 H84 区",
-      "area": "沐雪季 · 禾夏 H84 区",
       "birthday": "2 月 9 日",
       "signature": "叛逆、自由、还有……炖肉！",
-      "intro": "宝石小匠，想知道今天有没有好运？不如，问问石头！",
       "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
       "ability": {
         "name": "能力待公测补充",
@@ -613,7 +579,6 @@
       "house": "铁矿×10、树胶×10、石英×10（三测参考）",
       "en": "Rebella",
       "gender": "♀",
-      "star": 4,
       "avatar": "assets/neighbors/rebeier_avatar.webp",
       "avatarCard": "assets/neighbors/rebeier.webp",
       "skills": [
@@ -641,15 +606,12 @@
     {
       "id": "mianduoli",
       "name": "绵朵莉",
-      "emoji": "🧸",
       "job": "玩偶设计师",
       "system": "诺森",
       "regionKey": "muxueji-h84",
       "region": "沐雪季 · 禾夏 H84 区",
-      "area": "沐雪季 · 禾夏 H84 区",
       "birthday": "7 月 5 日",
       "signature": "把美好的回忆、咩成毛绒绒的玩偶",
-      "intro": "擅长烘焙装饰与毛绒玩偶创作的温柔设计师。",
       "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
       "ability": {
         "name": "玩偶 · 创想交换",
@@ -688,7 +650,6 @@
       "house": "石英×10、杉木×15、树胶×10（三测参考）",
       "en": "Meadowlyn",
       "gender": "♀",
-      "star": 3.5,
       "avatar": "assets/neighbors/mianduoli_avatar.webp",
       "avatarCard": "assets/neighbors/mianduoli.webp",
       "skills": [
@@ -716,15 +677,12 @@
     {
       "id": "heyv",
       "name": "鹤玉",
-      "emoji": "♨️",
       "job": "温泉馆老板",
       "system": "禾夏",
       "regionKey": "muxueji-h84",
       "region": "沐雪季 · 禾夏 H84 区",
-      "area": "沐雪季 · 禾夏 H84 区",
       "birthday": "2 月 15 日",
       "signature": "温泉加孜然，道法也自然。",
-      "intro": "温泉馆老板，讲究阴阳对立统一、仙道贵生。",
       "wayGet": "星海地图「沐雪季 · 禾夏 H84 区」初次偶遇。",
       "ability": {
         "name": "待公测补充",
@@ -759,7 +717,6 @@
       "house": "原木×15、寒松木×10、树胶×10（12/11 沐雪季星海专属）",
       "en": "Heyv",
       "gender": "♂",
-      "star": 3.5,
       "avatar": "assets/neighbors/heyv_avatar.webp",
       "avatarCard": "assets/neighbors/heyv.webp",
       "skills": [

@@ -11,7 +11,7 @@
   "crops": [
     {
       "id": "wheat",
-      "icon": "./assets/crops/wheat.png",
+      "icon": "./assets/crops/wheat.webp",
       "name": "小麦",
       "short": "麦",
       "type": "谷物",
@@ -54,7 +54,7 @@
     },
     {
       "id": "rice",
-      "icon": "./assets/crops/rice.png",
+      "icon": "./assets/crops/rice.webp",
       "name": "水稻",
       "short": "稻",
       "type": "谷物",
@@ -97,7 +97,7 @@
     },
     {
       "id": "chili",
-      "icon": "./assets/crops/chili.png",
+      "icon": "./assets/crops/chili.webp",
       "name": "辣椒",
       "short": "辣",
       "type": "蔬菜",
@@ -140,7 +140,7 @@
     },
     {
       "id": "garlic",
-      "icon": "./assets/crops/garlic.png",
+      "icon": "./assets/crops/garlic.webp",
       "name": "大蒜",
       "short": "蒜",
       "type": "蔬菜",
@@ -184,7 +184,7 @@
     },
     {
       "id": "dragonfruit",
-      "icon": "./assets/crops/dragonfruit.png",
+      "icon": "./assets/crops/dragonfruit.webp",
       "name": "火龙果",
       "short": "火",
       "type": "水果",
@@ -228,7 +228,7 @@
     },
     {
       "id": "potato",
-      "icon": "./assets/crops/potato.png",
+      "icon": "./assets/crops/potato.webp",
       "name": "土豆",
       "short": "土",
       "type": "蔬菜",
@@ -271,7 +271,7 @@
     },
     {
       "id": "carrot",
-      "icon": "./assets/crops/carrot.png",
+      "icon": "./assets/crops/carrot.webp",
       "name": "胡萝卜",
       "short": "胡",
       "type": "蔬菜",
@@ -314,7 +314,7 @@
     },
     {
       "id": "cucumber",
-      "icon": "./assets/crops/cucumber.png",
+      "icon": "./assets/crops/cucumber.webp",
       "name": "黄瓜",
       "short": "瓜",
       "type": "蔬菜",
@@ -357,7 +357,7 @@
     },
     {
       "id": "pineapple",
-      "icon": "./assets/crops/pineapple.png",
+      "icon": "./assets/crops/pineapple.webp",
       "name": "菠萝",
       "short": "菠",
       "type": "水果",
@@ -400,7 +400,7 @@
     },
     {
       "id": "cabbage",
-      "icon": "./assets/crops/cabbage.png",
+      "icon": "./assets/crops/cabbage.webp",
       "name": "卷心菜",
       "short": "卷",
       "type": "蔬菜",
@@ -443,7 +443,7 @@
     },
     {
       "id": "melon",
-      "icon": "./assets/crops/melon.png",
+      "icon": "./assets/crops/melon.webp",
       "name": "甜瓜",
       "short": "甜",
       "type": "水果",
@@ -486,7 +486,7 @@
     },
     {
       "id": "strawberry",
-      "icon": "./assets/crops/strawberry.png",
+      "icon": "./assets/crops/strawberry.webp",
       "name": "草莓",
       "short": "草",
       "type": "水果",
@@ -529,7 +529,7 @@
     },
     {
       "id": "corn",
-      "icon": "./assets/crops/corn.png",
+      "icon": "./assets/crops/corn.webp",
       "name": "玉米",
       "short": "玉",
       "type": "谷物",
@@ -572,7 +572,7 @@
     },
     {
       "id": "eggplant",
-      "icon": "./assets/crops/eggplant.png",
+      "icon": "./assets/crops/eggplant.webp",
       "name": "茄子",
       "short": "茄",
       "type": "蔬菜",
@@ -615,7 +615,7 @@
     },
     {
       "id": "tomato",
-      "icon": "./assets/crops/tomato.png",
+      "icon": "./assets/crops/tomato.webp",
       "name": "番茄",
       "short": "番",
       "type": "蔬菜",
@@ -658,7 +658,7 @@
     },
     {
       "id": "passionfruit",
-      "icon": "./assets/crops/passionfruit.png",
+      "icon": "./assets/crops/passionfruit.webp",
       "name": "百香果",
       "short": "香",
       "type": "水果",
@@ -702,7 +702,7 @@
     },
     {
       "id": "blueberry",
-      "icon": "./assets/crops/blueberry.png",
+      "icon": "./assets/crops/blueberry.webp",
       "name": "蓝莓",
       "short": "蓝",
       "type": "水果",

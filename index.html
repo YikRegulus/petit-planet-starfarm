@@ -24,13 +24,13 @@
             <div class="brand-emblem">🌸</div>
             <div class="brand-text">
               <div class="brand-title" id="site-title">星布谷地 · 种星工作台</div>
-              <div class="brand-sub" id="site-subtitle">公测 1.0 农田变异排阵 · 全花种杂交优化 · 全岛统筹 · 友邻送礼图鉴</div>
+              <div class="brand-sub" id="site-subtitle">公测 1.0 种田排阵 · 鲜花杂交 · 菜谱 · 友邻速查</div>
             </div>
           </div>
 
           <div class="header-utils">
             <button type="button" id="btn-rules" class="btn btn-outline btn-sm" aria-label="规则速查">📖 <span class="util-label-desktop">规则速查</span><span class="util-label-mobile">规则</span></button>
-            <button type="button" id="btn-changelog" class="btn btn-outline btn-sm" title="查看数据更新日志" aria-label="数据更新日志">🏷️ <span id="data-version-badge" class="util-label-desktop">2026-12-15</span><span class="util-label-mobile">日志</span></button>
+            <button type="button" id="btn-changelog" class="btn btn-outline btn-sm" title="查看数据更新日志" aria-label="数据更新日志">🏷️ <span id="data-version-badge" class="util-label-desktop">2026-12-26</span><span class="util-label-mobile">日志</span></button>
           </div>
         </div>
 
@@ -191,7 +191,7 @@
               <button type="button" id="btn-expand-crop-sidebar" class="btn btn-soft-emerald btn-sm hidden">▶ 展开参数栏</button>
               <div>
                 <h2 class="panel-title">📐 实时农田排阵蓝图</h2>
-                <p class="panel-desc">左侧修改期望、耕地数或作物，右侧排阵与施肥方案实时刷新。</p>
+                <p class="panel-desc">改参数实时刷新排阵与施肥方案。</p>
               </div>
             </div>
             <div class="right-bar-actions">
@@ -205,7 +205,7 @@
             <div class="panel-head">
               <div>
                 <h2 class="panel-title">📒 全 17 种农作物速查表：熟期 · 种子来源 · 售价 · 焕彩配色</h2>
-                <p class="panel-desc">种地前一眼对照 1 天熟 vs 2 天 3 茬、种子去哪买、普通/果王/焕彩卖价，以及 4～9 级核心菜谱的紫/金食材刚需。</p>
+                <p class="panel-desc">速查熟期、种子来源、卖价与 4～9 级紫/金菜谱刚需。</p>
               </div>
               <div class="seg-control seg-wrap" id="seg-crop-filter">
                 <button type="button" class="seg-btn active" data-val="all">全部 (17)</button>
@@ -527,7 +527,6 @@
         <div class="tools-dock-bar">
           <div class="tools-dock-info">
             <span id="recipe-dock-summary" class="dock-summary-text">🎒 背包已录 0/17 种 · ⭐ 备菜 0 道</span>
-            <span id="bag-summary-pill" class="meta-pill hidden">已录 0/17 种</span>
           </div>
           <div class="tools-dock-actions">
             <button type="button" id="btn-toggle-bag" class="btn btn-soft-amber btn-xs drawer-toggle-btn">🎒 录入背包库存 ▾</button>
@@ -563,7 +562,7 @@
         <div class="tools-dock-bar">
           <div class="tools-dock-info">
             <h2 class="panel-title" style="margin:0;font-size:15px">🎉 奇迹盛宴量产速查 · 8 大菜系 × 最省料基底菜</h2>
-            <p class="panel-desc" style="margin:2px 0 0">想做哪道奇迹盛宴，就反复做对应「菜肴分类」的最省料基底菜（普通品质即可）。</p>
+            <p class="panel-desc" style="margin:2px 0 0">反复制作对应菜系的最省料基底菜即可触发（普通品质即可）。</p>
           </div>
           <div class="tools-dock-actions">
             <button type="button" id="btn-toggle-miracle" class="btn btn-soft-violet btn-sm drawer-toggle-btn">展开量产方案 ▾</button>
@@ -584,7 +583,7 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">🗺️ 全岛花圃上限雷达与全花种统一编辑</h2>
-            <p class="panel-desc">直接在本页输入全部 13 种鲜花的各颜色数量，与「鲜花杂交排阵」<strong>实时双向同步</strong>；用每张卡右上角开关一键切换 <strong>正在种 / 已铺砖封地</strong>。</p>
+            <p class="panel-desc">13 种鲜花数量与「鲜花杂交」<strong>双向同步</strong>，一键切换在种 / 封地。</p>
           </div>
           <div class="seg-control seg-wrap" id="seg-island-view">
             <button type="button" class="seg-btn active" data-val="all"><span class="util-label-desktop">🌱 在种置顶 + 全展开</span><span class="util-label-mobile">🌱 全部展开</span></button>
@@ -629,7 +628,7 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">👥 选择友邻</h2>
-            <p class="panel-desc">按初次偶遇星域筛选 · 点击头像查看该友邻的完整档案与送礼推荐</p>
+            <p class="panel-desc">按初次偶遇星域筛选，点击头像查看档案与送礼。</p>
           </div>
           <div class="seg-control seg-wrap" id="seg-neighbor-region" role="group" aria-label="按初次偶遇星域筛选">
             <button type="button" class="seg-btn active" data-val="all">全部 10 位</button>
@@ -647,11 +646,11 @@
 
     <!-- 专属署名页脚 -->
     <footer class="site-footer">
-      <p class="footer-disclaimer">📌 数据来源：游戏官方公告、米游社玩家攻略与社区实测整理，仅供参考 · 本页为玩家个人<strong>自用工作台 · 非商用</strong>，与米哈游官方无关，游戏素材版权归原版权方所有，侵删。</p>
+      <p class="footer-disclaimer">数据整理自官方公告与玩家实测，仅供参考 · 个人开源非商用，与米哈游无关，素材版权归原版权方所有。</p>
       <div class="footer-inner">
         <span id="footer-signature">由星友小站维护 · 免费分享给星友</span>
         <span class="footer-dot">·</span>
-        <span id="footer-version">公测 1.0（沐雪季）｜ 数据更新：2026-12-17</span>
+        <span id="footer-version">公测 1.0（沐雪季）｜ 数据更新：2026-12-26</span>
       </div>
     </footer>
 
@@ -694,21 +693,21 @@
         </div>
         <div class="modal-body">
           <div class="rule-card">
-            <h4>🌸 鲜花杂交：单株独立判定 + 有向边规则</h4>
+            <h4>🌸 鲜花杂交：单株判定与出芽规则</h4>
             <ul>
-              <li><strong>参与资格</strong>：当日浇水且非幼苗（<strong>花苞 / 盛开 / 采摘退苞皆可</strong>）参与次日凌晨判定。</li>
-              <li><strong>外围出芽圈提醒</strong>：本工具默认每片花圃<strong>上下左右外围一圈均为可出芽空地</strong>（草地/幼苗图标沙土路），外圈花朵大量新芽会直接刷在外围这圈地上，切勿贴边铺死砖或放围栏！</li>
-              <li><strong>防闷死铁律</strong>：8 邻域有 ≥1 格空地才对每株合法邻花各判 1 次；8 邻域全满（0 空地）即闷死（0 次判定）。1 稀配多常务必用 <strong>七围一（14 次）</strong>，严禁八围一（8 次）。</li>
-              <li><strong>每日全岛上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>（三阶独立）。亲本原色复制<strong>可能占用对应品质上限</strong>，次日须铲走防堵；非目标花区用无幼苗图标地砖铺满周围即可屏蔽判定。</li>
+              <li><strong>资格</strong>：当日浇水且非幼苗（花苞 / 盛开 / 摘后退苞）参与次日判定。</li>
+              <li><strong>外围出芽</strong>：阵型<strong>外围 1 圈</strong>须留可出芽地面，勿贴边铺死砖或放围栏。</li>
+              <li><strong>防闷死</strong>：8 邻域须有 ≥1 空地；全满即 0 次判定。1 稀配多用 <strong>七围一（14 次）</strong>，禁八围一（8 次）。</li>
+              <li><strong>每日上限</strong>：<strong>蓝 10 / 紫 8 / 金 6</strong>。原色复制占上限，次日及时铲走。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">
-            <h4>🌾 农田变异：丰硕 / 奇异 / 梦幻果王 / 焕彩果王</h4>
+            <h4>🌾 农田变异：丰硕 / 奇异 / 果王 / 焕彩</h4>
             <ul>
-              <li><strong>丰硕（紫）</strong>：纯种紧密连片驱动（内圈 7/8～8/8 撒精品提质肥概率最高，外圈撒硕果肥补产量）。</li>
-              <li><strong>奇异（紫）</strong>：异种混种驱动，8 邻域不同种类越多概率越高（5 色骑士步为 1 天熟天花板，9 色 3×3 周期为 2 天熟绝对天花板）。</li>
-              <li><strong>梦幻果王（金，占 2×2）</strong>：<code>1 成熟丰硕 + 1 成熟奇异 + 2 普通幼苗</code> 构成 2×2 合体，普通苗全撒 <strong>精品提质肥</strong>。</li>
-              <li><strong>焕彩梦幻果王（炫彩果王）</strong>：完成「问田」<strong>12 级</strong>种植课题后解锁。沿用 2×2 果王阵（<code>1 成熟丰硕 + 1 成熟奇异 + 2 株同种幼苗</code>，一颗果王占 4 格），并在果王田<strong>四格之外搭配对应色系的植株</strong>，可提高对应焕彩色型的出现概率（如红色系红朱顶红 → 提高「芝粉」果王番茄概率）；仍是概率产出，植株色系以游戏内标签为准。</li>
+              <li><strong>丰硕（紫）</strong>：纯种紧密连片；内圈 7/8～8/8 撒精品提质肥，外圈撒硕果肥。</li>
+              <li><strong>奇异（紫）</strong>：异种混种，8 邻域种类越多概率越高（5 色/9 色为天花板）。</li>
+              <li><strong>梦幻果王（金，2×2）</strong>：<code>1 丰硕 + 1 奇异 + 2 普通幼苗</code>，普通苗撒 <strong>精品提质肥</strong>。</li>
+              <li><strong>焕彩果王（问田 12 级）</strong>：沿用 2×2 果王阵，田外搭配对应色系植株可提高对应色型概率。</li>
             </ul>
           </div>
         </div>
@@ -730,10 +729,11 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
-  <script src="src/dwz_solver.js"></script>
-  <script src="src/solver.js"></script>
-  <script src="src/crop_solver.js"></script>
-  <script src="src/app.js"></script>
+  <script defer src="src/dwz_presets.js"></script>
+  <script defer src="src/dwz_solver.js"></script>
+  <script defer src="src/solver.js"></script>
+  <script defer src="src/crop_solver.js"></script>
+  <script defer src="src/app.js"></script>
   <!-- Cloudflare Web Analytics（仅公网域名生效，本地调试与离线包不统计） -->
   <script>
     (function () {

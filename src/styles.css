@@ -362,7 +362,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .btn-xs { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
 
 /* 花种分组速切条 */
-.species-bar-panel { padding: 13px 18px; }
 .species-selector-groups { display: flex; flex-direction: column; gap: 8px; }
 .sp-group-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .sp-group-label {
@@ -397,7 +396,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .sp-chip.active .chip-dot { background: #A4F7D2; }
 
 /* 当前花种信息条 */
-.species-meta-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .species-badge-pill {
   background: var(--rose-soft);
   border: 1px solid #F3C4D5;
@@ -919,6 +917,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .island-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .island-sp-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
   background: #fff;
   border: 1px solid var(--border);
   border-left: 4px solid var(--emerald);
@@ -1569,6 +1569,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   gap: 12px;
 }
 .recipe-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
   background: #fff;
   border: 1.5px solid var(--border);
   border-top: 3.5px solid #C8D2E1;
@@ -1815,11 +1817,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   white-space: nowrap;
 }
 .mobile-only-filter-btn { display: none; }
-.recipe-extra-filters {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
 
 .recipe-tools-dock {
   padding: 11px 18px;
@@ -2409,7 +2406,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     padding: 9px 10px;
     gap: 6px;
   }
-  .recipe-filters-stack.mobile-collapsed { display: none; }
   .recipe-filters-stack .ctrl-row { gap: 5px; }
   .recipe-filters-stack .ctrl-label { font-size: 11.5px; }
   .recipe-filters-stack .seg-control {
@@ -2424,7 +2420,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     font-size: 12px;
     border-radius: 7px;
   }
-  .recipe-extra-filters { gap: 6px; }
   .recipe-hero-search .recipe-search-input {
     height: 46px;
     padding: 8px 48px 8px 14px;
@@ -2628,12 +2623,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   color: var(--text-sub);
 }
 
-.neighbor-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
 .nbr-empty {
   grid-column: 1 / -1;
   text-align: center;
@@ -2641,86 +2630,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   padding: 40px 0;
   font-size: 13px;
 }
-
-.nbr-card {
-  position: relative;
-  background: var(--surface-solid);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 16px 18px 18px;
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-.nbr-card::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: var(--sky);
-}
-.nbr-card.nbr-sys-tafa::before    { background: var(--violet); }
-.nbr-card.nbr-sys-nuosen::before  { background: var(--amber); }
-
-.nbr-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.nbr-avatar {
-  width: 50px;
-  height: 50px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background: var(--sky-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-}
-.nbr-sys-tafa .nbr-avatar   { background: var(--violet-soft); }
-.nbr-sys-nuosen .nbr-avatar { background: var(--amber-soft); }
-.nbr-head-main { min-width: 0; flex: 1; }
-.nbr-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.nbr-name {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.2;
-}
-.nbr-job {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sky-dark);
-  background: var(--sky-soft);
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-.nbr-sys-tafa .nbr-job   { color: var(--violet); background: var(--violet-soft); }
-.nbr-sys-nuosen .nbr-job { color: var(--amber); background: var(--amber-soft); }
-.nbr-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-  font-size: 11.5px;
-  color: var(--text-sub);
-}
-.nbr-sys-badge {
-  font-weight: 700;
-  color: var(--text);
-  background: var(--surface-soft);
-  border-radius: 6px;
-  padding: 1px 7px;
-}
-.nbr-meta-sep { color: var(--border-strong); }
 
 .nbr-signature {
   font-size: 12.5px;
@@ -2730,12 +2639,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-radius: var(--radius-md);
   padding: 7px 11px;
   margin-bottom: 8px;
-}
-.nbr-intro {
-  font-size: 12px;
-  color: var(--text-sub);
-  line-height: 1.6;
-  margin: 0 0 12px;
 }
 
 .nbr-section {
@@ -2766,12 +2669,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   background: var(--sky-soft);
   border-radius: 999px;
   padding: 2px 8px;
-}
-.nbr-ability-name {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sky-dark);
-  margin-bottom: 3px;
 }
 
 .nbr-pref-row {
@@ -2851,14 +2748,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 @media (max-width: 1023px) {
   .neighbor-rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .neighbor-cards-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
   .neighbor-rules-grid { grid-template-columns: 1fr; }
-  .nbr-card { padding: 14px 14px 16px; }
-  .nbr-avatar { width: 44px; height: 44px; font-size: 23px; }
-  .nbr-name { font-size: 16.5px; }
-  .nbr-nav-sub-hide { display: none; }
 }
 
 
@@ -2916,14 +2808,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-bottom: 1.5px dashed var(--border);
 }
 .nbr-detail-portrait {
-  width: 128px; height: 128px; flex-shrink: 0;
-  border-radius: var(--radius-lg); overflow: hidden;
-  background: linear-gradient(135deg, var(--sky-soft), #FFFFFF);
-  border: 2px solid var(--sky);
+  flex-shrink: 0;
+  overflow: hidden;
   display: flex; align-items: center; justify-content: center;
 }
-.nbr-detail.nbr-sys-tafa .nbr-detail-portrait   { border-color: var(--violet); background: linear-gradient(135deg, var(--violet-soft), #FFFFFF); }
-.nbr-detail.nbr-sys-nuosen .nbr-detail-portrait { border-color: var(--amber); background: linear-gradient(135deg, var(--amber-soft), #FFFFFF); }
 .nbr-detail-portrait img { width: 100%; height: 100%; object-fit: contain; }
 .nbr-detail-id { min-width: 0; flex: 1; }
 .nbr-detail-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

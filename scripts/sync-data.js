@@ -28,7 +28,9 @@ for (const c of crops.crops || []) {
   const rel = c.icon.replace(/^\.\//, '');
   const full = path.join(ROOT, rel);
   if (!fs.existsSync(full)) throw new Error(`Missing icon file: ${full}`);
-  icons[c.id] = 'data:image/png;base64,' + fs.readFileSync(full).toString('base64');
+  const ext = path.extname(full).toLowerCase();
+  const mime = ext === '.webp' ? 'image/webp' : (ext === '.png' ? 'image/png' : 'application/octet-stream');
+  icons[c.id] = `data:${mime};base64,` + fs.readFileSync(full).toString('base64');
 }
 
 const bundle = [

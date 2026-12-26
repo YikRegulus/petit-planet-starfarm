@@ -17,7 +17,6 @@
   let RECIPE_LIST = [];
   let RECIPE_TIPS = [];
   let INGREDIENT_GROUPS = {};
-  let NEIGHBORS_META = null;
   let NEIGHBORS_RULES = [];
   let NEIGHBORS_LIST = [];
   let NEIGHBOR_REGIONS = [];
@@ -87,7 +86,6 @@
 
     // 菜谱图鉴 & 背包素材库存 & 缺料推荐
     bagCrops: {},                  // cropId -> { n, p, g }
-    bagCollapsed: false,
     pinnedRecipeIds: [],           // string[]
     recipeSearch: '',
     recipeDishTypeFilter: 'all',
@@ -124,13 +122,6 @@
     el.classList.remove('hidden');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
-  }
-
-  function parseCleanInt(raw, min, max) {
-    const cleaned = String(raw || '').replace(/[^\d]/g, '');
-    if (cleaned === '') return min;
-    const v = parseInt(cleaned, 10);
-    return Number.isNaN(v) ? min : Math.max(min, Math.min(max, v));
   }
 
   function formatDimPair(c, r) {
@@ -251,7 +242,6 @@
       fkSelectedIds: state.fkSelectedIds,
       fkCountsByCrop: state.fkCountsByCrop,
       bagCrops: state.bagCrops,
-      bagCollapsed: state.bagCollapsed,
       pinnedRecipeIds: state.pinnedRecipeIds,
     });
     try { localStorage.setItem(STORAGE_KEY, payload); } catch (_) {}
@@ -288,7 +278,7 @@
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
-        'bagCrops', 'bagCollapsed', 'pinnedRecipeIds',
+        'bagCrops', 'pinnedRecipeIds',
       ];
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
@@ -312,48 +302,102 @@
     });
   }
 
-  function applyLoadedData(meta, flwData, crpData, recData, nbrData) {
-    SITE_META = meta;
-    TIER_META = flwData.TIER_META;
-    COLOR_HEX = flwData.COLOR_HEX;
-    FLOWER_SPECIES = flwData.FLOWER_SPECIES;
-    CROP_LIST = crpData.crops;
-    CROP_TIPS = crpData.tips || [];
-    CROP_AURA_SYSTEM = crpData.auraSystem || null;
-    RECIPE_LIST = (recData && recData.recipes) ? recData.recipes : [];
-    RECIPE_TIPS = (recData && recData.tips) ? recData.tips : [];
-    INGREDIENT_GROUPS = (recData && recData.ingredientGroups) ? recData.ingredientGroups : {};
-    RECIPE_MIRACLE = (recData && recData.miracleFeast) ? recData.miracleFeast : null;
-    NEIGHBORS_META = (nbrData && nbrData.meta) ? nbrData.meta : null;
-    NEIGHBORS_RULES = (nbrData && nbrData.rules) ? nbrData.rules : [];
-    NEIGHBORS_LIST = (nbrData && nbrData.neighbors) ? nbrData.neighbors : [];
-    NEIGHBOR_REGIONS = (nbrData && nbrData.starRegions) ? nbrData.starRegions : [];
-    NEIGHBOR_GIFTLOOP = (nbrData && nbrData.giftLoop) ? nbrData.giftLoop : null;
-    preloadCropImages();
+  const DATA_FILES = {
+    meta: './data/site_meta.json',
+    flowers: './data/flowers.json',
+    crops: './data/crops.json',
+    recipes: './data/recipes.json',
+    neighbors: './data/neighbors.json',
+  };
+  const TAB_DEPS = {
+    flowers: ['meta', 'flowers'],
+    island: ['meta', 'flowers'],
+    crops: ['meta', 'crops'],
+    recipes: ['meta', 'crops', 'recipes'],
+    neighbors: ['meta', 'neighbors'],
+  };
+  const loadedModules = { meta: false, flowers: false, crops: false, recipes: false, neighbors: false };
+  const pendingLoads = {};
+  let bundleLoaded = false;
+
+  function applyModuleData(name, data) {
+    if (loadedModules[name] || !data) return;
+    if (name === 'meta') {
+      SITE_META = data;
+    } else if (name === 'flowers') {
+      TIER_META = data.TIER_META;
+      COLOR_HEX = data.COLOR_HEX;
+      FLOWER_SPECIES = data.FLOWER_SPECIES;
+      for (const sp of FLOWER_SPECIES) getSpeciesCounts(sp);
+    } else if (name === 'crops') {
+      CROP_LIST = data.crops;
+      CROP_TIPS = data.tips || [];
+      CROP_AURA_SYSTEM = data.auraSystem || null;
+    } else if (name === 'recipes') {
+      RECIPE_LIST = data.recipes || [];
+      RECIPE_TIPS = data.tips || [];
+      INGREDIENT_GROUPS = data.ingredientGroups || {};
+      RECIPE_MIRACLE = data.miracleFeast || null;
+    } else if (name === 'neighbors') {
+      NEIGHBORS_RULES = data.rules || [];
+      NEIGHBORS_LIST = data.neighbors || [];
+      NEIGHBOR_REGIONS = data.starRegions || [];
+      NEIGHBOR_GIFTLOOP = data.giftLoop || null;
+    }
+    loadedModules[name] = true;
   }
 
-  async function loadAllJSON() {
+  function applyLoadedData(meta, flwData, crpData, recData, nbrData) {
+    applyModuleData('meta', meta);
+    applyModuleData('flowers', flwData);
+    applyModuleData('crops', crpData);
+    applyModuleData('recipes', recData);
+    applyModuleData('neighbors', nbrData);
+    bundleLoaded = true;
+  }
+
+  async function loadAllFromBundle() {
+    if (bundleLoaded) return;
+    const b = await loadOfflineBundle();
+    applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes, b.neighbors);
+  }
+
+  function loadModule(name) {
+    if (loadedModules[name]) return Promise.resolve();
+    if (pendingLoads[name]) return pendingLoads[name];
     if (window.location.protocol === 'file:') {
-      const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes, b.neighbors);
-      return;
+      return (pendingLoads[name] = loadAllFromBundle().finally(() => { delete pendingLoads[name]; }));
     }
-    try {
-      const bust = '?t=' + Date.now();
-      const opts = { cache: 'no-store' };
-      const [metaRes, flwRes, crpRes, recRes, nbrRes] = await Promise.all([
-        fetch('./data/site_meta.json' + bust, opts),
-        fetch('./data/flowers.json' + bust, opts),
-        fetch('./data/crops.json' + bust, opts),
-        fetch('./data/recipes.json' + bust, opts),
-        fetch('./data/neighbors.json' + bust, opts),
-      ]);
-      if (!metaRes.ok || !flwRes.ok || !crpRes.ok || !recRes.ok || !nbrRes.ok) throw new Error('JSON load failed');
-      const [meta, flwData, crpData, recData, nbrData] = await Promise.all([metaRes.json(), flwRes.json(), crpRes.json(), recRes.json(), nbrRes.json()]);
-      applyLoadedData(meta, flwData, crpData, recData, nbrData);
-    } catch (_) {
-      const b = await loadOfflineBundle();
-      applyLoadedData(b.site_meta, b.flowers, b.crops, b.recipes, b.neighbors);
+    pendingLoads[name] = fetch(DATA_FILES[name], { cache: 'no-cache' })
+      .then(res => {
+        if (!res.ok) throw new Error('JSON load failed: ' + name);
+        return res.json();
+      })
+      .then(data => applyModuleData(name, data))
+      .catch(() => loadAllFromBundle())
+      .finally(() => { delete pendingLoads[name]; });
+    return pendingLoads[name];
+  }
+
+  async function ensureTabData(tab) {
+    const deps = TAB_DEPS[tab] || ['meta'];
+    const need = deps.filter(d => !loadedModules[d]);
+    if (need.length) await Promise.all(need.map(loadModule));
+    if (tab === 'crops' || tab === 'recipes') preloadCropImages();
+  }
+
+  function scheduleIdlePrefetch() {
+    const run = () => {
+      const rest = Object.keys(DATA_FILES).filter(k => !loadedModules[k]);
+      if (!rest.length) return;
+      Promise.all(rest.map(loadModule)).then(() => {
+        if (loadedModules.flowers) updateIslandBadge();
+      }).catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      setTimeout(run, 600);
     }
   }
 
@@ -594,8 +638,11 @@
     fab.textContent = rect.top > 150 ? '↓ 看排阵蓝图' : '↑ 调参数';
   }
 
-  function switchTab(tab) {
+  let switchTabSeq = 0;
+
+  async function switchTab(tab) {
     closeMobileSheet();
+    const seq = ++switchTabSeq;
     state.activeTab = tab;
     document.querySelectorAll('.nav-tab').forEach(b => {
       const on = b.dataset.tab === tab;
@@ -614,6 +661,9 @@
     document.getElementById('tab-crops').classList.toggle('hidden', tab !== 'crops');
     document.getElementById('tab-recipes').classList.toggle('hidden', tab !== 'recipes');
     document.getElementById('tab-neighbors').classList.toggle('hidden', tab !== 'neighbors');
+
+    await ensureTabData(tab);
+    if (seq !== switchTabSeq) return;
 
     if (tab === 'flowers') {
       renderSpeciesSelectorBar();
@@ -638,7 +688,7 @@
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
     saveLocal();
-    updateIslandBadge();
+    if (loadedModules.flowers) updateIslandBadge();
   }
 
   function updateIslandBadge() {
@@ -1498,7 +1548,7 @@
               <button type="button" class="crop-pick-card ${isSingle ? 'single-mode' : ''} ${on ? 'selected' : ''}"
                       ${dataAttr}="${c.id}"
                       style="${on ? `background:${c.bg};border-color:${c.color}` : ''}">
-                <img class="crop-icon-md" src="${c.icon}" alt="${c.name}" />
+                <img class="crop-icon-md" src="${c.icon}" alt="${c.name}" width="30" height="30" loading="lazy" decoding="async" />
                 <div class="crop-pick-info">
                   <span class="crop-pick-name">${c.name}</span>
                   <span class="crop-pick-days">${c.days}天 · ${c.type}</span>
@@ -1682,7 +1732,7 @@
                 <div class="fk-mother-card">
                   <div class="fk-mother-head">
                     <span class="fk-mother-crop">
-                      <img class="crop-icon-md" src="${c.icon}" alt="${c.name}" />
+                      <img class="crop-icon-md" src="${c.icon}" alt="${c.name}" width="30" height="30" loading="lazy" decoding="async" />
                       <span>${c.name}</span>
                       <span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}">${c.days}天</span>
                     </span>
@@ -1875,7 +1925,7 @@
                    style="background:${crop.bg};border-color:${crop.border};color:${crop.color}"
                    data-cp="${pi}" data-r="${rIdx}" data-c="${cIdx}">
                 ${tagHtml}
-                <img class="crop-cell-icon" src="${crop.icon}" alt="${crop.name}" />
+                <img class="crop-cell-icon" src="${crop.icon}" alt="${crop.name}" width="32" height="32" loading="lazy" decoding="async" />
                 <span class="crop-cell-sub">${cellSub}</span>
               </div>
             </td>`;
@@ -1891,7 +1941,7 @@
 
       const breakdownHtml = Object.entries(ev.cropBreakdown).map(([cid, info]) => {
         const c = getCrop(cid);
-        return `<span class="crop-stat-chip"><img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" />${c.name} <strong>${info.total}</strong>（精${info.premium}/硕${info.bountiful}）</span>`;
+        return `<span class="crop-stat-chip"><img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" width="20" height="20" loading="lazy" decoding="async" />${c.name} <strong>${info.total}</strong>（精${info.premium}/硕${info.bountiful}）</span>`;
       }).join('');
 
       let insp = '👆 紫标 <strong>「精」=精品提质肥</strong> ｜ 蓝标 <strong>「硕」=硕果累累肥</strong>；点击格子看邻域详情，点击行号逐行打勾';
@@ -1976,7 +2026,7 @@
         ? (p.auraMin === p.auraMax ? `${p.auraMin}` : `${p.auraMin}~${p.auraMax}`) : '—';
       return `
       <tr>
-        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
+        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" width="26" height="26" loading="lazy" decoding="async" />${c.name}</span></td>
         <td data-label="熟期与茬数"><span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}">${c.days} 天熟 · ${c.harvests} 茬</span></td>
         <td data-label="植株分类">${c.type}株</td>
         <td data-label="菜谱颜色"><strong>${c.colorGroup}</strong></td>
@@ -2011,7 +2061,7 @@
           </span></td>`;
       }).join('');
       return `<tr>
-        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" />${c.name}</span></td>
+        <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" width="26" height="26" loading="lazy" decoding="async" />${c.name}</span></td>
         ${cells}
       </tr>`;
     }).join('');
@@ -2089,8 +2139,6 @@
       totalP += b.p || 0;
       totalG += b.g || 0;
     }
-    const pill = document.getElementById('bag-summary-pill');
-    if (pill) pill.textContent = `已录 ${kinds}/${CROP_LIST.length} 种 · 普${totalN} / 紫${totalP} / 金${totalG}`;
     const pinnedCount = (state.pinnedRecipeIds || []).length;
     const dock = document.getElementById('recipe-dock-summary');
     if (dock) {
@@ -2110,7 +2158,7 @@
         <div class="bag-crop-card ${hasStock ? 'has-stock' : ''}" data-bag-card="${c.id}">
           <div class="bag-crop-head">
             <span class="bag-crop-name">
-              <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" />
+              <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" width="20" height="20" loading="lazy" decoding="async" />
               <span>${c.name}</span>
             </span>
             <span class="${c.days === 1 ? 'badge-d1' : 'badge-d2'}" style="font-size:10px;padding:1px 6px">${c.days}天</span>
@@ -2293,7 +2341,7 @@
       const rSample = Array.from(item.recipes).slice(0, 2).join('、') + (item.recipes.size > 2 ? ` 等${item.recipes.size}道` : '');
       return `
         <span class="gap-chip q-${item.quality}" title="关联菜谱：${Array.from(item.recipes).join('、')}">
-          <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" />
+          <img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" width="20" height="20" loading="lazy" decoding="async" />
           <span>${c.name}</span>
           <strong>${qTxt} ×${item.deficit}</strong>
           <span style="font-size:10.5px;opacity:0.78">(${rSample})</span>
@@ -2406,7 +2454,7 @@
             <div class="farm-rec-crops">
               ${rec.cropIds.map(cid => {
                 const c = getCrop(cid);
-                return `<span class="usable-crop-pill"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" />${c.name}</span>`;
+                return `<span class="usable-crop-pill"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" width="16" height="16" loading="lazy" decoding="async" />${c.name}</span>`;
               }).join('')}
             </div>
             <div class="farm-rec-actions">
@@ -2510,7 +2558,7 @@
           const c = getCrop(cid);
           const have = getBagQty(cid, s.quality);
           const cls = s.isFarmable ? (have >= s.qty ? 'has-it' : (have > 0 ? '' : 'lack-it')) : '';
-          return `<span class="usable-crop-pill ${cls}"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" />${c.name}${s.isFarmable ? `(${qualityShortLabel(s.quality)}:${have})` : ''}</span>`;
+          return `<span class="usable-crop-pill ${cls}"><img class="crop-icon-sm" style="width:16px;height:16px" src="${c.icon}" alt="${c.name}" width="16" height="16" loading="lazy" decoding="async" />${c.name}${s.isFarmable ? `(${qualityShortLabel(s.quality)}:${have})` : ''}</span>`;
         }).join('');
         const otherPills = (s.others || []).map(o => `<span class="usable-other-pill">${o}</span>`).join('');
         const purpleWarn = (s.quality !== 'normal' && s.grp && s.grp.purpleOnlyCrops && (s.grp.others || []).length > 0)
@@ -2740,6 +2788,7 @@
   }
 
   function exportCropPNG() {
+    preloadCropImages();
     const plan = state.currentCropPlan;
     if (!plan || !plan.patches.length) return;
     const validPatches = plan.patches.filter(p => p.grid && p.grid.length > 0);
@@ -2880,8 +2929,8 @@
     // 过滤后若当前选中项不在列表，自动切到第一位
     if (!list.some(n => n.id === selectedNeighborId)) selectedNeighborId = list[0].id;
     box.innerHTML = list.map(n => `
-      <button type="button" class="nbr-pick ${nbrBadgeClass(n.system)} ${n.id === selectedNeighborId ? 'active' : ''}" data-id="${nbrEsc(n.id)}" data-region="${nbrEsc(n.regionKey || '')}" aria-pressed="${n.id === selectedNeighborId}" title="${nbrEsc(n.name)} · 所属星系：${nbrEsc(n.system)} · 初次偶遇：${nbrEsc(n.region || n.area)}">
-        <span class="nbr-pick-img"><img src="${nbrEsc(n.avatar)}" alt="${nbrEsc(n.name)}" width="440" height="440" loading="lazy"></span>
+      <button type="button" class="nbr-pick ${nbrBadgeClass(n.system)} ${n.id === selectedNeighborId ? 'active' : ''}" data-id="${nbrEsc(n.id)}" data-region="${nbrEsc(n.regionKey || '')}" aria-pressed="${n.id === selectedNeighborId}" title="${nbrEsc(n.name)} · 所属星系：${nbrEsc(n.system)} · 初次偶遇：${nbrEsc(n.region)}">
+        <span class="nbr-pick-img"><img src="${nbrEsc(n.avatar)}" alt="${nbrEsc(n.name)}" width="200" height="200" loading="lazy" decoding="async"></span>
         <span class="nbr-pick-name">${nbrEsc(n.name)}</span>
       </button>`).join('');
   }
@@ -2910,7 +2959,7 @@
     box.innerHTML = `
       <section class="section-card accent-sky nbr-detail ${nbrBadgeClass(n.system)}">
         <div class="nbr-detail-head">
-          <div class="nbr-detail-portrait"><img src="${nbrEsc(n.avatarCard)}" alt="${nbrEsc(n.name)}" width="440" height="630"></div>
+          <div class="nbr-detail-portrait"><img src="${nbrEsc(n.avatarCard)}" alt="${nbrEsc(n.name)}" width="280" height="400" decoding="async"></div>
           <div class="nbr-detail-id">
             <div class="nbr-detail-title-row">
               <h2 class="nbr-detail-name">${nbrEsc(n.name)}</h2>
@@ -2919,7 +2968,7 @@
             <div class="nbr-detail-en">${nbrEsc(n.en || '')} · ${nbrEsc(n.job)}</div>
             <div class="nbr-origin-row">
               <span class="nbr-origin-badge nbr-origin-system ${nbrBadgeClass(n.system)}"><em>所属星系</em><b>${nbrEsc(n.system)}</b></span>
-              <span class="nbr-origin-badge nbr-origin-region" data-region="${nbrEsc(n.regionKey || '')}"><em>初次偶遇星域</em><b>${nbrEsc(n.region || n.area)}</b></span>
+              <span class="nbr-origin-badge nbr-origin-region" data-region="${nbrEsc(n.regionKey || '')}"><em>初次偶遇星域</em><b>${nbrEsc(n.region)}</b></span>
               <span class="nbr-origin-badge nbr-origin-birthday"><em>生日</em><b>🎂 ${nbrEsc(n.birthday)}</b></span>
             </div>
             <div class="nbr-signature">“${nbrEsc(n.signature)}”</div>
@@ -3396,7 +3445,10 @@
   }
 
   async function boot() {
-    try { await loadAllJSON(); }
+    loadLocal();
+    const validTabs = ['flowers', 'crops', 'recipes', 'island', 'neighbors'];
+    const initialTab = validTabs.includes(state.activeTab) ? state.activeTab : 'flowers';
+    try { await ensureTabData(initialTab); }
     catch (_) {
       document.getElementById('tab-crops').classList.add('hidden');
       document.getElementById('tab-flowers').classList.add('hidden');
@@ -3406,12 +3458,10 @@
       document.getElementById('boot-error').classList.remove('hidden');
       return;
     }
-    loadLocal();
     applySiteMeta();
     bindEvents();
-    for (const sp of FLOWER_SPECIES) getSpeciesCounts(sp);
-    const validTabs = ['flowers', 'crops', 'recipes', 'island', 'neighbors'];
-    switchTab(validTabs.includes(state.activeTab) ? state.activeTab : 'flowers');
+    await switchTab(initialTab);
+    scheduleIdlePrefetch();
   }
 
   boot();
