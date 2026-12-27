@@ -1775,8 +1775,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .split-left .crop-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .split-left .fk-mothers-panel { margin-top: 10px; margin-bottom: 0; padding: 11px 12px; }
 .split-left .fk-mothers-grid { grid-template-columns: 1fr; }
-.split-left .flower-inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.split-left .flower-input-card { padding: 9px 10px; }
+.split-left .flower-inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.split-left .flower-input-card { padding: 6px 8px; gap: 4px; border-radius: 10px; }
+@media (min-width: 769px) {
+  .split-left .flower-label { font-size: 12.5px; gap: 4px; }
+  .split-left .flower-label svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .split-left .flower-input-top .tier-pill { font-size: 10.5px; padding: 1px 6px; }
+  .split-left .flower-input-card .stepper { padding: 2px; border-radius: 8px; }
+  .split-left .flower-input-card .stepper-btn { width: 24px; height: 22px; font-size: 14px; border-radius: 6px; }
+  .split-left .flower-input-card .stepper .clean-num-input { font-size: 14px; min-width: 30px; }
+  .split-left .flower-hint { font-size: 10.5px; line-height: 1.25; }
+}
 .split-left .sp-group-label { min-width: 56px; }
 
 /* 菜谱页首屏大搜索框 & 工具抽屉条 */

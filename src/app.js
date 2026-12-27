@@ -972,7 +972,7 @@
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        const styleLabel = state.optStyle === 'water2x3' ? '省水 2×3 (4包2)' : (state.optStyle === 'neat' ? '规整直线 (WBWB)' : '极限棋盘 (M1)');
+        const styleLabel = state.optStyle === 'water2x3' ? '省水 2×3 (4包2)' : (state.optStyle === 'neat' ? '规整直线 (WBWB)' : '极限棋盘');
         parts.push(`当前为 <strong>${styleLabel}</strong> 模式，共 ${plan.zones.length} 个花区`);
       }
       parts.push(realInvalid === 0 ? '✅ 0 同色干扰' : `⚠️ 存在 <strong>${realInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
@@ -983,7 +983,7 @@
 
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
-      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成 M1 最优排阵</h3><p>支持「极限棋盘 (M1)」、「规整直线 (WBWB)」与「省水 2×3 (4包2)」三档</p></div>`;
+      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>支持「极限棋盘」、「规整直线 (WBWB)」与「省水 2×3 (4包2)」三档</p></div>`;
       updateMobileSummaryBars();
       return;
     }
@@ -1211,7 +1211,7 @@
 
   function buildFlowerInspector(z, grid, ev, sel, isEdit, picked) {
     if (isEdit) {
-      if (!picked) return '✋ <strong>手动挪花模式</strong>：点任意一格抓起，再点目标格立即互换/挪动，实时重算 M1 期望与干扰';
+      if (!picked) return '✋ <strong>手动挪花模式</strong>：点任意一格抓起，再点目标格立即互换/挪动，实时重算预期产出与同色干扰';
       const coord = `${colLabel(picked.c)}${picked.r + 1}`;
       const pv = grid[picked.r][picked.c];
       const pf = resolveZoneFlower(z, pv);
@@ -2669,7 +2669,7 @@
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 20px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`🌸 星布谷地 · ${sp.name}杂交 M1 最优蓝图`, padX + 20, 48);
+    ctx.fillText(`🌸 星布谷地 · ${sp.name}杂交最优蓝图`, padX + 20, 48);
     ctx.font = '12.5px "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.fillText(`日均期望 ${totalExp.toFixed(1)} 芽（新色~${totalNew.toFixed(1)}） ｜ 共 ${items.length} 片花圃 ｜ 务必找4好友浇满水！`, padX + 20, 72);
@@ -2751,7 +2751,7 @@
     ctx.fillText(`🌱 重要：每片外围 1 圈请预留可出芽地面（草地/幼苗图标沙土路），严禁 2/3 排 AABB ｜ ${SITE_META ? SITE_META.footerNote : ''}`, padX, canvasH - 14);
 
     const a = document.createElement('a');
-    a.download = `星布谷地_${sp.name}_M1期望${totalExp.toFixed(1)}芽.png`;
+    a.download = `星布谷地_${sp.name}_期望${totalExp.toFixed(1)}芽.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
     showToast('✅ 已保存高清 PNG 鲜花蓝图！');
