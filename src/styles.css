@@ -1234,6 +1234,75 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .crop-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
+/* 果王 2+1 不可种植路面格 & 焕彩围花格 */
+.crop-cell.fk-blocked {
+  background: repeating-linear-gradient(
+    -45deg,
+    #F3F4F6,
+    #F3F4F6 5px,
+    #E5E7EB 5px,
+    #E5E7EB 10px
+  ) !important;
+  border: 1.5px dashed #B8BEC8 !important;
+  color: #6B7280 !important;
+}
+.crop-cell.fk-blocked .fk-blocked-x {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  color: #8A919E;
+}
+.crop-cell.fk-flower {
+  border-style: dashed !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.crop-cell.fk-flower .fk-flower-ico {
+  font-size: 18px;
+  line-height: 1.1;
+}
+.fk-aura-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.fk-aura-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.fk-aura-pill {
+  border: 1.2px solid var(--border);
+  background: #FAFBFD;
+  color: var(--text-sub);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+.fk-aura-pill:hover { border-color: #C4CBD8; background: #fff; }
+.fk-aura-pill.active {
+  background: var(--tone-bg, #FFF3D6);
+  border-color: var(--tone-border, #E5B952);
+  color: var(--tone-color, #9A6300);
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.08);
+}
+.fk-aura-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 /* 多作物梦幻果王母株录入卡区 */
 .fk-mothers-panel {
   background: var(--amber-soft);

@@ -1,14 +1,13 @@
 /**
- * 《星布谷地》（Petit Planet）农田变异最优排阵求解引擎 v2.2
+ * 《星布谷地》（Petit Planet）农田变异最优排阵求解引擎 v3.0
  *
- * 升级特性：
- * 1. 默认总耕地上限 90 格、默认按单片耕地铺设（6×5 = 30 格/片 → 默认 3 片）
- * 2. 四大种植期望：'bountiful'(只要丰硕) | 'exotic'(只要奇异) | 'both'(丰硕+奇异都要) | 'fruitking'(多作物梦幻果王)
- * 3. 所有布局方式（含梦幻果王）的 宽(列) 与 高(行) 均可留空，留空即默认为「不限」：
- *    - 宽与高都留空 → 纯自由最优阵
- *    - 仅填宽或仅填高 → 单边严格约束、另一边不限自由延展
- *    - 宽与高都填写 → 按单片 R×C 多片铺设 + 零头独立最优重排
- * 4. 梦幻果王支持同时选择多种作物，按所选作物分别录入各自的丰硕/奇异母株数，并完整支持自定义布局约束
+ * 升级特性（结合 2026-12-28 实机录屏 + 焕彩梦幻果王机制）：
+ * 1. 梦幻果王采用「2+1 独立 L 形」（1 成熟丰硕 + 1 成熟奇异 + 1 同种普通苗 + 第 4 格不可种植路面）
+ *    —— 基于锁亲本推断（每对丰+奇每日仅判 1 次），90 格上限可达 30 组独立开奖（vs 旧版 2×3 仅 15 组 / 3×3 仅 10 组）
+ * 2. 焕彩梦幻果王自动按目标色系（绿/青 → 蓝 → 紫 → 黄 → 红）聚类围花，杜绝异色互相污染；
+ *    支持「独立花圈（防锁花，常规 4 朵 / 黄雾 6 朵）」与「共享花带（省花）」与「不围花」三档
+ * 3. 不可种植路面（×）与围花均不计入耕地上限，仅真实作物占格
+ * 4. 支持果王余地自动刷丰硕/奇异母株（与果王区至少留 1 格间隔）
  */
 
 const CROP_DIRS8 = [
@@ -16,6 +15,46 @@ const CROP_DIRS8 = [
   [ 0, -1],          [ 0, 1],
   [ 1, -1], [ 1, 0], [ 1, 1],
 ];
+
+const AURA_TONE_ORDER = ['绿/青', '蓝', '紫', '黄', '红', 'none'];
+const AURA_TONE_META = {
+  '绿/青': {
+    label: '绿/青色花带', short: '青花', emoji: '🌿',
+    bg: '#EAF7EE', border: '#7BC594', color: '#1F7A44', badge: '#2D8C54',
+    flowers: '青百合 / 青月季 / 青雏菊（不浇水）',
+  },
+  '蓝': {
+    label: '蓝色花带', short: '蓝花', emoji: '💠',
+    bg: '#EAF3FD', border: '#7EB0EB', color: '#1E5FA8', badge: '#2C74C4',
+    flowers: '蓝月季 / 蓝百子莲（不浇水）',
+  },
+  '紫': {
+    label: '紫色花带', short: '紫花', emoji: '💜',
+    bg: '#F3ECFC', border: '#B28DE2', color: '#6432A8', badge: '#7844C2',
+    flowers: '紫霞月季 / 紫帝王花（不浇水）',
+  },
+  '黄': {
+    label: '黄色花带', short: '黄花', emoji: '🌼',
+    bg: '#FFF9E2', border: '#E8C55B', color: '#996A00', badge: '#C48A06',
+    flowers: '黄向日葵 / 黄雏菊 / 奶黄花（不浇水）',
+  },
+  '红': {
+    label: '红色花带', short: '红花', emoji: '🌺',
+    bg: '#FDECEF', border: '#EA8C9E', color: '#A82644', badge: '#C73858',
+    flowers: '红朱顶红 / 红帝王花（不浇水）',
+  },
+  'none': {
+    label: '无围花（普通梦幻果王）', short: '无花', emoji: '👑',
+    bg: '#FFF7E6', border: '#E8C57B', color: '#9A6300', badge: '#C98512',
+    flowers: '不围花（组间留空防跨组锁亲本）',
+  },
+};
+
+const SIX_FLOWER_AURA_KEYS = new Set(['garlic:黄雾', 'cabbage:黄雾', 'carrot:黄雾']);
+
+function isCropPlantCell(cell) {
+  return !!cell && cell.role !== 'blocked' && cell.role !== 'flower';
+}
 
 function analyzeCropGrid(grid, mode) {
   const H = grid.length;
@@ -26,12 +65,24 @@ function analyzeCropGrid(grid, mode) {
   let near7 = 0;
   let premiumCount = 0;
   let bountifulFertCount = 0;
+  let blockedCount = 0;
+  let flowerCount = 0;
   const cropBreakdown = {};
 
   for (let r = 0; r < H; r++) {
     for (let c = 0; c < W; c++) {
       const cell = grid[r][c];
       if (!cell) continue;
+      if (cell.role === 'blocked') {
+        blockedCount++;
+        meta[r][c] = { same: 0, diff: 0, diffKindCount: 0, fert: 'blocked' };
+        continue;
+      }
+      if (cell.role === 'flower') {
+        flowerCount++;
+        meta[r][c] = { same: 0, diff: 0, diffKindCount: 0, fert: 'flower' };
+        continue;
+      }
       totalPlots++;
 
       let same = 0;
@@ -40,7 +91,7 @@ function analyzeCropGrid(grid, mode) {
 
       for (const [dr, dc] of CROP_DIRS8) {
         const nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < H && nc >= 0 && nc < W && grid[nr][nc]) {
+        if (nr >= 0 && nr < H && nc >= 0 && nc < W && isCropPlantCell(grid[nr][nc])) {
           const nb = grid[nr][nc];
           if (nb.cropId === cell.cropId) same++;
           else { diff++; diffKinds.add(nb.cropId); }
@@ -80,6 +131,8 @@ function analyzeCropGrid(grid, mode) {
     coreCount: full8 + near7,
     premiumCount,
     bountifulFertCount,
+    blockedCount,
+    flowerCount,
     cropBreakdown,
     meta,
   };
@@ -327,199 +380,196 @@ function buildFixedExoticPatch(R, C, paletteMode, selectedIds) {
 }
 
 /**
- * 统计单个梦幻果王网格的合法 2×2 框数与各角色株数
+ * 按焕彩色系聚类排布独立梦幻果王单元（2+1 独立 L 形：3 格耕地 + 第 4 格不可种植路面）
+ * 支持三种围花策略：
+ * - 'isolated'：独立花圈（防锁花，常规 4 朵正交花 / 黄雾 6 朵正交花，0 花共享、0 跨组串框）
+ * - 'shared'：共享花带（相邻同色组共享中间 2 朵花，省花紧凑）
+ * - 'none'：不围花（每组 2×2，横竖组间各空 1 格防跨组锁亲本）
  */
-function evaluateFruitKingGrid(grid) {
-  let validBoxes = 0, seedlings = 0, mothersB = 0, mothersE = 0;
-  const H = grid.length;
-  const W = H > 0 ? grid[0].length : 0;
-  for (let r = 0; r < H; r++) {
-    for (let c = 0; c < W; c++) {
-      const cell = grid[r][c];
-      if (!cell) continue;
-      if (cell.role === 'seedling') seedlings++;
-      else if (cell.role === 'bountiful') mothersB++;
-      else if (cell.role === 'exotic') mothersE++;
-    }
-  }
-  for (let r = 0; r < H - 1; r++) {
-    for (let c = 0; c < W - 1; c++) {
-      const win = [grid[r][c], grid[r][c + 1], grid[r + 1][c], grid[r + 1][c + 1]];
-      if (win.some(x => !x)) continue;
-      if (win.filter(x => x.role === 'bountiful').length === 1 &&
-          win.filter(x => x.role === 'exotic').length === 1 &&
-          win.filter(x => x.role === 'seedling').length === 2) {
-        validBoxes++;
-      }
-    }
-  }
-  return { validBoxes, seedlings, mothersB, mothersE };
-}
-
-/**
- * 将一段交替母株序列排版成一个水平夹心网格（母株行上下夹幼苗行，中间幼苗行共享）
- */
-function buildFruitKingStripGrid(cropId, motherRows) {
-  const W = Math.max(...motherRows.map(r => r.length));
-  const H = motherRows.length * 2 + 1;
-  const grid = Array.from({ length: H }, () => Array(W).fill(null));
-  for (let mr = 0; mr < motherRows.length; mr++) {
-    const rowData = motherRows[mr];
-    const rMid = mr * 2 + 1;
-    for (let c = 0; c < rowData.length; c++) {
-      grid[rMid][c] = { cropId, role: rowData[c] };
-      grid[rMid - 1][c] = { cropId, role: 'seedling' };
-      grid[rMid + 1][c] = { cropId, role: 'seedling' };
-    }
-  }
-  return grid;
-}
-
-/**
- * 将交替母株序列按最大行宽 maxCols 均匀切分为多行（确保每行 >= 2 株，不留无用单株行）
- */
-function splitSeqIntoRows(seq, maxCols) {
-  const len = seq.length;
-  if (len <= maxCols) return [seq];
-  const numRows = Math.ceil(len / maxCols);
-  const rows = [];
-  let idx = 0;
-  for (let i = 0; i < numRows; i++) {
-    const leftRows = numRows - i;
-    const take = Math.ceil((len - idx) / leftRows);
-    rows.push(seq.slice(idx, idx + take));
-    idx += take;
-  }
-  return rows;
-}
-
-/**
- * 单作物梦幻果王最优求解（支持自由布局、单边限宽/限高、以及按单片 R×C 拆分为多片）
- * 返回 patch 对象数组（通常 1 片，若指定 R×C 且母株多于单片容量则自动拆多片）
- */
-function solveFruitKingForCrop(cropId, nBountiful, nExotic, options = {}) {
+function buildFruitKingTonePatches(fkItems, options = {}) {
   const {
-    layoutMode = 'free',
-    patchR = null,
+    fkAuraEnabled = true,
+    fkFlowerShare = 'isolated',   // 'isolated' | 'shared'
     patchC = null,
-    cropName = cropId,
   } = options;
 
-  const nb = Math.max(0, Math.min(40, Math.floor(nBountiful || 0)));
-  const ne = Math.max(0, Math.min(40, Math.floor(nExotic || 0)));
-  if (nb < 1 || ne < 1) {
-    return [{
-      mode: 'fruitking',
-      cropId,
-      title: `${cropName} · 梦幻果王（母株不足）`,
-      badge: '⚠️ 需丰硕+奇异各 ≥ 1',
-      grid: [],
-      eval: analyzeCropGrid([], 'fruitking'),
-      validBoxes: 0,
-      seedlings: 0,
-      mothersB: nb,
-      mothersE: ne,
-      note: `${cropName} 当前丰硕 ${nb} 株、奇异 ${ne} 株，至少各需 1 株才能拼出 2×2 梦幻果王判定框`,
-    }];
-  }
+  const effFlowerMode = fkAuraEnabled ? fkFlowerShare : 'none';
+  const units = [];
+  const leftoverMothers = [];
+  const missingItems = [];
 
-  // 生成最长纯交替序列 丰-奇-丰-奇...（相邻必异，每段相邻对=2个2×2合法框）
-  const seq = [];
-  let rb = nb, re = ne, turnB = rb >= re;
-  while (rb > 0 || re > 0) {
-    if (turnB && rb > 0) { seq.push('bountiful'); rb--; }
-    else if (!turnB && re > 0) { seq.push('exotic'); re--; }
-    else if (rb > 0) { seq.push('bountiful'); rb--; }
-    else { seq.push('exotic'); re--; }
-    turnB = !turnB;
-  }
-  const maxPairsLen = Math.min(nb, ne) * 2 + (nb !== ne ? 1 : 0);
-  const usedSeq = seq.slice(0, maxPairsLen);
-
-  const effR = (layoutMode === 'patch' && patchR && patchR >= 2) ? Math.floor(patchR) : null;
-  const effC = (layoutMode === 'patch' && patchC && patchC >= 2) ? Math.floor(patchC) : null;
-
-  const grids = [];
-
-  // 特例：限高为 2（2 行专用竖对阵：[苗, 丰, 苗, 奇, 苗] / [苗, 奇, 苗, 丰, 苗]）
-  if (effR === 2) {
-    const pairsCount = Math.min(nb, ne);
-    const maxPairsPerPatch = effC ? Math.max(1, Math.floor((effC - 1) / 2)) : pairsCount;
-    let remPairs = pairsCount;
-    while (remPairs > 0) {
-      const k = Math.min(remPairs, maxPairsPerPatch);
-      const W = 2 * k + 1;
-      const g = Array.from({ length: 2 }, () => Array(W).fill(null));
-      for (let c = 0; c < W; c++) {
-        if (c % 2 === 0) {
-          g[0][c] = { cropId, role: 'seedling' };
-          g[1][c] = { cropId, role: 'seedling' };
-        } else {
-          const pIdx = (c - 1) / 2;
-          g[0][c] = { cropId, role: pIdx % 2 === 0 ? 'bountiful' : 'exotic' };
-          g[1][c] = { cropId, role: pIdx % 2 === 0 ? 'exotic' : 'bountiful' };
-        }
-      }
-      grids.push(g);
-      remPairs -= k;
+  for (const item of fkItems) {
+    const nb = Math.max(0, Math.min(40, Math.floor(item.nBountiful || 0)));
+    const ne = Math.max(0, Math.min(40, Math.floor(item.nExotic || 0)));
+    const pairs = Math.min(nb, ne);
+    if (pairs < 1) {
+      missingItems.push({ cropId: item.cropId, cropName: item.cropName || item.cropId, nb, ne });
+      continue;
     }
-  } else if (usedSeq.length === 2 && (!effC || effC >= 3) && (!effR || effR >= 2)) {
-    // 1 丰 + 1 奇 经典紧凑 2×3（6 格 2 框）
-    grids.push([
-      [{ cropId, role: 'seedling' }, { cropId, role: usedSeq[0] }, { cropId, role: 'seedling' }],
-      [{ cropId, role: 'seedling' }, { cropId, role: usedSeq[1] }, { cropId, role: 'seedling' }],
-    ]);
-  } else if (effR && effC) {
-    // 宽高均指定：按单片 R×C 拆分为多片，每片最多放 floor((effR-1)/2) 条母株行、每行 <= effC 株
-    const mRowsPerPatch = Math.max(1, Math.floor((effR - 1) / 2));
-    const maxCols = Math.max(2, effC);
-    const allRows = splitSeqIntoRows(usedSeq, maxCols);
-    for (let i = 0; i < allRows.length; i += mRowsPerPatch) {
-      grids.push(buildFruitKingStripGrid(cropId, allRows.slice(i, i + mRowsPerPatch)));
+    if (nb > pairs || ne > pairs) {
+      leftoverMothers.push({
+        cropId: item.cropId,
+        cropName: item.cropName || item.cropId,
+        leftB: nb - pairs,
+        leftE: ne - pairs,
+      });
     }
-  } else if (effC && !effR) {
-    // 仅限宽、高不限：在宽度 <= effC 内竖向堆叠共享幼苗行！
-    const maxCols = Math.max(2, effC);
-    const rows = splitSeqIntoRows(usedSeq, maxCols);
-    grids.push(buildFruitKingStripGrid(cropId, rows));
-  } else if (effR && !effC) {
-    // 仅限高、宽不限：最多 floor((effR-1)/2) 条母株行，横向展开
-    const maxMRows = Math.max(1, Math.floor((effR - 1) / 2));
-    const targetMRows = usedSeq.length >= 10 ? Math.min(maxMRows, Math.ceil(usedSeq.length / 6)) : 1;
-    const colsPerRow = Math.ceil(usedSeq.length / targetMRows);
-    const rows = splitSeqIntoRows(usedSeq, Math.max(2, colsPerRow));
-    grids.push(buildFruitKingStripGrid(cropId, rows));
-  } else {
-    // 纯自由最大期望（宽高均不限）
-    const colsPerRow = usedSeq.length >= 10 ? Math.min(9, Math.ceil(usedSeq.length / 2)) : usedSeq.length;
-    const rows = splitSeqIntoRows(usedSeq, Math.max(2, colsPerRow));
-    grids.push(buildFruitKingStripGrid(cropId, rows));
+    const tone = (fkAuraEnabled && item.auraTone && AURA_TONE_META[item.auraTone]) ? item.auraTone : 'none';
+    const auraName = tone === 'none' ? '普通' : (item.auraName || '');
+    const needFlowers = tone === 'none'
+      ? 0
+      : (SIX_FLOWER_AURA_KEYS.has(`${item.cropId}:${auraName}`) ? 6 : 4);
+
+    for (let i = 0; i < pairs; i++) {
+      units.push({
+        cropId: item.cropId,
+        cropName: item.cropName || item.cropId,
+        days: item.days || 1,
+        plots: 3,
+        tone,
+        auraName,
+        auraPrice: item.auraPrice || 0,
+        needFlowers,
+      });
+    }
   }
 
-  const bDesc = (effR || effC) ? ` · ${formatBoundDesc(effR, effC)}` : '';
-  return grids.map((g, idx) => {
-    const fkEval = evaluateFruitKingGrid(g);
-    const ev = analyzeCropGrid(g, 'fruitking');
-    const multiTag = grids.length > 1 ? `（第 ${idx + 1}/${grids.length} 片）` : '';
+  const patches = [];
+  if (!units.length) {
     return {
-      mode: 'fruitking',
-      cropId,
-      title: `${cropName} · 梦幻果王阵${multiTag}（${fkEval.validBoxes} 个合法 2×2 框${bDesc}）`,
-      badge: `👑 ${cropName}果王${grids.length > 1 ? ` #${idx + 1}` : ''}`,
-      grid: g,
-      eval: ev,
-      validBoxes: fkEval.validBoxes,
-      seedlings: fkEval.seedlings,
-      mothersB: fkEval.mothersB,
-      mothersE: fkEval.mothersE,
-      isRemainder: false,
-      note: `占 ${ev.totalPlots} 格（${ev.H}×${ev.W}）：${fkEval.mothersB} 丰硕 + ${fkEval.mothersE} 奇异母株 + ${fkEval.seedlings} 普通苗（普通苗全撒精品提质肥！）`,
+      patches: missingItems.length ? [{
+        mode: 'fruitking',
+        title: '梦幻果王（母株不足）',
+        badge: '⚠️ 需丰硕+奇异各 ≥ 1',
+        grid: [],
+        eval: analyzeCropGrid([], 'fruitking'),
+        validBoxes: 0,
+        unitCount: 0,
+        flowerCount: 0,
+        blockedCount: 0,
+        note: `当前所选作物至少需要「丰硕 ≥ 1 且 奇异 ≥ 1」才能组成独立 2+1 L 形果王组`,
+      }] : [],
+      leftoverMothers,
+      missingItems,
     };
-  });
+  }
+
+  const groupsMap = new Map();
+  for (const u of units) {
+    if (!groupsMap.has(u.tone)) groupsMap.set(u.tone, []);
+    groupsMap.get(u.tone).push(u);
+  }
+
+  for (const tone of AURA_TONE_ORDER) {
+    if (!groupsMap.has(tone)) continue;
+    const grpUnits = groupsMap.get(tone);
+    const tm = AURA_TONE_META[tone] || AURA_TONE_META.none;
+    const mode = tone === 'none' ? 'none' : effFlowerMode;
+
+    // 计算每排最多放几组
+    let perRow;
+    if (patchC && patchC >= 2) {
+      if (mode === 'isolated') perRow = Math.max(1, Math.floor(patchC / 4));
+      else if (mode === 'shared') perRow = Math.max(1, Math.floor((patchC - 1) / 3));
+      else perRow = Math.max(1, Math.floor((patchC + 1) / 3));
+    } else {
+      if (mode === 'isolated') perRow = grpUnits.length >= 6 ? 3 : Math.min(3, grpUnits.length);
+      else if (mode === 'shared') perRow = grpUnits.length >= 8 ? 4 : Math.min(4, grpUnits.length);
+      else perRow = grpUnits.length >= 8 ? 4 : Math.min(4, grpUnits.length);
+    }
+
+    const rowChunks = [];
+    for (let i = 0; i < grpUnits.length; i += perRow) {
+      rowChunks.push(grpUnits.slice(i, i + perRow));
+    }
+
+    // 计算网格总宽度
+    const maxUnitsInRow = Math.max(...rowChunks.map(ch => ch.length));
+    let W;
+    if (mode === 'isolated') W = maxUnitsInRow * 4;
+    else if (mode === 'shared') W = maxUnitsInRow * 3 + 1;
+    else W = maxUnitsInRow * 3 - 1;
+
+    const makeFlowerCell = () => ({ cropId: '__flower__', role: 'flower', tone, flowerLabel: tm.short, flowersHint: tm.flowers });
+    const makeBlockedCell = (cid) => ({ cropId: cid, role: 'blocked' });
+
+    const gridRows = [];
+    rowChunks.forEach((chunk, rIdx) => {
+      if (rIdx > 0) gridRows.push(Array(W).fill(null));
+      const hasSix = mode !== 'none' && chunk.some(u => u.needFlowers === 6);
+      if (hasSix) {
+        const topRow = Array(W).fill(null);
+        chunk.forEach((u, ui) => {
+          if (u.needFlowers !== 6) return;
+          const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + 1);
+          topRow[x0] = makeFlowerCell();
+          topRow[x0 + 1] = makeFlowerCell();
+        });
+        gridRows.push(topRow);
+      }
+
+      const rA = Array(W).fill(null);
+      const rB = Array(W).fill(null);
+      chunk.forEach((u, ui) => {
+        const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + (mode === 'shared' ? 1 : 0));
+        rA[x0] = { cropId: u.cropId, role: 'bountiful', auraName: u.auraName, tone };
+        rA[x0 + 1] = { cropId: u.cropId, role: 'exotic', auraName: u.auraName, tone };
+        rB[x0] = { cropId: u.cropId, role: 'seedling', auraName: u.auraName, tone };
+        rB[x0 + 1] = makeBlockedCell(u.cropId);
+
+        if (mode === 'isolated') {
+          rA[x0 - 1] = makeFlowerCell();
+          rA[x0 + 2] = makeFlowerCell();
+          rB[x0 - 1] = makeFlowerCell();
+          rB[x0 + 2] = makeFlowerCell();
+        } else if (mode === 'shared') {
+          rA[x0 - 1] = makeFlowerCell();
+          rB[x0 - 1] = makeFlowerCell();
+          rA[x0 + 2] = makeFlowerCell();
+          rB[x0 + 2] = makeFlowerCell();
+        }
+      });
+      gridRows.push(rA, rB);
+    });
+
+    const ev = analyzeCropGrid(gridRows, 'fruitking');
+    const sixCnt = grpUnits.filter(u => u.needFlowers === 6).length;
+    const auraTargets = [...new Set(grpUnits.map(u => u.auraName ? `★${u.auraName}` : '').filter(Boolean))];
+
+    const cropStats = new Map();
+    for (const u of grpUnits) cropStats.set(u.cropName, (cropStats.get(u.cropName) || 0) + 1);
+    const summaryText = [...cropStats.entries()].map(([n, c]) => `${n} ${c}组`).join(' · ');
+
+    const noteParts = [
+      `含 ${summaryText}（占 ${ev.totalPlots} 格耕地，2+1 独立 L 形）`,
+      '第 4 格请涂「不可种植路面」严禁种花，普苗撒精品提质肥',
+    ];
+    if (tone !== 'none') {
+      noteParts.push(`围花推荐：${tm.flowers}（${ev.flowerCount} 朵${mode === 'isolated' ? '，独立零共享' : '，共享花带省花'}${sixCnt > 0 ? `，含 ${sixCnt} 组黄雾 6 花位` : ''}）`);
+    }
+
+    patches.push({
+      mode: 'fruitking',
+      tone,
+      flowerShareMode: mode,
+      title: `${tm.label} · ${grpUnits.length} 组独立果王${auraTargets.length ? `（冲 ${auraTargets.join('/')}）` : ''}`,
+      badge: `${tm.emoji} ${tone === 'none' ? '普通果王' : tm.label} · ${grpUnits.length}组`,
+      grid: gridRows,
+      eval: ev,
+      validBoxes: grpUnits.length,
+      unitCount: grpUnits.length,
+      flowerCount: ev.flowerCount,
+      blockedCount: ev.blockedCount,
+      isRemainder: false,
+      note: noteParts.join(' ｜ '),
+    });
+  }
+
+  return { patches, leftoverMothers, missingItems };
 }
 
 /**
- * 统一农田总规划入口 v2.2
+ * 统一农田总规划入口 v3.0
  */
 function planCrops(options) {
   const {
@@ -531,11 +581,14 @@ function planCrops(options) {
     bountifulCropId = 'wheat',
     exoticK = '9',
     exoticSelectedIds = ['potato', 'pineapple', 'melon', 'carrot', 'corn', 'cucumber', 'cabbage', 'strawberry', 'eggplant'],
-    bothBountifulPlots = 30,         // 自由/单边受限模式下丰硕占格数
-    bothBountifulPatches = 1,        // 双边单片模式下的丰硕片数
-    remainderTarget = 'bountiful',   // 'bountiful' | 'exotic'
-    // 多作物梦幻果王：[{ cropId, cropName, nBountiful, nExotic }, ...]
+    bothBountifulPlots = 30,
+    bothBountifulPatches = 1,
+    remainderTarget = 'bountiful',
+    // 多作物梦幻果王 v3.0：[{ cropId, cropName, days, nBountiful, nExotic, auraTone, auraName, auraPrice }, ...]
     fkItems = null,
+    fkAuraEnabled = true,
+    fkFlowerShare = 'isolated',      // 'isolated' | 'shared'
+    fkRemainderMode = 'none',        // 'none' | 'bountiful' | 'exotic'
     // 兼容旧单作物参数
     fkBountiful = 4,
     fkExotic = 3,
@@ -549,20 +602,34 @@ function planCrops(options) {
 
   const isExactMultiPatch = layoutMode === 'patch' && effR !== null && effC !== null;
   const patches = [];
+  let leftoverMothers = [];
 
   if (goal === 'fruitking') {
     const items = (Array.isArray(fkItems) && fkItems.length > 0)
       ? fkItems
-      : [{ cropId: bountifulCropId, cropName: bountifulCropId, nBountiful: fkBountiful, nExotic: fkExotic }];
+      : [{ cropId: bountifulCropId, cropName: bountifulCropId, days: 1, nBountiful: fkBountiful, nExotic: fkExotic }];
 
-    for (const item of items) {
-      const cropPatches = solveFruitKingForCrop(item.cropId, item.nBountiful, item.nExotic, {
-        layoutMode,
-        patchR: effR,
-        patchC: effC,
-        cropName: item.cropName || item.cropId,
+    const fkRes = buildFruitKingTonePatches(items, {
+      fkAuraEnabled,
+      fkFlowerShare,
+      patchC: effC,
+    });
+    patches.push(...fkRes.patches);
+    leftoverMothers = fkRes.leftoverMothers;
+
+    const fkPlotsUsed = patches.reduce((s, p) => s + p.eval.totalPlots, 0);
+    const remPlots = totalCap - fkPlotsUsed;
+    if (fkRemainderMode !== 'none' && remPlots >= 4) {
+      const remPatch = fkRemainderMode === 'exotic'
+        ? solveExoticCrop(remPlots, exoticK, exoticSelectedIds, effR, effC)
+        : solveBountifulCrop(remPlots, bountifulCropId, effR, effC);
+      patches.push({
+        ...remPatch,
+        title: `余地补种 ${remPatch.eval.totalPlots} 格 · ${fkRemainderMode === 'exotic' ? '奇异母株区' : '纯种丰硕母株区'}`,
+        badge: fkRemainderMode === 'exotic' ? '🌈 余地刷奇异' : '🏆 余地刷丰硕',
+        isRemainder: true,
+        note: `${remPatch.note} ｜ 与果王区请留 ≥1 格间隔（防止第 1 天混种邻域带入次日成熟判定！）`,
       });
-      patches.push(...cropPatches);
     }
   } else if (!isExactMultiPatch) {
     // 情况 A：纯自由布局（effR=null, effC=null）或 仅限定单边（宽/高其一留空=不限）
@@ -645,7 +712,8 @@ function planCrops(options) {
   }
 
   // 全局汇总
-  let totalPlots = 0, totalFull8 = 0, totalNear7 = 0, totalPremium = 0, totalBountifulFert = 0, totalFkBoxes = 0;
+  let totalPlots = 0, totalFull8 = 0, totalNear7 = 0, totalPremium = 0, totalBountifulFert = 0;
+  let totalFkUnits = 0, totalFkFlowers = 0, totalFkBlocked = 0;
   const totalBreakdown = {};
   for (const p of patches) {
     const ev = p.eval;
@@ -654,7 +722,10 @@ function planCrops(options) {
     totalNear7 += ev.near7;
     totalPremium += ev.premiumCount;
     totalBountifulFert += ev.bountifulFertCount;
-    if (p.validBoxes) totalFkBoxes += p.validBoxes;
+    totalFkFlowers += ev.flowerCount || 0;
+    totalFkBlocked += ev.blockedCount || 0;
+    if (p.unitCount) totalFkUnits += p.unitCount;
+    else if (p.validBoxes) totalFkUnits += p.validBoxes;
     for (const [cid, info] of Object.entries(ev.cropBreakdown)) {
       if (!totalBreakdown[cid]) totalBreakdown[cid] = { total: 0, premium: 0, bountiful: 0 };
       totalBreakdown[cid].total += info.total;
@@ -684,7 +755,11 @@ function planCrops(options) {
       totalNear7,
       totalPremium,
       totalBountifulFert,
-      totalFkBoxes,
+      totalFkBoxes: totalFkUnits,
+      totalFkUnits,
+      totalFkFlowers,
+      totalFkBlocked,
+      leftoverMothers,
       totalBreakdown,
     },
   };

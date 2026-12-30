@@ -77,6 +77,9 @@
       wheat: { b: 4, e: 3 },
       rice: { b: 2, e: 2 },
     },
+    fkAuraMode: 'isolated',        // 'isolated' | 'shared' | 'none'
+    fkAuraByCrop: {},              // cropId -> auraIndex (0..3) | -1(普通)
+    fkRemainderMode: 'none',       // 'none' | 'bountiful' | 'exotic'
     cropCheckedRows: {},           // patchIdx -> Set(r)
     cropSelectedCell: {},          // patchIdx -> { r, c }
     cropRefFilter: 'all',
@@ -237,6 +240,9 @@
       remainderTarget: state.remainderTarget,
       fkSelectedIds: state.fkSelectedIds,
       fkCountsByCrop: state.fkCountsByCrop,
+      fkAuraMode: state.fkAuraMode,
+      fkAuraByCrop: state.fkAuraByCrop,
+      fkRemainderMode: state.fkRemainderMode,
       bagCrops: state.bagCrops,
       pinnedRecipeIds: state.pinnedRecipeIds,
     });
@@ -274,6 +280,7 @@
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
+        'fkAuraMode', 'fkAuraByCrop', 'fkRemainderMode',
         'bagCrops', 'pinnedRecipeIds',
       ];
       for (const k of keys) {
@@ -1555,7 +1562,7 @@
     const subSlot = document.getElementById('crop-subparams-slot');
     let subHtml = '';
 
-    if (state.cropGoal === 'exotic' || state.cropGoal === 'both') {
+    if (state.cropGoal === 'exotic' || state.cropGoal === 'both' || (state.cropGoal === 'fruitking' && state.fkRemainderMode === 'exotic')) {
       subHtml += `
         <div class="ctrl-row" style="margin-top:2px">
           <span class="ctrl-label">🌈 奇异混种色数：</span>
@@ -1563,6 +1570,26 @@
             <button class="seg-btn ${state.exoticK === '4' ? 'active' : ''}" data-ek="4">4 色错位</button>
             <button class="seg-btn ${state.exoticK === '5' ? 'active' : ''}" data-ek="5">5 色骑士步(1天熟)</button>
             <button class="seg-btn ${state.exoticK === '9' ? 'active' : ''}" data-ek="9">9 色周期(2天熟天花板)</button>
+          </div>
+        </div>`;
+    }
+
+    if (state.cropGoal === 'fruitking') {
+      subHtml += `
+        <div class="ctrl-row" style="margin-top:2px">
+          <span class="ctrl-label">🌸 焕彩围花：</span>
+          <div class="seg-control seg-wrap" id="seg-fk-aura">
+            <button type="button" class="seg-btn ${state.fkAuraMode === 'isolated' ? 'active' : ''}" data-fk-aura="isolated" title="每组独占正交色花（常规 4 朵 / 黄雾 6 朵），0 花共享防锁花">🌸 独立花圈 (防锁花)</button>
+            <button type="button" class="seg-btn ${state.fkAuraMode === 'shared' ? 'active' : ''}" data-fk-aura="shared" title="相邻同色组共享中间 2 朵花，更省花紧凑">🌿 共享花带 (省花)</button>
+            <button type="button" class="seg-btn ${state.fkAuraMode === 'none' ? 'active' : ''}" data-fk-aura="none" title="不围花，组间空 1 格防跨组锁亲本">🚫 不围花</button>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">🌾 剩余耕地：</span>
+          <div class="seg-control seg-wrap" id="seg-fk-rem">
+            <button type="button" class="seg-btn ${state.fkRemainderMode === 'none' ? 'active' : ''}" data-fk-rem="none">留空仅看果王</button>
+            <button type="button" class="seg-btn ${state.fkRemainderMode === 'bountiful' ? 'active' : ''}" data-fk-rem="bountiful">余地刷丰硕</button>
+            <button type="button" class="seg-btn ${state.fkRemainderMode === 'exotic' ? 'active' : ''}" data-fk-rem="exotic">余地刷奇异</button>
           </div>
         </div>`;
     }
@@ -1613,6 +1640,12 @@
     // 绑定次级参数事件
     subSlot.querySelectorAll('[data-ek]').forEach(b => {
       b.addEventListener('click', () => { state.exoticK = b.dataset.ek; state.cropCheckedRows = {}; renderCropPlanner(); });
+    });
+    subSlot.querySelectorAll('[data-fk-aura]').forEach(b => {
+      b.addEventListener('click', () => { state.fkAuraMode = b.dataset.fkAura; state.cropCheckedRows = {}; renderCropPlanner(); });
+    });
+    subSlot.querySelectorAll('[data-fk-rem]').forEach(b => {
+      b.addEventListener('click', () => { state.fkRemainderMode = b.dataset.fkRem; state.cropCheckedRows = {}; renderCropPlanner(); });
     });
     const rngBoth = document.getElementById('rng-both-bountiful');
     const inpBoth = document.getElementById('inp-both-bplots');
@@ -1680,23 +1713,33 @@
       pickHtml += renderCropPickerGrid(
         'picker-fruitking',
         `👑 选择梦幻果王作物（支持多选，已选 <strong>${state.fkSelectedIds.length}</strong> 种）`,
-        '👆 点击卡片多选，下方逐个填母株数',
+        '👆 点击卡片多选，下方逐个填母株数与目标焕彩',
         false,
         state.fkSelectedIds,
         'data-pick-fk'
       );
 
-      // 每种所选果王作物的独立丰硕/奇异母株数录入卡
+      // 每种所选果王作物的独立丰硕/奇异母株数与目标焕彩录入卡
       pickHtml += `
         <div class="fk-mothers-panel">
           <div class="crop-picker-head" style="margin-bottom:0">
-            <div class="crop-picker-title">👑 已选果王作物的母株数量设置（分别填入各作物的成熟丰硕 &amp; 成熟奇异母株）</div>
-            <span class="panel-note">每种至少各填 1 株即可生成满框 2×2 阵</span>
+            <div class="crop-picker-title">👑 各作物母株与目标焕彩（独立 2+1 L 形 / 默认选 ★ 最高价焕彩）</div>
+            <span class="panel-note">每对 1丰+1奇 组成 1 组独立果王</span>
           </div>
           <div class="fk-mothers-grid">
             ${state.fkSelectedIds.map(cid => {
               const c = getCrop(cid);
               const cnt = getFkCounts(cid);
+              const auraArr = Array.isArray(c.aura) ? c.aura : [];
+              const selIdx = state.fkAuraByCrop[cid] !== undefined ? state.fkAuraByCrop[cid] : (auraArr.length ? auraArr.length - 1 : -1);
+              const toneColors = (CROP_AURA_SYSTEM && CROP_AURA_SYSTEM.toneColors) || {};
+              const auraPills = auraArr.map((a, ai) => {
+                const tm = (typeof AURA_TONE_META !== 'undefined' && AURA_TONE_META[a.tone]) || { bg: '#FFF3D6', border: '#E5B952', color: '#9A6300' };
+                const six = (typeof SIX_FLOWER_AURA_KEYS !== 'undefined' && SIX_FLOWER_AURA_KEYS.has(`${cid}:${a.name}`)) ? '·6花' : '';
+                const isAct = selIdx === ai;
+                return `<button type="button" class="fk-aura-pill ${isAct ? 'active' : ''}" data-fk-aura-pick="${cid}:${ai}" style="--tone-bg:${tm.bg};--tone-border:${tm.border};--tone-color:${tm.color}" title="${a.name}（${a.tone}系花 · 售价 ${a.price} 碎钱${six ? ' · 建议 6 朵花' : ''}）"><span class="fk-aura-dot" style="background:${toneColors[a.tone] || tm.border}"></span>${ai === auraArr.length - 1 ? '★' : ''}${a.name}${six}</button>`;
+              }).join('');
+              const noneAct = selIdx === -1;
               return `
                 <div class="fk-mother-card">
                   <div class="fk-mother-head">
@@ -1725,10 +1768,39 @@
                       </div>
                     </div>
                   </div>
+                  ${auraArr.length && state.fkAuraMode !== 'none' ? `
+                  <div class="fk-aura-row">
+                    <span class="fk-aura-label">焕彩：</span>
+                    ${auraPills}
+                    <button type="button" class="fk-aura-pill ${noneAct ? 'active' : ''}" data-fk-aura-pick="${cid}:-1">普通</button>
+                  </div>` : ''}
                 </div>`;
             }).join('')}
           </div>
         </div>`;
+
+      if (state.fkRemainderMode === 'bountiful') {
+        const curCrop = getCrop(state.cropSingleId);
+        pickHtml += renderCropPickerGrid(
+          'picker-bountiful',
+          `🏆 选择余地丰硕作物（当前：<strong>${curCrop.name}</strong>）`,
+          '👆 剩余耕地自动排纯种丰硕方阵',
+          true,
+          [state.cropSingleId],
+          'data-pick-single'
+        );
+      } else if (state.fkRemainderMode === 'exotic') {
+        const k = parseInt(state.exoticK, 10);
+        const sel = state.cropExoticSelected[state.exoticK];
+        pickHtml += renderCropPickerGrid(
+          'picker-exotic',
+          `🌈 选择余地奇异 ${k} 种混种（已选 <strong>${sel.length}/${k}</strong> 种）`,
+          '👆 剩余耕地自动排异种奇异阵',
+          false,
+          sel,
+          'data-pick-exotic'
+        );
+      }
     }
 
     pickSlot.innerHTML = pickHtml;
@@ -1758,6 +1830,14 @@
           state.fkSelectedIds.push(cid);
           getFkCounts(cid);
         }
+        state.cropCheckedRows = {};
+        renderCropPlanner();
+      });
+    });
+    pickSlot.querySelectorAll('[data-fk-aura-pick]').forEach(b => {
+      b.addEventListener('click', () => {
+        const [cid, idxStr] = b.dataset.fkAuraPick.split(':');
+        state.fkAuraByCrop[cid] = parseInt(idxStr, 10);
         state.cropCheckedRows = {};
         renderCropPlanner();
       });
@@ -1804,7 +1884,19 @@
     const fkItems = (state.fkSelectedIds || ['wheat']).map(cid => {
       const c = getCrop(cid);
       const cnt = getFkCounts(cid);
-      return { cropId: cid, cropName: c.name, nBountiful: cnt.b, nExotic: cnt.e };
+      const auraArr = Array.isArray(c.aura) ? c.aura : [];
+      const selIdx = state.fkAuraByCrop[cid] !== undefined ? state.fkAuraByCrop[cid] : (auraArr.length ? auraArr.length - 1 : -1);
+      const auraObj = (selIdx >= 0 && auraArr[selIdx]) ? auraArr[selIdx] : null;
+      return {
+        cropId: cid,
+        cropName: c.name,
+        days: c.days || 1,
+        nBountiful: cnt.b,
+        nExotic: cnt.e,
+        auraTone: auraObj ? auraObj.tone : 'none',
+        auraName: auraObj ? auraObj.name : '',
+        auraPrice: auraObj ? auraObj.price : 0,
+      };
     });
 
     const plan = planCrops({
@@ -1820,34 +1912,52 @@
       bothBountifulPatches: state.bothBountifulPatches,
       remainderTarget: state.remainderTarget,
       fkItems,
+      fkAuraEnabled: state.fkAuraMode !== 'none',
+      fkFlowerShare: state.fkAuraMode === 'shared' ? 'shared' : 'isolated',
+      fkRemainderMode: state.fkRemainderMode,
     });
     state.currentCropPlan = plan;
     saveLocal();
 
     const s = plan.summary;
-    const totalBoxes = s.totalFkBoxes || 0;
-    const dimNote = state.cropLayoutMode === 'patch' ? formatDimPair(state.cropPatchC, state.cropPatchR) : '纯自由不限';
-    const plotsSub = plan.overCap
-      ? `<span style="color:var(--danger);font-weight:800">⚠️ 超上限 ${s.totalPlots - plan.maxPlots} 格</span>`
-      : `共 ${plan.patches.length} 片（${dimNote}${plan.unusedPlots > 0 ? ` · 余 ${plan.unusedPlots} 格` : ''}）`;
-
-    document.getElementById('crop-kpi-row').innerHTML = `
-      <div class="kpi-card ${plan.overCap ? 'c-rose' : 'c-emerald'}">
-        <span class="kpi-label">已排耕地</span>
-        <span class="kpi-val ${plan.overCap ? 'rose' : 'emerald'}">${s.totalPlots}/${plan.maxPlots} 格<span class="kpi-sub">${plan.overCap ? `超${s.totalPlots - plan.maxPlots}格` : `${plan.patches.length}片`}</span></span>
-      </div>
-      <div class="kpi-card c-amber">
-        <span class="kpi-label">${plan.goal === 'fruitking' ? '果王框' : '满8/8核心'}</span>
-        <span class="kpi-val amber">${plan.goal === 'fruitking' ? `${totalBoxes} 个框` : `${s.totalFull8} 格`}${plan.goal !== 'fruitking' && s.totalNear7 > 0 ? `<span class="kpi-sub">+${s.totalNear7}个7/8</span>` : ''}</span>
-      </div>
-      <div class="kpi-card c-violet">
-        <span class="kpi-label">精品提质肥</span>
-        <span class="kpi-val violet">${s.totalPremium} 袋</span>
-      </div>
-      <div class="kpi-card c-sky">
-        <span class="kpi-label">硕果累累肥</span>
-        <span class="kpi-val sky">${s.totalBountifulFert} 袋</span>
-      </div>`;
+    const totalUnits = s.totalFkUnits || s.totalFkBoxes || 0;
+    if (plan.goal === 'fruitking') {
+      document.getElementById('crop-kpi-row').innerHTML = `
+        <div class="kpi-card ${plan.overCap ? 'c-rose' : 'c-emerald'}">
+          <span class="kpi-label">已排耕地（不含花与×）</span>
+          <span class="kpi-val ${plan.overCap ? 'rose' : 'emerald'}">${s.totalPlots}/${plan.maxPlots} 格<span class="kpi-sub">${plan.overCap ? `超${s.totalPlots - plan.maxPlots}格` : `余${plan.unusedPlots}格`}</span></span>
+        </div>
+        <div class="kpi-card c-amber">
+          <span class="kpi-label">独立果王组</span>
+          <span class="kpi-val amber">${totalUnits} 组<span class="kpi-sub">3格/组 · L形</span></span>
+        </div>
+        <div class="kpi-card c-violet">
+          <span class="kpi-label">精品提质肥</span>
+          <span class="kpi-val violet">${s.totalPremium} 袋</span>
+        </div>
+        <div class="kpi-card c-sky">
+          <span class="kpi-label">焕彩围花（不占耕地）</span>
+          <span class="kpi-val sky">${s.totalFkFlowers || 0} 朵<span class="kpi-sub">${state.fkAuraMode === 'none' ? '未启用' : (state.fkAuraMode === 'isolated' ? '防锁花' : '共享省花')}</span></span>
+        </div>`;
+    } else {
+      document.getElementById('crop-kpi-row').innerHTML = `
+        <div class="kpi-card ${plan.overCap ? 'c-rose' : 'c-emerald'}">
+          <span class="kpi-label">已排耕地</span>
+          <span class="kpi-val ${plan.overCap ? 'rose' : 'emerald'}">${s.totalPlots}/${plan.maxPlots} 格<span class="kpi-sub">${plan.overCap ? `超${s.totalPlots - plan.maxPlots}格` : `${plan.patches.length}片`}</span></span>
+        </div>
+        <div class="kpi-card c-amber">
+          <span class="kpi-label">满8/8核心</span>
+          <span class="kpi-val amber">${s.totalFull8} 格${s.totalNear7 > 0 ? `<span class="kpi-sub">+${s.totalNear7}个7/8</span>` : ''}</span>
+        </div>
+        <div class="kpi-card c-violet">
+          <span class="kpi-label">精品提质肥</span>
+          <span class="kpi-val violet">${s.totalPremium} 袋</span>
+        </div>
+        <div class="kpi-card c-sky">
+          <span class="kpi-label">硕果累累肥</span>
+          <span class="kpi-val sky">${s.totalBountifulFert} 袋</span>
+        </div>`;
+    }
 
     const container = document.getElementById('crop-patches-container');
     container.innerHTML = plan.patches.map((p, pi) => {
@@ -1874,6 +1984,28 @@
         const done = checked.has(rIdx);
         const tds = row.map((cell, cIdx) => {
           if (!cell) return `<td><div class="crop-cell empty-slot"></div></td>`;
+          if (cell.role === 'blocked') {
+            return `
+              <td>
+                <div class="crop-cell fk-blocked" title="第 4 格请留空并涂「不可种植路面」，严禁种花或防杂交花苞占位"
+                     data-cp="${pi}" data-r="${rIdx}" data-c="${cIdx}">
+                  <span class="fk-blocked-x">×</span>
+                  <span class="crop-cell-sub">不可种</span>
+                </div>
+              </td>`;
+          }
+          if (cell.role === 'flower') {
+            const tm = (typeof AURA_TONE_META !== 'undefined' && AURA_TONE_META[cell.tone]) || { emoji: '🌸', bg: '#FFF2F6', border: '#F5B5C6', color: '#C74265', short: '围花', flowers: '不需浇水' };
+            return `
+              <td>
+                <div class="crop-cell fk-flower" title="${tm.flowers}"
+                     style="background:${tm.bg};border-color:${tm.border};color:${tm.color}"
+                     data-cp="${pi}" data-r="${rIdx}" data-c="${cIdx}">
+                  <span class="fk-flower-ico">${tm.emoji}</span>
+                  <span class="crop-cell-sub">${tm.short}</span>
+                </div>
+              </td>`;
+          }
           const crop = getCrop(cell.cropId);
           const m = ev.meta[rIdx][cIdx];
           const isSel = sel && sel.r === rIdx && sel.c === cIdx;
@@ -1911,17 +2043,28 @@
       const breakdownHtml = Object.entries(ev.cropBreakdown).map(([cid, info]) => {
         const c = getCrop(cid);
         return `<span class="crop-stat-chip"><img class="crop-icon-sm" src="${c.icon}" alt="${c.name}" width="20" height="20" loading="lazy" decoding="async" />${c.name} <strong>${info.total}</strong>（精${info.premium}/硕${info.bountiful}）</span>`;
-      }).join('');
+      }).join('') + (p.flowerCount > 0 ? `<span class="crop-stat-chip">🌸 围花 <strong>${p.flowerCount}</strong> 朵（不占耕地）</span>` : '') + (p.blockedCount > 0 ? `<span class="crop-stat-chip">× 不可种路面 <strong>${p.blockedCount}</strong> 格</span>` : '');
 
-      let insp = '👆 紫标 <strong>「精」=精品提质肥</strong> ｜ 蓝标 <strong>「硕」=硕果累累肥</strong>；点击格子看邻域详情，点击行号逐行打勾';
+      let insp = p.mode === 'fruitking'
+        ? '👆 <strong>「丰 / 奇」=成熟母株（不摘）</strong> ｜ <strong>「精」=普通苗撒精品提质肥</strong> ｜ <strong>「×」=涂不可种植路面</strong>；点击格子看详情'
+        : '👆 紫标 <strong>「精」=精品提质肥</strong> ｜ 蓝标 <strong>「硕」=硕果累累肥</strong>；点击格子看邻域详情，点击行号逐行打勾';
       if (sel && p.grid[sel.r] && p.grid[sel.r][sel.c]) {
         const cell = p.grid[sel.r][sel.c];
-        const crop = getCrop(cell.cropId);
-        const m = ev.meta[sel.r][sel.c];
         const coord = `${colLabel(sel.c)}${sel.r + 1}`;
-        insp = p.mode === 'fruitking'
-          ? `📍 <strong>${coord} · ${crop.name}</strong>：${cell.role === 'seedling' ? '普通幼苗（撒精品提质肥）' : '已成熟果王母株（不施肥）'}`
-          : `📍 <strong>${coord} · ${crop.name}</strong>：8 邻域同类 <strong>${m.same}</strong> / 异类 <strong>${m.diff}</strong>（含 <strong>${m.diffKindCount}</strong> 种异类）｜ 推荐：<strong>${m.fert === 'premium' ? '精品提质肥' : '硕果累累肥'}</strong>`;
+        if (cell.role === 'blocked') {
+          insp = `📍 <strong>${coord} · 不可种植路面（第 4 格）</strong>：请留空并涂不可种植路面，严禁种花或防杂交花苞占位（果王 06:00 合体占 2×2）`;
+        } else if (cell.role === 'flower') {
+          insp = `📍 <strong>${coord} · 焕彩围花（${cell.flowerLabel}）</strong>：推荐 ${cell.flowersHint}｜不占耕地、不需浇水、只看颜色不看品质`;
+        } else {
+          const crop = getCrop(cell.cropId);
+          const m = ev.meta[sel.r][sel.c];
+          if (p.mode === 'fruitking') {
+            if (cell.role === 'seedling') insp = `📍 <strong>${coord} · ${crop.name}</strong>：普通幼苗（撒精品提质肥并浇水，严禁速生肥）`;
+            else insp = `📍 <strong>${coord} · ${crop.name}</strong>：已成熟果王母株（保持不摘可跨日复用）`;
+          } else {
+            insp = `📍 <strong>${coord} · ${crop.name}</strong>：8 邻域同类 <strong>${m.same}</strong> / 异类 <strong>${m.diff}</strong>（含 <strong>${m.diffKindCount}</strong> 种异类）｜ 推荐：<strong>${m.fert === 'premium' ? '精品提质肥' : '硕果累累肥'}</strong>`;
+          }
+        }
       }
 
       return `
@@ -2783,7 +2926,10 @@
     ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 19px "Microsoft YaHei", sans-serif';
     ctx.fillText(`🌾 星布谷地 · 农田最优排阵（总上限 ${plan.maxPlots} 格 · 共 ${plan.patches.length} 片）`, padX + 20, 46);
     ctx.font = '12.5px "Microsoft YaHei", sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillText(`全场精品提质肥 ${plan.summary.totalPremium} 袋 ｜ 硕果累累肥 ${plan.summary.totalBountifulFert} 袋 ｜ 满 8/8 核心 ${plan.summary.totalFull8} 格`, padX + 20, 69);
+    const headSummary = plan.goal === 'fruitking'
+      ? `独立果王 ${plan.summary.totalFkUnits || 0} 组（2+1 L形）｜ 耕地 ${plan.summary.totalPlots}/${plan.maxPlots} 格 ｜ 围花 ${plan.summary.totalFkFlowers || 0} 朵（不占耕地）`
+      : `全场精品提质肥 ${plan.summary.totalPremium} 袋 ｜ 硕果累累肥 ${plan.summary.totalBountifulFert} 袋 ｜ 满 8/8 核心 ${plan.summary.totalFull8} 格`;
+    ctx.fillText(headSummary, padX + 20, 69);
 
     let y = headerH + 6;
     for (const d of items) {
@@ -2808,6 +2954,25 @@
           const cell = p.grid[r][c];
           if (!cell) continue;
           const cx = startX + c * (cellSize + gap);
+          if (cell.role === 'blocked') {
+            roundRect(ctx, cx, cy, cellSize, cellSize, 10);
+            ctx.fillStyle = '#ECEDF0'; ctx.fill();
+            ctx.strokeStyle = '#B8BEC8'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center'; ctx.font = 'bold 16px "Microsoft YaHei", sans-serif';
+            ctx.fillText('×', cx + cellSize / 2, cy + cellSize / 2 + 2);
+            ctx.font = 'bold 9px "Microsoft YaHei", sans-serif';
+            ctx.fillText('不可种', cx + cellSize / 2, cy + cellSize - 8);
+            continue;
+          }
+          if (cell.role === 'flower') {
+            const tm = (typeof AURA_TONE_META !== 'undefined' && AURA_TONE_META[cell.tone]) || { bg: '#FFF2F6', border: '#F5B5C6', color: '#C74265', short: '花' };
+            roundRect(ctx, cx, cy, cellSize, cellSize, 10);
+            ctx.fillStyle = tm.bg; ctx.fill();
+            ctx.strokeStyle = tm.border; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = tm.color; ctx.textAlign = 'center'; ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
+            ctx.fillText(tm.short, cx + cellSize / 2, cy + cellSize / 2 + 4);
+            continue;
+          }
           const crop = getCrop(cell.cropId);
           const m = ev.meta[r][c];
           roundRect(ctx, cx, cy, cellSize, cellSize, 10);
@@ -2829,9 +2994,9 @@
             if (cell.role === 'bountiful') { tag = '丰'; bg = '#D98512'; }
             else if (cell.role === 'exotic') { tag = '奇'; bg = '#D64576'; }
           }
-          ctx.beginPath(); ctx.arc(cx + cellSize - 4, cy + 4, 9.5, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(cx + cellSize - 4, cy + 4, 10.5, 0, Math.PI * 2);
           ctx.fillStyle = bg; ctx.fill();
-          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 10px "Microsoft YaHei", sans-serif';
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 9.5px "Microsoft YaHei", sans-serif';
           ctx.fillText(tag, cx + cellSize - 4, cy + 7.5);
         }
       }
@@ -2840,7 +3005,9 @@
     }
 
     ctx.fillStyle = '#576275'; ctx.font = '11.5px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`图例：紫「精」=精品提质肥 ｜ 蓝「硕」=硕果累累肥 ｜ ${SITE_META ? SITE_META.footerNote : ''}`, padX, canvasH - 14);
+    ctx.fillText(plan.goal === 'fruitking'
+      ? `图例：丰/奇=成熟母株 ｜ 精=精品提质肥 ｜ ×=不可种植路面 ｜ 色花不占耕地不需浇水 ｜ ${SITE_META ? SITE_META.footerNote : ''}`
+      : `图例：紫「精」=精品提质肥 ｜ 蓝「硕」=硕果累累肥 ｜ ${SITE_META ? SITE_META.footerNote : ''}`, padX, canvasH - 14);
 
     const a = document.createElement('a');
     a.download = `星布谷地_农田排阵_${plan.maxPlots}格.png`;
