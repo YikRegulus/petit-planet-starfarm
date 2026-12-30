@@ -1384,12 +1384,12 @@
       const actives = allReal.filter(sp => isSpeciesActiveOnIsland(sp) && speciesTotalFlowers(sp) > 0);
       slot.innerHTML = actives.length
         ? `<div class="island-section-title"><span>🌱 当前正在种的花种（${actives.length} 种）</span></div><div class="island-grid">${actives.map(renderIslandCardHTML).join('')}</div>`
-        : `<div class="empty-box"><h3>当前没有正在种的花种</h3><p>切换到「🌱 在种置顶 + 全展开」即可直接给 13 种花填入数量并开启</p></div>`;
+        : `<div class="empty-box"><h3>当前没有正在种的花种</h3><p>切换到「🌱 在种置顶 + 全展开」即可直接给 14 种花填入数量并开启</p></div>`;
     } else if (state.islandView === 'grouped') {
       const groups = [
         { id: 'gold', label: '✨ 五大冲金星海花', items: allReal.filter(s => s.category === 'gold') },
         { id: 'starsea_purple', label: '🌌 其余星海紫花（2 种）', items: allReal.filter(s => s.category === 'starsea_purple') },
-        { id: 'planet', label: '🏡 六大星球常驻花（6 种）', items: allReal.filter(s => s.category === 'planet') },
+        { id: 'planet', label: '🏡 七大星球常驻花（7 种）', items: allReal.filter(s => s.category === 'planet') },
       ];
       slot.innerHTML = groups.map(g => {
         const collapsed = !!state.collapsedGroups[g.id];

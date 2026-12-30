@@ -2198,6 +2198,148 @@
       "defaultActive": false
     },
     {
+      "id": "petunia",
+      "name": "矮牵牛",
+      "category": "planet",
+      "icon": "🌺",
+      "tag": "星球常驻 · 紫品浅蓝",
+      "goldSummary": "紫品 · 浅蓝",
+      "sourceTip": "星球常驻花：提卡 8 级解锁后在格林商店售卖三色种子（白 / 红 / 紫矮牵牛），最高 A 级紫品浅蓝矮牵牛，无 S 级金品。",
+      "flowers": [
+        {
+          "id": "chaoyan",
+          "name": "朝颜矮牵牛",
+          "short": "朝颜",
+          "tier": "B",
+          "color": "pink",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配浅紫冲浅蓝(紫)"
+        },
+        {
+          "id": "lpurple",
+          "name": "浅紫矮牵牛",
+          "short": "浅紫",
+          "tier": "B",
+          "color": "purple",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配朝颜冲浅蓝(紫)"
+        },
+        {
+          "id": "white",
+          "name": "白矮牵牛",
+          "short": "白",
+          "tier": "C",
+          "color": "white",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配红冲朝颜(蓝)"
+        },
+        {
+          "id": "red",
+          "name": "红矮牵牛",
+          "short": "红",
+          "tier": "C",
+          "color": "red",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "配白冲朝颜(蓝)"
+        },
+        {
+          "id": "purple",
+          "name": "紫矮牵牛",
+          "short": "紫",
+          "tier": "C",
+          "color": "deepPurple",
+          "role": "input",
+          "defaultCount": 0,
+          "hint": "纯自交冲浅紫(蓝)"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "pet_a",
+          "a": "chaoyan",
+          "b": "lpurple",
+          "outName": "浅蓝矮牵牛",
+          "outTier": "A",
+          "outColor": "sky",
+          "mode": "cross",
+          "priority": 85,
+          "note": "紫品收官区"
+        },
+        {
+          "id": "pet_b1",
+          "a": "white",
+          "b": "red",
+          "outName": "朝颜矮牵牛",
+          "outTier": "B",
+          "outColor": "pink",
+          "mode": "cross",
+          "priority": 50,
+          "note": "白红异色蓝品"
+        },
+        {
+          "id": "pet_b2",
+          "a": "purple",
+          "b": "purple",
+          "outName": "浅紫矮牵牛",
+          "outTier": "B",
+          "outColor": "purple",
+          "mode": "self",
+          "priority": 50,
+          "note": "纯紫自交蓝品"
+        }
+      ],
+      "flowchart": [
+        [
+          {
+            "text": "白 + 红",
+            "sub": "基础 C",
+            "tier": "C",
+            "color": "red"
+          },
+          {
+            "arrow": "杂交"
+          },
+          {
+            "text": "朝颜",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "pink"
+          },
+          {
+            "arrow": "+ 浅紫"
+          },
+          {
+            "text": "浅蓝",
+            "sub": "紫色 A",
+            "tier": "A",
+            "color": "sky"
+          }
+        ],
+        [
+          {
+            "text": "紫 + 紫",
+            "sub": "基础 C 自交",
+            "tier": "C",
+            "color": "deepPurple"
+          },
+          {
+            "arrow": "自交"
+          },
+          {
+            "text": "浅紫",
+            "sub": "蓝色 B",
+            "tier": "B",
+            "color": "purple"
+          }
+        ]
+      ],
+      "defaultActive": false
+    },
+    {
       "id": "custom",
       "name": "自由通用排阵器",
       "category": "custom",
