@@ -333,9 +333,8 @@
               <div class="ctrl-row">
                 <span class="ctrl-label">⚙️ 偏好：</span>
                 <div class="seg-control seg-wrap" id="seg-opt-style">
-                  <button type="button" class="seg-btn active" data-val="balanced" title="高产稳吃上限：连续菱形棋盘，100% 零同色干扰，满浇产率稳在 60%~61%">💎 极限棋盘</button>
-                  <button type="button" class="seg-btn" data-val="neat" title="省白花规整布局：异色优先单排 WBWB 连续交替条（1:1 省白花、0 同色干扰、直线好浇水），自交 2×K 双排长条">🌿 规整直线 (WBWB)</button>
-                  <button type="button" class="seg-btn" data-val="water2x3" title="纯方便 6 格水壶浇水：异色优先 4包2 独立 2×3 块（一壶浇满 1 块），不足 2:1 的余量拼成连续 WBWB 条，自交 2×K 双排长条">💧 省水 2×3 (4包2)</button>
+                  <button type="button" class="seg-btn active" data-val="wbwb" title="异色连续单排 WBWB 交替条（1:1 省白花、0 干扰、整齐好浇），同色自交 4 朵一组（2×2）中间隔离">🌿 规整直线 (WBWB)</button>
+                  <button type="button" class="seg-btn" data-val="pair1v1" title="异色两两一组独立配对（组间空 1 格，理论绝对上限 61.4%、1:1 省白花），同色自交 4 朵一组（2×2）中间隔离">💎 单独 1v1 配对</button>
                 </div>
               </div>
 
@@ -697,14 +696,12 @@
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--amber)">
-            <h4>🧩 摆法怎么选（三档推荐 + 避坑指南）</h4>
+            <h4>🧩 摆法怎么选（极简两档 + 同色 4 朵分组）</h4>
             <ul>
-              <li><strong>理论天花板（不计占地/浇水）</strong>：<strong>孤立 <code>1v1</code></strong>（异色两两一组、组间含斜角空 1 格），稳吃 <strong>61.4%</strong>、1:1 最省白花、0 干扰。</li>
-              <li><strong>💎 极限棋盘（默认推荐）</strong>：<strong>连续菱形棋盘</strong>（1.5:1 白花），0 同色干扰，整片紧凑稳吃 <strong>60%～61%</strong>。</li>
-              <li><strong>🌿 规整直线（WBWB）</strong>：<strong>单排交替条（行间空 1 行）</strong>，1:1 最省白花、0 干扰、直走好浇，多余白花自动留给低阶区。</li>
-              <li><strong>💧 省水 2×3（4包2）</strong>：纯图 6 格水壶一壶一块省事（约 <strong>55%</strong>，拿 ~8% 产率换浇水手感），不足 2:1 余量自动拼 <code>WBWB</code>。</li>
-              <li><strong>🚫 绝对避坑</strong>：<strong>严禁 <code>2/3 排 AABB</code> 与 <code>2 排紧贴错位 ABAB</code></strong>（8 邻域斜角撞车，产率直接腰斩至 16%～34%）；<code>424</code> 虽不闷死但更费白花且同色互锁多，建议换菱形棋盘。</li>
-              <li><strong>🔬 待补测项</strong>：1～5 位好友分段加成曲线、纯自浇精确倍率及同色自交新色率待更多实测样本精算。</li>
+              <li><strong>🌿 规整直线（WBWB，默认）</strong>：异色单排交替条（行间空 1 行），1:1 最省白花、0 同色干扰、直走一排扫水最顺手。</li>
+              <li><strong>💎 单独 1v1 配对</strong>：异色两两一组、组间空 1 格隔离，1:1 省白花、0 同色干扰、理论绝对上限 <strong>61.4%</strong>。</li>
+              <li><strong>🟣 同色自交（4 朵一组隔离）</strong>：每 <strong>4 朵</strong>摆成 <code>2×2</code> 方块、组间空 1 格隔离；余下 <code>2</code> 朵或 <code>3</code> 朵再单独成 1 组（余 1 朵自动留存）。</li>
+              <li><strong>🚫 绝对避坑</strong>：<strong>严禁 <code>2/3 排 AABB</code> 与 <code>2 排紧贴错位 ABAB</code></strong>（8 邻域斜角撞车，产率腰斩至 16%～34%）。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">

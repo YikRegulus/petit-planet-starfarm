@@ -54,7 +54,7 @@ function printHelp() {
   --layout <free|patch>         布局模式（默认 free；指定 --width/--height 时自动切为 patch）
   --width <列数>                单片最大列数（宽）
   --height <行数>               单片最大行数（高）
-  --style <balanced|neat|water2x3>  偏好：balanced=极限棋盘 M1（默认），neat=规整直线 WBWB（1:1 省花），water2x3=省水 2×3（4包2 一壶一块）
+  --style <wbwb|pair1v1>          偏好：wbwb=规整直线 WBWB（默认，1:1），pair1v1=单独 1v1 配对（同色统一 4 朵一组隔离）
   --optional                    开启图鉴支线
   --strict                      开启严格防串粉模式
   --labelA / --labelB <字>      solve 打印简称
@@ -111,7 +111,7 @@ function cmdPlan(opts) {
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
   const layoutMode = opts.layout || ((maxR || maxC) ? 'patch' : 'free');
-  const optStyle = opts.style || 'balanced';
+  const optStyle = opts.style || 'wbwb';
   const plan = solver.planSpecies(sp, counts, {
     layoutMode, patchR: maxR, patchC: maxC, optStyle,
     includeOptional: !!opts.optional,
@@ -120,8 +120,8 @@ function cmdPlan(opts) {
 
   if (opts.json) { console.log(JSON.stringify(plan, null, 2)); return; }
 
-  const styleLabel = optStyle === 'water2x3' ? '省水 2×3 (4包2)' : (optStyle === 'neat' ? '规整直线 (WBWB)' : '极限棋盘');
-  console.log(`=== ${sp.name} M1 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${styleLabel}）===`);
+  const styleLabel = optStyle === 'pair1v1' ? '单独 1v1 配对' : '规整直线 (WBWB)';
+  console.log(`=== ${sp.name} 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${styleLabel}）===`);
   console.log(`日均期望总产出：${plan.expectedChildren} 芽（新色 ~${plan.expectedNew}）｜ 按品质合计：白${plan.expectedByTier.C} / 蓝${plan.expectedByTier.B} / 紫${plan.expectedByTier.A} / 金${plan.expectedByTier.S}`);
   const remList = sp.flowers.filter(f => (plan.remaining[f.id] || 0) > 0).map(f => `${f.name}${plan.remaining[f.id]}`);
   if (remList.length) console.log(`结余：${remList.join('、')}`);
@@ -148,7 +148,7 @@ function cmdSolve(opts) {
   const nB = mode === 'self' ? 0 : (parseInt(opts.b, 10) || 0);
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
-  const optStyle = opts.style || 'balanced';
+  const optStyle = opts.style || 'wbwb';
   const labelA = opts.labelA || 'A';
   const labelB = opts.labelB || 'B';
   const sol = solver.solveZone({ nA, nB, mode, maxR, maxC, optStyle, allowRotate: true });

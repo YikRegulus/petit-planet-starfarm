@@ -38,7 +38,7 @@
     flowerPatchR: 3,
     flowerPatchC: 6,
     customPatchCounts: {},         // `${speciesId}:${recipeId}` -> number
-    optStyle: 'balanced',          // 'balanced' | 'neat' | 'water2x3'（纯 M1 引擎三档）
+    optStyle: 'wbwb',              // 'wbwb' | 'pair1v1'（异色极简两档；同色统一 4 朵一组隔离）
     includeOptional: false,
     strictAntiLeak: false,
 
@@ -286,10 +286,9 @@
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
       }
-      // 旧存档兼容：fusion -> balanced；compact/max -> water2x3；非法值回落 balanced
-      if (state.optStyle === 'fusion') state.optStyle = 'balanced';
-      else if (state.optStyle === 'compact' || state.optStyle === 'max') state.optStyle = 'water2x3';
-      else if (state.optStyle !== 'balanced' && state.optStyle !== 'neat' && state.optStyle !== 'water2x3') state.optStyle = 'balanced';
+      // 旧存档兼容：pair1v1/1v1 -> pair1v1，其余旧值统一回落 wbwb
+      if (state.optStyle === 'pair1v1' || state.optStyle === '1v1') state.optStyle = 'pair1v1';
+      else state.optStyle = 'wbwb';
     } catch (_) {}
   }
 
@@ -979,7 +978,7 @@
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        const styleLabel = state.optStyle === 'water2x3' ? '省水 2×3 (4包2)' : (state.optStyle === 'neat' ? '规整直线 (WBWB)' : '极限棋盘');
+        const styleLabel = state.optStyle === 'pair1v1' ? '单独 1v1 配对' : '规整直线 (WBWB)';
         parts.push(`当前为 <strong>${styleLabel}</strong> 模式，共 ${plan.zones.length} 个花区`);
       }
       parts.push(realInvalid === 0 ? '✅ 0 同色干扰' : `⚠️ 存在 <strong>${realInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
@@ -990,7 +989,7 @@
 
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
-      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>支持「极限棋盘」、「规整直线 (WBWB)」与「省水 2×3 (4包2)」三档</p></div>`;
+      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>异色支持「规整直线 (WBWB)」与「单独 1v1 配对」两档；同色自动 4 朵一组隔离</p></div>`;
       updateMobileSummaryBars();
       return;
     }
@@ -3407,7 +3406,7 @@
       state.flowerPatchR = 3;
       state.flowerPatchC = 6;
       state.customPatchCounts = {};
-      state.optStyle = 'balanced';
+      state.optStyle = 'wbwb';
       state.includeOptional = false;
       state.strictAntiLeak = false;
       clearSpeciesManualGrids(sp.id);
