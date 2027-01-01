@@ -2232,9 +2232,9 @@
           "short": "白",
           "tier": "C",
           "color": "white",
-          "role": "input",
+          "role": "shared",
           "defaultCount": 0,
-          "hint": "配红冲朝颜(蓝)"
+          "hint": "共享核心 · 配红冲朝颜 / 配紫冲浅紫"
         },
         {
           "id": "red",
@@ -2254,7 +2254,7 @@
           "color": "deepPurple",
           "role": "input",
           "defaultCount": 0,
-          "hint": "纯自交冲浅紫(蓝)"
+          "hint": "配白冲浅紫(蓝)"
         }
       ],
       "recipes": [
@@ -2282,14 +2282,14 @@
         },
         {
           "id": "pet_b2",
-          "a": "purple",
+          "a": "white",
           "b": "purple",
           "outName": "浅紫矮牵牛",
           "outTier": "B",
           "outColor": "purple",
-          "mode": "self",
+          "mode": "cross",
           "priority": 50,
-          "note": "纯紫自交蓝品"
+          "note": "白紫异色蓝品"
         }
       ],
       "flowchart": [
@@ -2321,13 +2321,13 @@
         ],
         [
           {
-            "text": "紫 + 紫",
-            "sub": "基础 C 自交",
+            "text": "白 + 紫",
+            "sub": "基础 C",
             "tier": "C",
             "color": "deepPurple"
           },
           {
-            "arrow": "自交"
+            "arrow": "杂交"
           },
           {
             "text": "浅紫",
