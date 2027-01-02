@@ -210,10 +210,7 @@ function evaluateGrid(grid, mode = 'cross', opts = {}) {
     }
   }
 
-  let seed = (H * 313 + W * 997 + nF * 17 + countA * 7 + (mode === 'self' ? 3 : 1)) | 0;
-  for (let u = 0; u < Math.min(nF, 24); u++) {
-    seed = ((seed * 31) + fList[u].r * 13 + fList[u].c * 7 + (fList[u].v === 'A' ? 1 : 2)) | 0;
-  }
+  const seed = (Math.min(H, W) * 313 + Math.max(H, W) * 997 + nF * 17 + countA * 7 + (mode === 'self' ? 3 : 1)) | 0;
   const rng = mulberry32(seed);
   const nEmp = empIndex.size;
 
@@ -338,6 +335,44 @@ function packBlocks(blocks, targetWidth) {
 }
 
 /**
+ * 安全的两阶段偶数优先分配：
+ * 第一轮尽可能以 +2 步长均匀分配（且有 progressed 保护绝不死循环）；
+ * 第二轮以 +1 步长填满剩余名额（支持奇数槽上限如 maxPerBand=3）。
+ */
+function distributeEvenFirst(cap, slots, capPerSlot) {
+  const S = Math.max(1, slots);
+  const evenBase = Math.floor(cap / (2 * S)) * 2;
+  const takes = Array(S).fill(Math.min(evenBase, capPerSlot));
+  let left = cap - takes.reduce((s, v) => s + v, 0);
+
+  while (left >= 2) {
+    let progressed = false;
+    for (let i = 0; i < S && left >= 2; i++) {
+      if (takes[i] + 2 <= capPerSlot) {
+        takes[i] += 2;
+        left -= 2;
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+  }
+  while (left > 0) {
+    let minI = -1;
+    let minV = Infinity;
+    for (let i = 0; i < S; i++) {
+      if (takes[i] + 1 <= capPerSlot && takes[i] < minV) {
+        minV = takes[i];
+        minI = i;
+      }
+    }
+    if (minI === -1) break;
+    takes[minI] += 1;
+    left -= 1;
+  }
+  return takes;
+}
+
+/**
  * 1. 异色 · 省地好浇水 (AB 对齐双排自适应版，输入归一化 nRare <= nCommon，A=稀缺、B=常见)：
  *    - 1:1 时：偶数对分条对齐双排，奇数尾且有宽度余量时隔 1 列摆独立竖排 B/A 消除低纯尾角；
  *    - 1:1 ~ 2:1 白花盈余时：自动「优先封白口 → 按余白切段直至 2×3 4包2」，全程 2 行高兼容 6 格水壶横推满浇，
@@ -358,28 +393,7 @@ function buildDualAlignCross(nRare, nCommon, maxC, maxR) {
     if (stripMaxW < 2) return [];
 
     const S = Math.ceil(cap / stripMaxW);
-    const evenBase = Math.floor(cap / (2 * S)) * 2;
-    const takes = Array(S).fill(evenBase);
-    let left = cap - evenBase * S;
-    let idx = 0;
-    while (left >= 2) {
-      if (takes[idx] + 2 <= stripMaxW) {
-        takes[idx] += 2;
-        left -= 2;
-      }
-      idx = (idx + 1) % S;
-    }
-    if (left === 1) {
-      let minI = -1;
-      let minV = Infinity;
-      for (let i = 0; i < S; i++) {
-        if (takes[i] + 1 <= stripMaxW && takes[i] < minV) {
-          minV = takes[i];
-          minI = i;
-        }
-      }
-      if (minI !== -1) takes[minI] += 1;
-    }
+    const takes = distributeEvenFirst(cap, S, stripMaxW);
 
     const rows = [];
     for (let i = 0; i < S; i++) {
@@ -426,20 +440,15 @@ function buildDualAlignCross(nRare, nCommon, maxC, maxR) {
   const stripMaxW = maxC ? maxC : 13;
   const maxM = Math.floor((stripMaxW - 1) / 2);
 
-  let embedOdd = false;
   let standaloneBab = false;
   let extraForEven = extra;
   if (hasOddA) {
-    if (extra >= 3 && (totalM === 0 || (extra - 3) >= 2 * Math.ceil((totalM + 1) / maxM) - 2)) {
-      embedOdd = true;
-      extraForEven = extra - 1;
-    } else {
-      standaloneBab = true;
-      extraForEven = extra - 1;
-    }
+    // 奇数稀缺余出的 1 株统一配 2 株白花作为独立 B A B 块（100% 纯净度，避免末尾 50% 低纯格）
+    standaloneBab = true;
+    extraForEven = extra - 1;
   }
 
-  const colsM = totalM + (embedOdd ? 1 : 0);
+  const colsM = totalM;
   const minK = colsM > 0 ? Math.ceil(colsM / maxM) : 0;
   const affordK = Math.floor(extraForEven / 2);
 
@@ -457,22 +466,13 @@ function buildDualAlignCross(nRare, nCommon, maxC, maxR) {
       const blocks = [];
       const baseM = Math.floor(colsM / K);
       const remM = colsM % K;
-      let oddPlaced = false;
       for (let i = 0; i < K; i++) {
         const m = baseM + (i < remM ? 1 : 0);
         const r0 = [];
         const r1 = [];
         for (let c = 0; c < m; c++) {
-          r0.push('B');
-          r1.push('B');
-          if (embedOdd && !oddPlaced && c === m - 1) {
-            r0.push('A');
-            r1.push(null);
-            oddPlaced = true;
-          } else {
-            r0.push('A');
-            r1.push('A');
-          }
+          r0.push('B', 'A');
+          r1.push('B', 'A');
         }
         r0.push('B');
         r1.push('B');
@@ -491,17 +491,7 @@ function buildDualAlignCross(nRare, nCommon, maxC, maxR) {
     const sw = maxC ? maxC : 12;
     const cap = nA_even;
     const S = Math.ceil(cap / sw);
-    const eb = Math.floor(cap / (2 * S)) * 2;
-    const takes = Array(S).fill(eb);
-    let left = cap - eb * S;
-    let idx = 0;
-    while (left >= 2) {
-      if (takes[idx] + 2 <= sw) {
-        takes[idx] += 2;
-        left -= 2;
-      }
-      idx = (idx + 1) % S;
-    }
+    const takes = distributeEvenFirst(cap, S, sw);
     let remEx = extraForEven;
     for (let i = 0; i < S; i++) {
       const t = takes[i];
@@ -605,29 +595,8 @@ function buildVertical1v1Cross(nA, nB, maxC, maxR) {
     S = Math.ceil(cap / ideal);
   }
 
-  const evenBase = Math.floor(cap / (2 * S)) * 2;
-  const takes = Array(S).fill(evenBase);
-  let left = cap - evenBase * S;
   const capBand = maxPerBand !== null ? maxPerBand : 999;
-  let idx = 0;
-  while (left >= 2) {
-    if (takes[idx] + 2 <= capBand) {
-      takes[idx] += 2;
-      left -= 2;
-    }
-    idx = (idx + 1) % S;
-  }
-  if (left === 1) {
-    let minI = -1;
-    let minV = Infinity;
-    for (let i = 0; i < S; i++) {
-      if (takes[i] + 1 <= capBand && takes[i] < minV) {
-        minV = takes[i];
-        minI = i;
-      }
-    }
-    if (minI !== -1) takes[minI] += 1;
-  }
+  const takes = distributeEvenFirst(cap, S, capBand);
 
   const rows = [];
   for (let i = 0; i < S; i++) {

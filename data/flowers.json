@@ -2378,10 +2378,8 @@
           "outTier": "S",
           "outColor": "gold",
           "mode": "cross",
-          "selfLeakOf": "flowerA",
-          "selfLeakOut": "A 自交串色",
           "priority": 100,
-          "note": "A + B 异色杂交最优阵（可切换是否防 A+A 自交串粉）"
+          "note": "A + B 异色杂交最优阵（B = 0 时自动切换为纯 A+A 同色自交）"
         },
         {
           "id": "cus_self",

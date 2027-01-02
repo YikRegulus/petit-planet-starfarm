@@ -890,7 +890,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .inspector-bar strong { color: var(--text); }
 
 /* ==================== TAB 2：全岛花圃总控台（全 13 花种直接填数 + 双向联动） ==================== */
-.cap-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+.cap-cards-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
 .cap-card {
   background: #fff;
   border: 1px solid var(--border);

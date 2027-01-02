@@ -207,6 +207,9 @@
     for (const k of Object.keys(state.manualGrids)) {
       if (k.startsWith(spId + ':')) delete state.manualGrids[k];
     }
+    for (const k of Object.keys(state.patchRotations)) {
+      if (k.startsWith(spId + ':')) delete state.patchRotations[k];
+    }
     state.pickedCell = {};
   }
 
@@ -569,13 +572,15 @@
       };
       const goalTxt = goalLabels[state.cropGoal] || '农田排阵';
       const dimTxt = state.cropLayoutMode === 'patch' ? formatDimPair(state.cropPatchC, state.cropPatchR) : '纯自由';
+      const curCrop = getCrop(state.cropSingleId);
+      const cropName = curCrop ? curCrop.name : '';
       let cropDesc = '';
       if (state.cropGoal === 'bountiful') {
-        cropDesc = getCrop(state.cropSingleId).name;
+        cropDesc = cropName;
       } else if (state.cropGoal === 'exotic') {
         cropDesc = `${state.exoticK}色混种`;
       } else if (state.cropGoal === 'both') {
-        cropDesc = `${getCrop(state.cropSingleId).name}+${state.exoticK}色`;
+        cropDesc = `${cropName}+${state.exoticK}色`;
       } else {
         cropDesc = `${(state.fkSelectedIds || []).length}种果王`;
       }
@@ -762,10 +767,13 @@
     const chkIsland = document.getElementById('chk-current-island-active');
     const lblIsland = document.getElementById('lbl-current-island-active');
     const wrapToggle = chkIsland.closest('.island-inline-toggle');
+    const islandRow = wrapToggle ? wrapToggle.closest('.ctrl-row') : null;
     if (sp.id === 'custom') {
-      wrapToggle.classList.add('hidden');
+      if (islandRow) islandRow.classList.add('hidden');
+      else wrapToggle.classList.add('hidden');
     } else {
-      wrapToggle.classList.remove('hidden');
+      if (islandRow) islandRow.classList.remove('hidden');
+      else wrapToggle.classList.remove('hidden');
       const on = isSpeciesActiveOnIsland(sp);
       chkIsland.checked = on;
       lblIsland.textContent = on ? '全岛在种中' : '已铺砖封地';
@@ -810,7 +818,15 @@
 
     function applyFlowerCountInput(fid, nextVal) {
       const prevVal = counts[fid] || 0;
+      const prevTot = speciesTotalFlowers(sp);
       counts[fid] = nextVal;
+      if (sp.id !== 'custom' && prevTot === 0 && nextVal > 0 && state.activeSpeciesMap[sp.id] === undefined) {
+        state.activeSpeciesMap[sp.id] = true;
+        const chkEl = document.getElementById('chk-current-island-active');
+        const lblEl = document.getElementById('lbl-current-island-active');
+        if (chkEl) chkEl.checked = true;
+        if (lblEl) lblEl.textContent = '全岛在种中';
+      }
       const fMeta = sp.flowers.find(x => x.id === fid);
       if (fMeta && fMeta.role === 'optional' && prevVal === 0 && nextVal > 0 && !state.includeOptional) {
         state.includeOptional = true;
@@ -941,9 +957,8 @@
       }
     }
 
-    const sharedFlower = sp.flowers.find(f => f.role === 'shared') || sp.flowers[0];
-    const sharedUsed = plan.used[sharedFlower.id] || 0;
-    const sharedTotal = plan.counts[sharedFlower.id] || 0;
+    const totalUsedAll = sp.flowers.reduce((s, f) => s + (plan.used[f.id] || 0), 0);
+    const totalInputAll = sp.flowers.reduce((s, f) => s + (plan.counts[f.id] || 0), 0);
     const topGoal = plan.zones.length > 0
       ? `${plan.zones[0].recipe.outName}（${TIER_META[plan.zones[0].recipe.outTier].short}）`
       : '暂无有效分区';
@@ -960,8 +975,8 @@
         <span class="kpi-val emerald">${isExactFlowerPatch ? `${totalPatchCount} 片 (${flwDimText})` : `${plan.zones.length} 个区`}</span>
       </div>
       <div class="kpi-card c-sky">
-        <span class="kpi-label">${sharedFlower.name}</span>
-        <span class="kpi-val sky">${sharedUsed} / ${sharedTotal} 朵</span>
+        <span class="kpi-label">已排花株</span>
+        <span class="kpi-val sky">${totalUsedAll} / ${totalInputAll} 朵</span>
       </div>
       <div class="kpi-card c-amber">
         <span class="kpi-label">最高目标</span>
@@ -1047,7 +1062,7 @@
 
         const pTitle = z.patches.length > 1
           ? `第 ${pi + 1} 片：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
-          : `占地 ${ev.H}×${ev.W} ｜ 稀缺产率 ${(ev.perRare * 100).toFixed(1)}%`;
+          : `稀缺产率 ${(ev.perRare * 100).toFixed(1)}%`;
 
         const colHeads = `<tr><th></th>${Array.from({ length: ev.W }, (_, c) => `<th class="grid-col-head">${colLabel(c)}</th>`).join('')}</tr>`;
         const bodyRows = grid.map((row, rIdx) => {
@@ -1176,6 +1191,16 @@
     container.querySelectorAll('[data-pk-rotate]').forEach(b => {
       b.addEventListener('click', () => {
         const pk = b.dataset.pkRotate;
+        const parts = pk.split(':');
+        const z = plan.zones.find(x => x.recipe.id === parts[1]);
+        const p = z && z.patches[parseInt(parts[2], 10)];
+        if (p && state.flowerLayoutMode === 'patch') {
+          const { ev } = getPatchDisplayed(sp, z, p);
+          if ((state.flowerPatchR && ev.W > state.flowerPatchR) || (state.flowerPatchC && ev.H > state.flowerPatchC)) {
+            showToast('⚠️ 旋转后超出当前单片尺寸限制');
+            return;
+          }
+        }
         if (state.manualGrids[pk]) state.manualGrids[pk] = rotateGrid90(state.manualGrids[pk]);
         else state.patchRotations[pk] = !state.patchRotations[pk];
         state.checkedRows[pk] = new Set();
