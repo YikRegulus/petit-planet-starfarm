@@ -11,13 +11,30 @@
   const getSolver = () => root.Starfarm.flowerSolver;
   const getFlowersFeature = () => root.Starfarm.features.flowers;
 
+  const speciesSummaryCache = new Map();
+
+  function getSpeciesSummaryKey(sp, cnt, st) {
+    const countsKey = sp.flowers.map(f => cnt[f.id] || 0).join(',');
+    const manualFlags = [];
+    const prefix = sp.id + ':';
+    for (const k of Object.keys(st.manualGrids)) if (k.startsWith(prefix)) manualFlags.push('m:' + k);
+    for (const k of Object.keys(st.patchRotations)) if (k.startsWith(prefix) && st.patchRotations[k]) manualFlags.push('r:' + k);
+    return `${st.flowerLayoutMode}|${st.flowerPatchR}|${st.flowerPatchC}|${st.optStyle}|${countsKey}|${manualFlags.sort().join(',')}`;
+  }
+
   function computeSpeciesSummaryForIsland(sp) {
     const store = getStore();
     const st = store.state;
     const cnt = store.getSpeciesCounts(sp);
+    const cacheKey = getSpeciesSummaryKey(sp, cnt, st);
+    const cached = speciesSummaryCache.get(sp.id);
+    if (cached && cached.key === cacheKey) return cached.value;
+
     const totalFlowers = Object.values(cnt).reduce((a, b) => a + (b || 0), 0);
     if (totalFlowers === 0) {
-      return { totalFlowers: 0, expectedChildren: 0, expectedNew: 0, expectedByTier: { C: 0, B: 0, A: 0, S: 0 }, zoneCount: 0 };
+      const empty = { totalFlowers: 0, expectedChildren: 0, expectedNew: 0, expectedByTier: { C: 0, B: 0, A: 0, S: 0 }, zoneCount: 0 };
+      speciesSummaryCache.set(sp.id, { key: cacheKey, value: empty });
+      return empty;
     }
     const plan = getSolver().planSpecies(sp, cnt, {
       layoutMode: st.flowerLayoutMode,
@@ -33,7 +50,10 @@
     const flw = getFlowersFeature();
     for (const z of plan.zones) {
       for (const p of z.patches) {
-        const ev = flw.getPatchDisplayed(sp, z, p).ev;
+        const pk = store.patchKey(sp.id, z.recipe.id, p.patchIdx);
+        const ev = (!st.manualGrids[pk] && !st.patchRotations[pk] && p.eval)
+          ? p.eval
+          : flw.getPatchDisplayed(sp, z, p).ev;
         expectedChildren += ev.expectedChildren;
         expectedNew += ev.expectedNew;
         expectedByTier[z.recipe.outTier] += ev.expectedNew;
@@ -41,7 +61,9 @@
         if (z.mode !== 'self') expectedByTier[z.flowerB.tier] += ev.expectedCopyB;
       }
     }
-    return { totalFlowers, expectedChildren, expectedNew, expectedByTier, zoneCount: plan.zones.length };
+    const value = { totalFlowers, expectedChildren, expectedNew, expectedByTier, zoneCount: plan.zones.length };
+    speciesSummaryCache.set(sp.id, { key: cacheKey, value });
+    return value;
   }
 
   function renderIslandCapsOnly() {

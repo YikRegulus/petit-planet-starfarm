@@ -895,7 +895,7 @@
         if (availA > capA) {
           allocA = capA;
           trimmedInfo = style === 'dual_align'
-            ? `${fA.short}花按 ${capA > availB ? '封白口/切段' : '1:1'} 截配（留余给低阶区）`
+            ? `${fA.short}花按 ${capA > availB ? '封口/切段' : '1:1'} 截配（留余给低阶区）`
             : `${fA.short}花按 1:1 截配（留余给低阶区）`;
         }
       } else if (r.b === sharedFlower.id) {
@@ -904,7 +904,7 @@
         if (availB > capB) {
           allocB = capB;
           trimmedInfo = style === 'dual_align'
-            ? `${fB.short}花按 ${capB > availA ? '封白口/切段' : '1:1'} 截配（留余给低阶区）`
+            ? `${fB.short}花按 ${capB > availA ? '封口/切段' : '1:1'} 截配（留余给低阶区）`
             : `${fB.short}花按 1:1 截配（留余给低阶区）`;
         }
       }

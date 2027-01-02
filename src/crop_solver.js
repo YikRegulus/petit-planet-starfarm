@@ -21,12 +21,17 @@
     [ 1, -1], [ 1, 0], [ 1, 1],
   ];
 
-  const AURA_TONE_ORDER = ['绿/青', '蓝', '紫', '黄', '红', 'none'];
+  const AURA_TONE_ORDER = ['绿/青', '青', '蓝', '紫', '黄', '红', 'none'];
   const AURA_TONE_META = {
     '绿/青': {
-      label: '绿/青色花带', short: '青花', emoji: '🌿',
+      label: '绿/青色花带', short: '绿/青', emoji: '🌿',
       bg: '#EAF7EE', border: '#7BC594', color: '#1F7A44', badge: '#2D8C54',
-      flowers: '青百合 / 青月季 / 青雏菊（不浇水）',
+      flowers: '绿向日葵 / 青百合 / 青月季 / 青雏菊（绿或青均可，不浇水）',
+    },
+    '青': {
+      label: '纯青色花带（禁绿）', short: '纯青', emoji: '🩵',
+      bg: '#E6F8FA', border: '#54C2CE', color: '#0E7382', badge: '#148EA0',
+      flowers: '仅纯青色：青月季 / 青百合 / 青雏菊（严禁用绿向日葵！不浇水）',
     },
     '蓝': {
       label: '蓝色花带', short: '蓝花', emoji: '💠',
@@ -55,7 +60,7 @@
     },
   };
 
-  const SIX_FLOWER_AURA_KEYS = new Set(['garlic:黄雾', 'cabbage:黄雾', 'carrot:黄雾']);
+  const SIX_FLOWER_AURA_KEYS = new Set(['garlic:黄雾', 'carrot:黄雾']);
 
   function isCropPlantCell(cell) {
     return !!cell && cell.role !== 'blocked' && cell.role !== 'flower';
@@ -358,9 +363,12 @@
       }
       const tone = (fkAuraEnabled && item.auraTone && AURA_TONE_META[item.auraTone]) ? item.auraTone : 'none';
       const auraName = tone === 'none' ? '普通' : (item.auraName || '');
+      const rawCount = Number(item.auraCount);
+      const validCount = (rawCount === 2 || rawCount === 4 || rawCount === 6) ? rawCount : 0;
       const needFlowers = tone === 'none'
         ? 0
-        : (SIX_FLOWER_AURA_KEYS.has(`${item.cropId}:${auraName}`) ? 6 : 4);
+        : (validCount || (SIX_FLOWER_AURA_KEYS.has(`${item.cropId}:${auraName}`) ? 6 : 4));
+      const auraNote = tone === 'none' ? '' : (item.auraNote || '');
 
       for (let i = 0; i < pairs; i++) {
         units.push({
@@ -372,65 +380,189 @@
           auraName,
           auraPrice: item.auraPrice || 0,
           needFlowers,
+          auraNote,
         });
       }
     }
     return { units, leftoverMothers, missingItems };
   }
 
+  function shared2Width(k) {
+    if (k <= 0) return 0;
+    if (k === 1) return 3;
+    return k % 2 === 0 ? (k / 2) * 6 - 1 : Math.floor(k / 2) * 6 + 3;
+  }
+
+  function chunkList(arr, size) {
+    const out = [];
+    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+    return out;
+  }
+
   function layoutFruitKingToneGrid(grpUnits, tone, mode, patchC) {
     const tm = AURA_TONE_META[tone] || AURA_TONE_META.none;
-    let perRow;
-    if (patchC && patchC >= 2) {
-      if (mode === 'isolated') perRow = Math.max(1, Math.floor(patchC / 4));
-      else if (mode === 'shared') perRow = Math.max(1, Math.floor((patchC - 1) / 3));
-      else perRow = Math.max(1, Math.floor((patchC + 1) / 3));
-    } else {
-      if (mode === 'isolated') perRow = grpUnits.length >= 6 ? 3 : Math.min(3, grpUnits.length);
-      else perRow = grpUnits.length >= 8 ? 4 : Math.min(4, grpUnits.length);
-    }
-
-    const rowChunks = [];
-    for (let i = 0; i < grpUnits.length; i += perRow) rowChunks.push(grpUnits.slice(i, i + perRow));
-
-    const maxUnitsInRow = Math.max(...rowChunks.map(ch => ch.length));
-    const W = mode === 'isolated'
-      ? maxUnitsInRow * 4
-      : (mode === 'shared' ? maxUnitsInRow * 3 + 1 : maxUnitsInRow * 3 - 1);
-
     const makeFlowerCell = () => ({ cropId: '__flower__', role: 'flower', tone, flowerLabel: tm.short, flowersHint: tm.flowers });
     const makeBlockedCell = cid => ({ cropId: cid, role: 'blocked' });
+    const makeCropCell = (u, role) => ({
+      cropId: u.cropId,
+      role,
+      auraName: u.auraName,
+      tone,
+      needFlowers: u.needFlowers,
+      auraNote: u.auraNote || '',
+    });
 
-    const gridRows = [];
-    rowChunks.forEach((chunk, rIdx) => {
-      if (rIdx > 0) gridRows.push(Array(W).fill(null));
-      if (mode !== 'none' && chunk.some(u => u.needFlowers === 6)) {
-        const topRow = Array(W).fill(null);
+    if (mode === 'none') {
+      const perRow = (patchC && patchC >= 2)
+        ? Math.max(1, Math.floor((patchC + 1) / 3))
+        : (grpUnits.length >= 8 ? 4 : Math.min(4, grpUnits.length));
+      const rowChunks = chunkList(grpUnits, perRow);
+      const W = Math.max(...rowChunks.map(ch => ch.length * 3 - 1));
+      const gridRows = [];
+      rowChunks.forEach((chunk, rIdx) => {
+        if (rIdx > 0) gridRows.push(Array(W).fill(null));
+        const rA = Array(W).fill(null);
+        const rB = Array(W).fill(null);
         chunk.forEach((u, ui) => {
-          if (u.needFlowers !== 6) return;
-          const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + 1);
-          topRow[x0] = makeFlowerCell();
-          topRow[x0 + 1] = makeFlowerCell();
+          const x0 = ui * 3;
+          rA[x0] = makeCropCell(u, 'bountiful');
+          rA[x0 + 1] = makeCropCell(u, 'exotic');
+          rB[x0] = makeCropCell(u, 'seedling');
+          rB[x0 + 1] = makeBlockedCell(u.cropId);
         });
-        gridRows.push(topRow);
+        gridRows.push(rA, rB);
+      });
+      return gridRows;
+    }
+
+    const units46 = grpUnits.filter(u => u.needFlowers >= 4);
+    const units2 = grpUnits.filter(u => u.needFlowers === 2);
+    const rowBlocks = [];
+
+    if (units46.length > 0) {
+      let perRow46;
+      if (patchC && patchC >= 2) {
+        perRow46 = mode === 'isolated'
+          ? Math.max(1, Math.floor(patchC / 4))
+          : Math.max(1, Math.floor((patchC - 1) / 3));
+      } else {
+        perRow46 = mode === 'isolated'
+          ? (units46.length >= 6 ? 3 : Math.min(3, units46.length))
+          : (units46.length >= 8 ? 4 : Math.min(4, units46.length));
       }
+      for (const chunk of chunkList(units46, perRow46)) {
+        rowBlocks.push({
+          kind: 'u46',
+          chunk,
+          width: mode === 'isolated' ? chunk.length * 4 : chunk.length * 3 + 1,
+        });
+      }
+    }
 
-      const rA = Array(W).fill(null);
-      const rB = Array(W).fill(null);
-      chunk.forEach((u, ui) => {
-        const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + (mode === 'shared' ? 1 : 0));
-        rA[x0] = { cropId: u.cropId, role: 'bountiful', auraName: u.auraName, tone };
-        rA[x0 + 1] = { cropId: u.cropId, role: 'exotic', auraName: u.auraName, tone };
-        rB[x0] = { cropId: u.cropId, role: 'seedling', auraName: u.auraName, tone };
-        rB[x0 + 1] = makeBlockedCell(u.cropId);
+    if (units2.length > 0) {
+      let perRow2;
+      if (mode === 'isolated') {
+        perRow2 = (patchC && patchC >= 2)
+          ? Math.max(1, Math.floor((patchC + 1) / 4))
+          : (units2.length >= 6 ? 3 : Math.min(3, units2.length));
+      } else {
+        if (patchC && patchC >= 2) {
+          perRow2 = 1;
+          for (let k = 1; k <= units2.length; k++) {
+            if (shared2Width(k) <= patchC) perRow2 = k;
+            else break;
+          }
+          if (perRow2 >= 3 && perRow2 % 2 === 1 && units2.length > perRow2) {
+            perRow2 -= 1;
+          }
+        } else {
+          perRow2 = units2.length >= 4 ? 4 : units2.length;
+        }
+      }
+      for (const chunk of chunkList(units2, perRow2)) {
+        rowBlocks.push({
+          kind: 'u2',
+          chunk,
+          width: mode === 'isolated' ? chunk.length * 4 - 1 : shared2Width(chunk.length),
+        });
+      }
+    }
 
-        if (mode === 'isolated' || mode === 'shared') {
+    const W = Math.max(...rowBlocks.map(b => b.width));
+    const gridRows = [];
+
+    rowBlocks.forEach((blk, bIdx) => {
+      if (bIdx > 0) gridRows.push(Array(W).fill(null));
+      const { kind, chunk } = blk;
+
+      if (kind === 'u46') {
+        if (chunk.some(u => u.needFlowers === 6)) {
+          const topRow = Array(W).fill(null);
+          chunk.forEach((u, ui) => {
+            if (u.needFlowers !== 6) return;
+            const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + 1);
+            topRow[x0] = makeFlowerCell();
+            topRow[x0 + 1] = makeFlowerCell();
+          });
+          gridRows.push(topRow);
+        }
+        const rA = Array(W).fill(null);
+        const rB = Array(W).fill(null);
+        chunk.forEach((u, ui) => {
+          const x0 = mode === 'isolated' ? (ui * 4 + 1) : (ui * 3 + 1);
+          rA[x0] = makeCropCell(u, 'bountiful');
+          rA[x0 + 1] = makeCropCell(u, 'exotic');
+          rB[x0] = makeCropCell(u, 'seedling');
+          rB[x0 + 1] = makeBlockedCell(u.cropId);
           rA[x0 - 1] = makeFlowerCell();
           rB[x0 - 1] = makeFlowerCell();
           rA[x0 + 2] = makeFlowerCell();
           rB[x0 + 2] = makeFlowerCell();
+        });
+        gridRows.push(rA, rB);
+        return;
+      }
+
+      const rA = Array(W).fill(null);
+      const rB = Array(W).fill(null);
+      if (mode === 'isolated') {
+        chunk.forEach((u, ui) => {
+          const x0 = ui * 4 + 1;
+          rA[x0 - 1] = makeFlowerCell();
+          rB[x0 - 1] = makeFlowerCell();
+          rA[x0] = makeCropCell(u, 'bountiful');
+          rA[x0 + 1] = makeCropCell(u, 'exotic');
+          rB[x0] = makeCropCell(u, 'seedling');
+          rB[x0 + 1] = makeBlockedCell(u.cropId);
+        });
+      } else {
+        for (let i = 0; i < chunk.length; i += 2) {
+          const base = (i / 2) * 6;
+          if (i + 1 < chunk.length) {
+            const uL = chunk[i];
+            const uR = chunk[i + 1];
+            // 左组水平镜像，使两组的丰/苗同时紧贴中间共享花列
+            rA[base] = makeCropCell(uL, 'exotic');
+            rA[base + 1] = makeCropCell(uL, 'bountiful');
+            rB[base] = makeBlockedCell(uL.cropId);
+            rB[base + 1] = makeCropCell(uL, 'seedling');
+            rA[base + 2] = makeFlowerCell();
+            rB[base + 2] = makeFlowerCell();
+            rA[base + 3] = makeCropCell(uR, 'bountiful');
+            rA[base + 4] = makeCropCell(uR, 'exotic');
+            rB[base + 3] = makeCropCell(uR, 'seedling');
+            rB[base + 4] = makeBlockedCell(uR.cropId);
+          } else {
+            const uL = chunk[i];
+            rA[base] = makeFlowerCell();
+            rB[base] = makeFlowerCell();
+            rA[base + 1] = makeCropCell(uL, 'bountiful');
+            rA[base + 2] = makeCropCell(uL, 'exotic');
+            rB[base + 1] = makeCropCell(uL, 'seedling');
+            rB[base + 2] = makeBlockedCell(uL.cropId);
+          }
         }
-      });
+      }
       gridRows.push(rA, rB);
     });
 
@@ -440,18 +572,34 @@
   function formatFruitKingPatch(grpUnits, tone, mode, gridRows) {
     const tm = AURA_TONE_META[tone] || AURA_TONE_META.none;
     const ev = analyzeCropGrid(gridRows, 'fruitking');
-    const sixCnt = grpUnits.filter(u => u.needFlowers === 6).length;
+    const cnt2 = grpUnits.filter(u => u.needFlowers === 2).length;
+    const cnt4 = grpUnits.filter(u => u.needFlowers === 4).length;
+    const cnt6 = grpUnits.filter(u => u.needFlowers === 6).length;
+    const countTags = [];
+    if (cnt2 > 0) countTags.push(`×2×${cnt2}组`);
+    if (cnt4 > 0) countTags.push(`×4×${cnt4}组`);
+    if (cnt6 > 0) countTags.push(`×6×${cnt6}组`);
     const auraTargets = [...new Set(grpUnits.map(u => u.auraName ? `★${u.auraName}` : '').filter(Boolean))];
     const cropStats = new Map();
     for (const u of grpUnits) cropStats.set(u.cropName, (cropStats.get(u.cropName) || 0) + 1);
     const summaryText = [...cropStats.entries()].map(([n, c]) => `${n} ${c}组`).join(' · ');
+    const specialNotes = [...new Set(
+      grpUnits
+        .filter(u => u.auraNote)
+        .map(u => `${u.cropName}·${u.auraName}：${u.auraNote}`)
+    )];
 
     const noteParts = [
       `含 ${summaryText}（占 ${ev.totalPlots} 格耕地，2+1 独立 L 形）`,
       '第 4 格请涂「不可种植路面」严禁种花，普苗撒精品提质肥',
     ];
     if (tone !== 'none') {
-      noteParts.push(`围花推荐：${tm.flowers}（${ev.flowerCount} 朵${mode === 'isolated' ? '，独立零共享' : '，共享花带省花'}${sixCnt > 0 ? `，含 ${sixCnt} 组黄雾 6 花位` : ''}）`);
+      noteParts.push(
+        `围花推荐：${tm.flowers}（共 ${ev.flowerCount} 朵，${mode === 'isolated' ? '独立零共享' : '共享花带省花'}${countTags.length ? `；${countTags.join(' + ')}` : ''}；也可用同色树/灌木/带果作物替代）`
+      );
+    }
+    if (specialNotes.length > 0) {
+      noteParts.push(`⚠ ${specialNotes.join('；')}`);
     }
 
     return {

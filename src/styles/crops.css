@@ -455,6 +455,16 @@
 .aura-cell { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 10px; background: #F7F9FC; border: 1px solid var(--border); border-left: 4px solid var(--aura-col, #999); font-size: 12px; white-space: nowrap; }
 .aura-cell b { font-weight: 800; color: var(--text); }
 .aura-cell em { font-style: normal; font-size: 10.5px; color: var(--text-muted); }
+.aura-cell em.aura-cnt-special { font-weight: 800; color: #B45309; }
 .aura-cell i { font-style: normal; font-weight: 800; color: #9A6309; margin-left: 2px; }
 .aura-cell.top { background: #FFF8E6; border-color: #F0CA86; }
+.aura-note-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; white-space: nowrap; }
+
+/* 首屏动态空槽防塌陷占位（减少加载期 CLS） */
+#crop-pickers-slot:empty { min-height: 280px; }
+#crop-kpi-row:empty { min-height: 40px; }
+#crop-patches-container:empty { min-height: 460px; }
+@media (max-width: 768px) {
+  #crop-kpi-row:empty { min-height: 82px; }
+}
 

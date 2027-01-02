@@ -589,3 +589,7 @@
   .nbr-col .nbr-section.nbr-sec-gift { padding: 10px 11px; margin-top: 6px; }
   .nbr-house { padding: 8px 10px; font-size: 11.5px; }
 }
+
+/* 首屏动态空槽防塌陷占位（减少加载期 CLS） */
+#neighbor-picker:empty { min-height: 148px; }
+#neighbor-detail:empty { min-height: 480px; }

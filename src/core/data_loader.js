@@ -1,5 +1,5 @@
 /**
- * 《星布谷地》数据加载与只读数据仓库模块（在线 fetch / 离线 file:// bundle.js 双 Adapter）
+ * 《星布谷地》数据与模块按需加载器（在线 fetch / 离线 file:// bundle.js 双 Adapter + 经典 <script> 懒加载）
  * 挂载 window.Starfarm.data
  */
 (function (root) {
@@ -21,8 +21,20 @@
     neighbors: ['meta', 'neighbors'],
   };
 
+  const FEATURE_SCRIPTS = {
+    flowers: ['src/solver.js', 'src/features/flowers.js'],
+    island: ['src/solver.js', 'src/features/flowers.js', 'src/features/island.js'],
+    crops: ['src/crop_solver.js', 'src/features/crops.js'],
+    recipes: ['src/domain/recipe_engine.js', 'src/features/recipes.js'],
+    neighbors: ['src/features/neighbors.js'],
+    exporter: ['src/export/png_exporter.js'],
+  };
+
   const loadedModules = { meta: false, flowers: false, crops: false, recipes: false, neighbors: false };
   const pendingLoads = {};
+  const loadedScripts = {};
+  const pendingScripts = {};
+  const pendingFeatures = {};
   let bundleLoaded = false;
 
   let SITE_META = null;
@@ -43,9 +55,69 @@
   let NEIGHBOR_GIFTLOOP = null;
   const CROP_IMG_CACHE = {};
 
+  function isScriptAlreadyProvided(src) {
+    const sf = root.Starfarm;
+    if (!sf) return false;
+    if (src === 'src/solver.js') return !!sf.flowerSolver;
+    if (src === 'src/crop_solver.js') return !!sf.cropSolver;
+    if (src === 'src/domain/recipe_engine.js') return !!sf.recipeEngine;
+    if (src === 'src/export/png_exporter.js') return !!sf.exporter;
+    const feat = sf.features;
+    if (!feat) return false;
+    if (src === 'src/features/flowers.js') return !!feat.flowers;
+    if (src === 'src/features/island.js') return !!feat.island;
+    if (src === 'src/features/crops.js') return !!feat.crops;
+    if (src === 'src/features/recipes.js') return !!feat.recipes;
+    if (src === 'src/features/neighbors.js') return !!feat.neighbors;
+    return false;
+  }
+
+  function loadScriptOnce(src) {
+    if (loadedScripts[src] || isScriptAlreadyProvided(src)) {
+      loadedScripts[src] = true;
+      return Promise.resolve();
+    }
+    if (pendingScripts[src]) return pendingScripts[src];
+    pendingScripts[src] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = () => {
+        loadedScripts[src] = true;
+        resolve();
+      };
+      s.onerror = () => reject(new Error('Script load failed: ' + src));
+      document.head.appendChild(s);
+    }).finally(() => { delete pendingScripts[src]; });
+    return pendingScripts[src];
+  }
+
+  function ensureTabStyle(tab) {
+    const link = document.querySelector(`link[data-tab-css="${tab}"]`);
+    if (link && link.media !== 'all') link.media = 'all';
+  }
+
+  function ensureFeature(name) {
+    const list = FEATURE_SCRIPTS[name];
+    if (!list || !list.length) return Promise.resolve();
+    if (list.every(src => loadedScripts[src] || isScriptAlreadyProvided(src))) return Promise.resolve();
+    if (pendingFeatures[name]) return pendingFeatures[name];
+    pendingFeatures[name] = (async () => {
+      for (const src of list) {
+        await loadScriptOnce(src);
+      }
+    })().finally(() => { delete pendingFeatures[name]; });
+    return pendingFeatures[name];
+  }
+
+  function ensureExporter() {
+    return ensureFeature('exporter');
+  }
+
   function loadOfflineBundle() {
-    return new Promise((resolve, reject) => {
-      if (root.__STARFARM_DATA__) return resolve(root.__STARFARM_DATA__);
+    if (root.__STARFARM_DATA__) return Promise.resolve(root.__STARFARM_DATA__);
+    if (root.__STARFARM_BUNDLE_PROMISE__) return root.__STARFARM_BUNDLE_PROMISE__;
+    root.__STARFARM_BUNDLE_PROMISE__ = new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = './data/bundle.js';
       s.onload = () => {
@@ -55,6 +127,7 @@
       s.onerror = () => reject(new Error('Offline bundle load failed'));
       document.head.appendChild(s);
     });
+    return root.__STARFARM_BUNDLE_PROMISE__;
   }
 
   function applyModuleData(name, data) {
@@ -109,11 +182,14 @@
     if (root.location.protocol === 'file:') {
       return (pendingLoads[name] = loadAllFromBundle().finally(() => { delete pendingLoads[name]; }));
     }
-    pendingLoads[name] = fetch(DATA_FILES[name], { cache: 'no-cache' })
-      .then(res => {
-        if (!res.ok) throw new Error('JSON load failed: ' + name);
-        return res.json();
-      })
+    const prefetchMap = root.__STARFARM_PREFETCH__;
+    const prefetched = prefetchMap && prefetchMap[name];
+    if (prefetched && prefetchMap) delete prefetchMap[name];
+    const req = prefetched || fetch(DATA_FILES[name], { cache: 'no-cache' }).then(res => {
+      if (!res.ok) throw new Error('JSON load failed: ' + name);
+      return res.json();
+    });
+    pendingLoads[name] = req
       .then(data => applyModuleData(name, data))
       .catch(() => loadAllFromBundle())
       .finally(() => { delete pendingLoads[name]; });
@@ -139,9 +215,12 @@
 
   function scheduleIdlePrefetch(onLoaded) {
     const run = () => {
-      const rest = Object.keys(DATA_FILES).filter(k => !loadedModules[k]);
-      if (!rest.length) return;
-      Promise.all(rest.map(loadModule)).then(() => {
+      const restData = Object.keys(DATA_FILES).filter(k => !loadedModules[k]);
+      const restFeatures = ['island', 'crops', 'recipes', 'neighbors', 'exporter'];
+      Promise.all([
+        ...restData.map(loadModule),
+        ...restFeatures.map(f => ensureFeature(f).catch(() => {})),
+      ]).then(() => {
         if (typeof onLoaded === 'function') onLoaded();
       }).catch(() => {});
     };
@@ -155,6 +234,9 @@
   root.Starfarm = root.Starfarm || {};
   root.Starfarm.data = {
     ensureTab,
+    ensureTabStyle,
+    ensureFeature,
+    ensureExporter,
     scheduleIdlePrefetch,
     preloadCropImages,
     getCropImage: id => CROP_IMG_CACHE[id] || null,

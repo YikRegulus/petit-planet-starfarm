@@ -8,10 +8,68 @@
   <link rel="apple-touch-icon" href="assets/favicon.png" />
   <link rel="stylesheet" href="src/styles/base.css" />
   <link rel="stylesheet" href="src/styles/flowers_island.css" />
-  <link rel="stylesheet" href="src/styles/crops.css" />
-  <link rel="stylesheet" href="src/styles/recipes.css" />
+  <link rel="stylesheet" href="src/styles/crops.css" media="print" onload="this.media='all'" data-tab-css="crops" />
+  <link rel="stylesheet" href="src/styles/recipes.css" media="print" onload="this.media='all'" data-tab-css="recipes" />
   <link rel="stylesheet" href="src/styles/workbench.css" />
-  <link rel="stylesheet" href="src/styles/neighbors.css" />
+  <link rel="stylesheet" href="src/styles/neighbors.css" media="print" onload="this.media='all'" data-tab-css="neighbors" />
+  <noscript>
+    <link rel="stylesheet" href="src/styles/crops.css" />
+    <link rel="stylesheet" href="src/styles/recipes.css" />
+    <link rel="stylesheet" href="src/styles/neighbors.css" />
+  </noscript>
+  <script>
+    (function () {
+      var VALID = { flowers: 1, crops: 1, recipes: 1, island: 1, neighbors: 1 };
+      var tab = 'flowers';
+      try {
+        var raw = null;
+        try { raw = localStorage.getItem('petit_planet_workbench_v22'); } catch (_) {}
+        if (!raw) { try { raw = sessionStorage.getItem('petit_planet_workbench_v22'); } catch (_) {} }
+        if (!raw && typeof window.name === 'string' && window.name.indexOf('__STARFARM_V22__:') === 0) {
+          raw = window.name.slice(17);
+        }
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && VALID[parsed.activeTab]) tab = parsed.activeTab;
+        }
+      } catch (_) {}
+      window.__STARFARM_INIT_TAB__ = tab;
+      if (tab !== 'flowers') {
+        var tabCss = document.querySelector('link[data-tab-css="' + tab + '"]');
+        if (tabCss) tabCss.media = 'all';
+        var st = document.createElement('style');
+        st.id = 'sf-boot-style';
+        st.textContent = '#tab-flowers{display:none!important}#tab-' + tab + '{display:block!important}';
+        document.head.appendChild(st);
+      }
+      if (location.protocol === 'file:') {
+        if (!window.__STARFARM_DATA__ && !window.__STARFARM_BUNDLE_PROMISE__) {
+          window.__STARFARM_BUNDLE_PROMISE__ = new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = './data/bundle.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.__STARFARM_DATA__) resolve(window.__STARFARM_DATA__);
+              else reject(new Error('Offline bundle empty'));
+            };
+            s.onerror = function () { reject(new Error('Offline bundle load failed')); };
+            document.head.appendChild(s);
+          });
+        }
+      } else if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var FILES = { meta: './data/site_meta.json', flowers: './data/flowers.json', crops: './data/crops.json', recipes: './data/recipes.json', neighbors: './data/neighbors.json' };
+        var DEPS = { flowers: ['meta', 'flowers'], island: ['meta', 'flowers'], crops: ['meta', 'crops'], recipes: ['meta', 'crops', 'recipes'], neighbors: ['meta', 'neighbors'] };
+        var map = window.__STARFARM_PREFETCH__ = window.__STARFARM_PREFETCH__ || {};
+        (DEPS[tab] || ['meta', 'flowers']).forEach(function (k) {
+          if (map[k]) return;
+          map[k] = fetch(FILES[k], { cache: 'no-cache' }).then(function (r) {
+            if (!r.ok) throw new Error('JSON load failed: ' + k);
+            return r.json();
+          });
+        });
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="snow-bg" aria-hidden="true">
@@ -338,8 +396,8 @@
               <div class="ctrl-row">
                 <span class="ctrl-label">⚙️ 偏好：</span>
                 <div class="seg-control seg-wrap" id="seg-opt-style">
-                  <button type="button" class="seg-btn active" data-val="dual_align" title="AB 对齐双排（1:1 省地；白花多时自动封白口并切段至 2×3 4包2，全程 2 行高 6 格水壶横推满浇，增花直接插空列零挪旧花；防串粉自动退回单排 WBWB）">💧 省地好浇水</button>
-                  <button type="button" class="seg-btn" data-val="max_exp" title="竖摆独立 1v1（W·W / B·B）：1:1 省白花，6 格水壶一壶浇 2 对，跨全部候选模型 100% 满配对零落单、0 同色干扰">💎 省花最大期望</button>
+                  <button type="button" class="seg-btn active" data-val="dual_align" title="AB 对齐双排（1:1 省地；充裕花 A 较多时自动两端封口并切段至 2×3 4A包2B，全程 2 行高 6 格水壶横推满浇，增花直接插空列零挪旧花；防串粉自动退回单排 ABAB）">💧 省地好浇水</button>
+                  <button type="button" class="seg-btn" data-val="max_exp" title="竖摆独立 1v1（A·A / B·B）：1:1 省花，6 格水壶一壶浇 2 对，100% 满配对零落单、0 同色干扰">💎 省花最大期望</button>
                 </div>
               </div>
 
@@ -402,7 +460,7 @@
 
           <section class="toolbar-row">
             <div class="toolbar-left">
-              <span class="panel-note">📐 实测规律：4 好友满浇出芽约 <strong>56%</strong> · 未触顶新色约 <strong>28%</strong> · 唯一实锤大坑：严禁 2/3 排 AABB</span>
+              <span class="panel-note">📐 实测规律：4 好友满浇出芽约 <strong>56%</strong> · 未触顶新色约 <strong>28%</strong> · 唯一实锤大坑：严禁 2/3 排 AABB 同色堆叠</span>
             </div>
             <div class="water-pill">💧 找 4 位好友浇满水 · 每片阵型<strong>外围 1 圈</strong>均须留可出芽地面（草地 / 幼苗图标沙土路）</div>
           </section>
@@ -687,22 +745,22 @@
           <div class="rule-card">
             <h4>🌸 鲜花杂交：已证实的核心机制（大白话版）</h4>
             <ul>
-              <li><strong>M6 混合锁（随机遍历）</strong>：每朵花按<strong>随机顺序</strong>在周围 <strong>8 格（上下左右 + 四个斜角）</strong> 里挑 1 朵同品种、还没配对的邻花组队；<strong>抽到无效邻花（如同色）只锁发起者、不锁对方；抽到有效配方则无论成败锁双亲</strong>。</li>
+              <li><strong>随机配对与锁定规则</strong>：每朵花按<strong>随机顺序</strong>在周围 <strong>8 格（上下左右 + 四个斜角）</strong> 里挑 1 朵同品种、还没配对的邻花组队；<strong>抽到无效邻花（如同色）只锁发起者、不锁对方；抽到有效配方则无论成败锁双亲</strong>。</li>
               <li><strong>为什么同色不能挨着</strong>：系统不会先剔除无效配方！同色花紧贴（含斜角）会白白消耗发起者的尝试机会——这就是密集阵产率暴跌的根源。</li>
-              <li><strong>浇水决定出芽率</strong>：不浇水不判定。<strong>4 好友满浇</strong>单次出芽率约 <strong>56%</strong>（并列次选边抽样 <code>E6</code> 约 58%）；<strong>纯自己浇（0 好友）</strong>约 <strong>24%</strong>（1 友约 35%）。</li>
+              <li><strong>浇水决定出芽率</strong>：不浇水不判定。<strong>4 好友满浇</strong>单次出芽率约 <strong>56%</strong>；<strong>纯自己浇（0 好友）</strong>约 <strong>24%</strong>（1 友约 35%）。</li>
               <li><strong>出芽后什么颜色</strong>：未触顶时各花种共用约 <strong>28.1% 出新色</strong>，其余 <strong>71.9% 严格对半复制双亲</strong>（<code>亲本A : 亲本B : 新色 ≈ 36% : 36% : 28%</code>）；触顶日表观新色占比会升至 ~37%。</li>
               <li><strong>全岛每日共享上限</strong>：全岛所有花种共用 <strong>白 10 / 蓝 10 / 紫 8 / 金 6</strong>。<strong>新色与复制花合并计入对应品质额度</strong>，切勿顺手浇无关野花。</li>
               <li><strong>空位与亲本细节</strong>：发起者周围 8 格须留 <strong>≥1 个空位</strong>（草地 / 幼苗图标沙土路），<strong>上下左右正交空位严格优先</strong>（718/718 实测 100% 正交）；幼苗不能当亲本，花苞与成株均可；13 级 6 种高山基础花全靠同色自交。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--amber)">
-            <h4>🧩 摆法怎么选（极简两档 + 同色 4 朵分组）</h4>
+            <h4>🧩 摆法怎么选（下文以 A = 充裕花、B = 稀缺花 示意）</h4>
             <ul>
-              <li><strong>💧 省地好浇水（默认 · AB 对齐双排自适应）</strong>：<code>1:1</code> 时为两行对齐双排（<code>WBWB / WBWB</code>）；白花多时（<code>1:1 ~ 2:1</code>）自动<strong>优先封白口 → 按余白切段直至 <code>2×3</code> 4包2</strong>，全程 2 行高 6 格水壶横推满浇，增减稀缺花只需往空列插拔零挪旧花。</li>
-              <li><strong>💎 省花最大期望（竖摆独立 1v1）</strong>：<code>W·W·W / B·B·B</code>（列间空 1 列、带间空 1 行），与 <code>WBWBW</code> 占地完全一致（均为 6 格/稀缺），但<strong>省 1/3 白花、6 格水壶一壶浇 2 对（浇水砍半）</strong>且无摆反成 <code>BWBWB</code> 的风险，跨全部候选模型 <strong>100% 满配对零落单、0 同色干扰</strong>。</li>
-              <li><strong>🛡️ 自动防串粉 & 多色拆分</strong>：严格防串粉<strong>默认自动开启</strong>（带自交配方自动改用 0 干扰单排 <code>WBWB</code>）；所有布局均严格两色配对，三色冲突优先保高品质（<code>S &gt; A &gt; B</code>），同品质共用稀缺色自动均匀拆分。</li>
+              <li><strong>💧 省地好浇水（默认 · AB 对齐双排自适应）</strong>：<code>1:1</code> 时为两行对齐双排（<code>ABAB / ABAB</code>）；充裕花（A）多时（<code>1:1 ~ 2:1</code>）自动<strong>优先用 A 封住两端 → 多余 A 按需切段，直至 <code>2×3</code>（4A 包 2B）</strong>，全程 2 行高 6 格水壶横推满浇，增减稀缺花只需往空列插拔零挪旧花。</li>
+              <li><strong>💎 省花最大期望（竖摆独立 1v1）</strong>：<code>A·A·A / B·B·B</code>（列间空 1 列、行间空 1 行，每对占 6 格），<strong>1:1 省花、6 格水壶一壶浇 2 对</strong>，<strong>100% 满配对零落单、0 同色干扰</strong>。</li>
+              <li><strong>🛡️ 自动防串粉 & 多色拆分</strong>：严格防串粉<strong>默认自动开启</strong>（带自交配方自动改用 0 干扰单排 <code>ABAB</code>）；所有布局均严格两色配对，三色冲突优先保高品质（<strong>金 &gt; 紫 &gt; 蓝</strong>），同品质共用稀缺色自动均匀拆分。</li>
               <li><strong>🟣 同色自交（4 朵一组隔离）</strong>：每 <strong>4 朵</strong>摆成 <code>2×2</code> 方块、组间空 1 格隔离；余下 <code>2</code> 朵或 <code>3</code> 朵再单独成 1 组（余 1 朵自动留存）。</li>
-              <li><strong>🚫 唯一实锤大坑（数据优先口径）</strong>：跨双库实测显著拉黑的是 <strong><code>2/3 排 AABB</code> 同色大块堆叠（暴跌 34%~60%）</strong> 与 <strong><code>WBWBW · BWBWB</code> 交替拆</strong>；至于 <code>2排对齐 AB / 2排错位 ABAB / 单排 WBWB / 1v1 / 5格 WBWBW</code> 在当前实测数据中均稳居第一梯队、无崩盘证据，日常直接按「省地好浇水」与「省花最大期望」两大方向选即可。</li>
+              <li><strong>🚫 唯一实锤大坑</strong>：实测显著掉产的是 <strong><code>2/3 排 AABB</code> 同色大块堆叠（暴跌 34%~60%）</strong>；至于 <code>2排对齐 ABAB/ABAB</code>、<code>2排错位 ABAB/BABA</code>、<code>单排 ABAB</code>、<code>竖摆 1v1</code> 在实测中均表现稳定、无崩盘现象，日常直接按「省地好浇水」与「省花最大期望」两档选即可。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">
@@ -711,7 +769,7 @@
               <li><strong>丰硕（紫）</strong>：纯种紧密连片；内圈 7/8～8/8 撒精品提质肥，外圈撒硕果肥；<strong>第 1 天种下时就别挨着异种</strong>（否则次日可能串出奇异）。</li>
               <li><strong>奇异（紫）</strong>：异种混种，8 邻域种类越多概率越高（5 色/9 色为天花板）。</li>
               <li><strong>梦幻果王（金，2+1 独立 L 形）</strong>：最小只需 <strong>3 格</strong>（<code>1 成熟丰硕 + 1 成熟奇异 + 1 同种普通苗</code>），<strong>第 4 格留空并涂「不可种植路面」</strong>（严禁种花/防花苞占位）；普苗撒 <strong>精品提质肥</strong>。受「锁亲本」影响，90 格最多可摆 <strong>30 组独立 L 形</strong>。</li>
-              <li><strong>焕彩果王（问田 12 级）</strong>：按目标色系在 <code>2+1</code> 外围摆对应色花（不占耕地、不需浇水、只看颜色）；常规 <strong>4 朵</strong>，黄雾高价色型（大蒜/卷心菜/胡萝卜）配 <strong>6 朵</strong>。</li>
+              <li><strong>焕彩果王（问田 12 级）</strong>：按目标色系在 <code>2+1</code> 外围摆对应颜色株（鲜花、树、灌木或带果作物均可，看游戏颜色标签；鲜花不占耕地不需浇水）。<strong>精确株数</strong>：基础焕彩多为 <strong>×2</strong>（<code>番茄/辣椒·芝粉</code>、<code>土豆·瑰黄</code> 为 <strong>×4</strong>），高价 4 档多为 <strong>×4</strong>（<code>大蒜/胡萝卜·黄雾</code> 为 <strong>×6</strong>；<code>卷心菜·黄雾</code> 一图流 <strong>×4</strong> / 另一口径 <strong>×6</strong>）；<strong><code>甜瓜·湖青</code> 仅限纯青×2，严禁用绿向日葵</strong>。</li>
               <li><strong>避坑速生肥</strong>：速生促根肥会把丰硕/奇异变异率压低至正常肥的约 <strong>1/4.3</strong>，冲刺变异与果王时禁用。</li>
             </ul>
           </div>
@@ -735,30 +793,31 @@
   </div>
 
   <script defer src="src/solver.js"></script>
-  <script defer src="src/crop_solver.js"></script>
-  <script defer src="src/domain/recipe_engine.js"></script>
   <script defer src="src/core/kit.js"></script>
   <script defer src="src/core/store.js"></script>
   <script defer src="src/core/data_loader.js"></script>
   <script defer src="src/core/shell.js"></script>
-  <script defer src="src/export/png_exporter.js"></script>
   <script defer src="src/features/flowers.js"></script>
-  <script defer src="src/features/island.js"></script>
-  <script defer src="src/features/crops.js"></script>
-  <script defer src="src/features/recipes.js"></script>
-  <script defer src="src/features/neighbors.js"></script>
   <script defer src="src/app.js"></script>
-  <!-- Cloudflare Web Analytics（仅公网域名生效，本地调试与离线包不统计） -->
+  <!-- Cloudflare Web Analytics（延后至 load 空闲期加载，仅公网域名生效，本地调试与离线包不统计） -->
   <script>
     (function () {
       var h = window.location.hostname;
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       if (!h || h === 'localhost' || h === '127.0.0.1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|198\.18\.)/.test(h)) return;
-      var s = document.createElement('script');
-      s.type = 'module';
-      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-      s.setAttribute('data-cf-beacon', '{"token": "d9060b805c98479e8a5a3b7f673c49d0"}');
-      document.body.appendChild(s);
+      function injectBeacon() {
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        s.setAttribute('data-cf-beacon', '{"token": "d9060b805c98479e8a5a3b7f673c49d0"}');
+        document.body.appendChild(s);
+      }
+      function scheduleBeacon() {
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(injectBeacon, { timeout: 2500 });
+        else setTimeout(injectBeacon, 1200);
+      }
+      if (document.readyState === 'complete') scheduleBeacon();
+      else window.addEventListener('load', scheduleBeacon, { once: true });
     })();
   </script>
 </body>

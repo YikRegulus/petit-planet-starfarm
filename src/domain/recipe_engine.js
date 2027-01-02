@@ -280,11 +280,39 @@
     return recs;
   }
 
+  function buildRecipeSearchIndex(recipeList, ctx) {
+    const ingredientGroups = (ctx && ctx.ingredientGroups) || {};
+    const cropMap = (ctx && ctx.cropMap) || {};
+    const index = new Map();
+    for (const recipe of (recipeList || [])) {
+      const hay = [
+        recipe.name,
+        recipe.dishType || '',
+        recipe.meatType || '',
+        recipe.levelLabel,
+        recipe.tool,
+        recipe.buff,
+        recipe.buffValue || '',
+        recipe.source,
+        recipe.note,
+        ...(recipe.ingredients || []).map(i => {
+          const grp = ingredientGroups[i.name];
+          const cropNames = grp ? (grp.crops || []).map(cid => (cropMap[cid] ? cropMap[cid].name : cid)).join(' ') : '';
+          const otherNames = grp ? (grp.others || []).join(' ') : '';
+          return `${i.name} ${cropNames} ${otherNames}`;
+        }),
+      ].join(' ').toLowerCase();
+      index.set(recipe.id, hay);
+    }
+    return index;
+  }
+
   function matchesRecipeFilters(recipe, evalRes, filters, ctx) {
     const f = filters || {};
     const ingredientGroups = (ctx && ctx.ingredientGroups) || {};
     const cropMap = (ctx && ctx.cropMap) || {};
     const pinnedSet = (ctx && ctx.pinnedSet) || new Set();
+    const searchIndex = ctx && ctx.searchIndex;
 
     if (f.dishType && f.dishType !== 'all' && recipe.dishType !== f.dishType) return false;
     const lv = f.level || 'all';
@@ -305,23 +333,25 @@
 
     const q = (f.search || '').trim().toLowerCase();
     if (q) {
-      const hay = [
-        recipe.name,
-        recipe.dishType || '',
-        recipe.meatType || '',
-        recipe.levelLabel,
-        recipe.tool,
-        recipe.buff,
-        recipe.buffValue || '',
-        recipe.source,
-        recipe.note,
-        ...(recipe.ingredients || []).map(i => {
-          const grp = ingredientGroups[i.name];
-          const cropNames = grp ? (grp.crops || []).map(cid => (cropMap[cid] ? cropMap[cid].name : cid)).join(' ') : '';
-          const otherNames = grp ? (grp.others || []).join(' ') : '';
-          return `${i.name} ${cropNames} ${otherNames}`;
-        }),
-      ].join(' ').toLowerCase();
+      const hay = searchIndex && searchIndex.has(recipe.id)
+        ? searchIndex.get(recipe.id)
+        : [
+          recipe.name,
+          recipe.dishType || '',
+          recipe.meatType || '',
+          recipe.levelLabel,
+          recipe.tool,
+          recipe.buff,
+          recipe.buffValue || '',
+          recipe.source,
+          recipe.note,
+          ...(recipe.ingredients || []).map(i => {
+            const grp = ingredientGroups[i.name];
+            const cropNames = grp ? (grp.crops || []).map(cid => (cropMap[cid] ? cropMap[cid].name : cid)).join(' ') : '';
+            const otherNames = grp ? (grp.others || []).join(' ') : '';
+            return `${i.name} ${cropNames} ${otherNames}`;
+          }),
+        ].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -334,6 +364,7 @@
     evaluateRecipeAgainstBag,
     computeCropShortages,
     buildFarmRecommendations,
+    buildRecipeSearchIndex,
     matchesRecipeFilters,
   };
 });

@@ -7,7 +7,7 @@
     "种子来源：多数作物在格连商店购买；大蒜种子看星屿「蒜园屿（禾夏 H83）」、火龙果在「果园屿（塔法 T31）」、蓝莓在「莓果之屿（沐雪季 H84）」；百香果种子只能看友邻事件。",
     "售价（碎钱/个，基础卖价）：1 段作物 普通 12 / 梦幻果王 150 / 焕彩 225～270；2 段作物 24 / 300 / 450～540（第 4 色型价最高）。",
     "梦幻果王（问田 6 级）最优摆法：采用「2+1 独立 L 形」（1 成熟丰硕 + 1 成熟奇异 + 1 同种普通苗），第 4 格留空并涂「不可种植路面」（严禁种花）；90 格上限可达 30 组独立判定。",
-    "焕彩梦幻果王（问田 12 级）：按色系在 2+1 田外围摆对应颜色花株（不占耕地、不需浇水、只看颜色）；常规 4 朵，大蒜/卷心菜/胡萝卜「黄雾」建议 6 朵。"
+    "焕彩梦幻果王（问田 12 级）：田外围对应色株（鲜花、树、灌木或带果作物均可，鲜花不占耕地不需浇水）。基础焕彩多为 ×2（番茄/辣椒芝粉、土豆瑰黄 ×4），高价 4 档多为 ×4（大蒜/胡萝卜黄雾 ×6，卷心菜黄雾一图流 ×4/另一口径 ×6）；甜瓜·湖青仅限纯青×2，严禁用绿向日葵。"
   ],
   "crops": [
     {
@@ -33,22 +33,26 @@
         {
           "name": "湖青",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "青云",
           "tone": "绿/青",
-          "price": 270
+          "price": 270,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -76,22 +80,26 @@
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "青云",
           "tone": "绿/青",
-          "price": 270
+          "price": 270,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -119,22 +127,26 @@
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 225
+          "price": 225,
+          "count": 4
         },
         {
           "name": "蓝霜",
           "tone": "蓝",
-          "price": 270
+          "price": 270,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -162,22 +174,26 @@
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "湖青",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "黄雾",
           "tone": "黄",
-          "price": 270
+          "price": 270,
+          "count": 6
         }
       ],
       "seedSource": "星屿",
@@ -206,22 +222,26 @@
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 225
+          "price": 225,
+          "count": 2
         },
         {
           "name": "紫霓",
           "tone": "紫",
-          "price": 270
+          "price": 270,
+          "count": 4
         }
       ],
       "seedSource": "星屿",
@@ -250,22 +270,26 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 4
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "紫霓",
           "tone": "紫",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -293,22 +317,26 @@
         {
           "name": "湖青",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "黄雾",
           "tone": "黄",
-          "price": 540
+          "price": 540,
+          "count": 6
         }
       ],
       "seedSource": "格连商店"
@@ -336,22 +364,26 @@
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "炽阳",
           "tone": "红",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -379,22 +411,26 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "翠雨",
           "tone": "绿/青",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -422,22 +458,27 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "黄雾",
           "tone": "黄",
-          "price": 540
+          "price": 540,
+          "count": 4,
+          "note": "另一口径×6"
         }
       ],
       "seedSource": "格连商店"
@@ -465,22 +506,27 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "湖青",
-          "tone": "绿/青",
-          "price": 450
+          "tone": "青",
+          "price": 450,
+          "count": 2,
+          "note": "仅纯青，禁绿"
         },
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "蓝霜",
           "tone": "蓝",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -508,22 +554,26 @@
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "蓝霜",
           "tone": "蓝",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -551,22 +601,26 @@
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "青云",
           "tone": "绿/青",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -594,22 +648,26 @@
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "湖青",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "炽阳",
           "tone": "红",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -637,22 +695,26 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 4
         },
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "紫霓",
           "tone": "紫",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "格连商店"
@@ -680,22 +742,26 @@
         {
           "name": "芝粉",
           "tone": "红",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "春翠",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "晴蓝",
           "tone": "蓝",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "翠雨",
           "tone": "绿/青",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "友邻事件",
@@ -724,22 +790,26 @@
         {
           "name": "湖青",
           "tone": "绿/青",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "瑰黄",
           "tone": "黄",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "莲紫",
           "tone": "紫",
-          "price": 450
+          "price": 450,
+          "count": 2
         },
         {
           "name": "翠雨",
           "tone": "绿/青",
-          "price": 540
+          "price": 540,
+          "count": 4
         }
       ],
       "seedSource": "星屿",
@@ -749,12 +819,13 @@
   "auraSystem": {
     "title": "焕彩梦幻果王（问田 12 级种植课题）",
     "unlock": "完成「问田」12 级种植课题后可培育",
-    "rule": "最小只需 2+1 独立 L 形（1 成熟丰硕 + 1 成熟奇异 + 1 同种普通苗，第 4 格留空涂不可种植路面、严禁种花）；按目标色系在四格之外摆对应色花可提高焕彩概率（常规 4 朵，大蒜/卷心菜/胡萝卜黄雾 6 朵；花不占耕地、不需浇水、只看颜色）。",
+    "rule": "最小只需 2+1 独立 L 形（1 成熟丰硕 + 1 成熟奇异 + 1 同种普通苗，第 4 格留空涂不可种植路面、严禁种花）；田边围对应色株（鲜花、树、灌木或带果作物均可，看游戏颜色标签；鲜花不占耕地不需浇水）。精确株数：基础焕彩多为 ×2（番茄/辣椒芝粉、土豆瑰黄 ×4），高价 4 档多为 ×4（大蒜/胡萝卜黄雾 ×6，卷心菜黄雾一图流 ×4/另一口径 ×6）；甜瓜·湖青仅限纯青×2（禁绿）。",
     "example": "红朱顶红（红色系花株）→ 提高「芝粉」果王番茄出现概率",
     "toneColors": {
       "红": "#E8556D",
       "黄": "#E2AE3A",
       "绿/青": "#4FB36B",
+      "青": "#1CA3B5",
       "蓝": "#4A93DD",
       "紫": "#9160CE"
     },
@@ -772,6 +843,9 @@
         "湖青",
         "青云",
         "翠雨"
+      ],
+      "青": [
+        "湖青（甜瓜专用·禁绿）"
       ],
       "蓝": [
         "晴蓝",

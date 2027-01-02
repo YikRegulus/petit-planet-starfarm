@@ -83,12 +83,25 @@ const server = http.createServer((req, res) => {
     };
 
     const acceptEnc = String(req.headers['accept-encoding'] || '');
-    const useGzip = COMPRESSIBLE.has(ext) && stat.size > 512 && /\bgzip\b/i.test(acceptEnc);
+    const canCompress = COMPRESSIBLE.has(ext) && stat.size > 512;
+    const useBrotli = canCompress && /\bbr\b/i.test(acceptEnc) && typeof zlib.createBrotliCompress === 'function';
+    const useGzip = canCompress && !useBrotli && /\bgzip\b/i.test(acceptEnc);
     if (COMPRESSIBLE.has(ext)) headers['Vary'] = 'Accept-Encoding';
 
     if (req.headers['if-none-match'] === etag) {
       res.writeHead(304, { 'ETag': etag, 'Cache-Control': cacheControl });
       return res.end();
+    }
+
+    if (useBrotli) {
+      headers['Content-Encoding'] = 'br';
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') return res.end();
+      const raw = fs.createReadStream(filePath);
+      const br = zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } });
+      raw.on('error', () => res.destroy());
+      br.on('error', () => res.destroy());
+      return raw.pipe(br).pipe(res);
     }
 
     if (useGzip) {

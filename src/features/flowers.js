@@ -20,6 +20,9 @@
     const solver = getSolver();
     const pk = store.patchKey(sp.id, z.recipe.id, p.patchIdx);
     const isManual = !!store.state.manualGrids[pk];
+    if (!isManual && !store.state.patchRotations[pk] && p.eval) {
+      return { pk, grid: p.grid, ev: p.eval, isManual: false };
+    }
     let grid = isManual ? store.state.manualGrids[pk] : p.grid;
     if (!isManual && store.state.patchRotations[pk]) grid = solver.rotateGrid90(grid);
     const ev = solver.evaluateGrid(grid, z.mode);
@@ -47,7 +50,7 @@
     return { cache, realExpChildren, realExpNew, realInvalid, warnInvalid, totalPatchCount };
   }
 
-  function updateMobileSummary() {
+  function updateMobileSummary(cachedExpChildren) {
     const flwSum = document.getElementById('mobile-flower-summary');
     const flwFoot = document.getElementById('flower-sheet-footer-meta');
     if (!flwSum && !flwFoot) return;
@@ -60,9 +63,11 @@
       ? getKit().formatDimPair(store.state.flowerPatchC, store.state.flowerPatchR)
       : '纯自由';
     const islandTxt = sp.id === 'custom' ? '自由计算' : (store.isSpeciesActiveOnIsland(sp) ? '在种中' : '已封地');
-    const expC = store.state.currentPlan
-      ? store.state.currentPlan.zones.reduce((s, z) => s + z.patches.reduce((ps, p) => ps + getPatchDisplayed(sp, z, p).ev.expectedChildren, 0), 0)
-      : 0;
+    const expC = typeof cachedExpChildren === 'number'
+      ? cachedExpChildren
+      : (store.state.currentPlan
+        ? store.state.currentPlan.zones.reduce((s, z) => s + z.patches.reduce((ps, p) => ps + getPatchDisplayed(sp, z, p).ev.expectedChildren, 0), 0)
+        : 0);
     if (flwSum) {
       flwSum.innerHTML = `<span class="mwb-title">${sp.icon} ${sp.name} · ${total} 株</span><span class="mwb-meta">${layoutShort} · 期望 ${expC.toFixed(1)} 芽 · ${islandTxt}</span>`;
     }
@@ -326,7 +331,7 @@
     if (stats.warnInvalid > 0) {
       parts.push(`⚠️ 存在 <strong>${stats.warnInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
     } else if (stats.realInvalid > 0 && st.optStyle === 'dual_align') {
-      parts.push('✅ AB 对齐双排（余白自动封口/切段 · 6 格水壶满浇）');
+      parts.push('✅ AB 对齐双排（充裕花自动封口/切段 · 6 格水壶满浇）');
     } else {
       parts.push('✅ 0 同色干扰');
     }
@@ -421,8 +426,8 @@
             </div>
             ${isManual ? `<button class="btn btn-soft-danger btn-xs" data-pk-revert="${pk}">↺ 还原</button>` : ''}
             <button class="btn btn-outline btn-xs" data-pk-rotate="${pk}">↻ 旋转 90°</button>
-            <span class="panel-note">已摆 ${checkedSet.size}/${ev.H}行</span>
-            ${checkedSet.size > 0 ? `<button class="btn btn-soft-rose btn-xs" data-pk-clear="${pk}">清勾</button>` : ''}
+            <span class="panel-note" data-pk-row-count="${pk}">已摆 ${checkedSet.size}/${ev.H}行</span>
+            <button class="btn btn-soft-rose btn-xs ${checkedSet.size > 0 ? '' : 'hidden'}" data-pk-clear="${pk}">清勾</button>
           </div>
         </div>
         <div class="grid-scroll-hint hidden" aria-hidden="true">↔ 左右滑动查看完整排阵</div>
@@ -490,9 +495,54 @@
       </article>`;
   }
 
+  function updatePatchInspectDOM(patchCard, z, disp, sel, isEdit, picked) {
+    if (!patchCard || !disp) return;
+    const isSelf = z.mode === 'self';
+    const grid = disp.grid;
+    patchCard.querySelectorAll('.flower-cell').forEach(cellEl => {
+      const rIdx = parseInt(cellEl.dataset.r, 10);
+      const cIdx = parseInt(cellEl.dataset.c, 10);
+      const cell = grid[rIdx] && grid[rIdx][cIdx];
+      const isPicked = isEdit && picked && picked.r === rIdx && picked.c === cIdx;
+      const isSel = !isEdit && sel && sel.r === rIdx && sel.c === cIdx;
+      const inRange = !isEdit && sel && Math.abs(sel.r - rIdx) <= 1 && Math.abs(sel.c - cIdx) <= 1 && !isSel;
+      let isPartner = false;
+      if (inRange && sel && grid[sel.r] && grid[sel.r][sel.c] && cell) {
+        isPartner = isSelf ? (cell === 'A') : (cell !== grid[sel.r][sel.c]);
+      }
+      cellEl.classList.toggle('swap-picked', !!isPicked);
+      cellEl.classList.toggle('selected', !!isSel);
+      cellEl.classList.toggle('in-range', !!(inRange && (!isPartner || !cell)));
+      cellEl.classList.toggle('in-range-partner', !!(inRange && isPartner && cell));
+    });
+    const inspEl = patchCard.querySelector('.inspector-bar');
+    if (inspEl) inspEl.innerHTML = buildFlowerInspector(z, grid, disp.ev, sel, isEdit, picked);
+  }
+
+  function updatePatchRowCheckDOM(patchCard, pk, totalRows) {
+    if (!patchCard) return;
+    const checkedSet = getStore().state.checkedRows[pk] || new Set();
+    patchCard.querySelectorAll('th[data-row-pk]').forEach(th => {
+      const rIdx = parseInt(th.dataset.r, 10);
+      const done = checkedSet.has(rIdx);
+      const tr = th.closest('tr');
+      if (tr) tr.classList.toggle('grid-row-done', done);
+      const chk = th.querySelector('.row-check');
+      if (chk) chk.textContent = done ? '✓' : String(rIdx + 1);
+    });
+    const cntEl = patchCard.querySelector(`[data-pk-row-count="${pk}"]`);
+    if (cntEl) cntEl.textContent = `已摆 ${checkedSet.size}/${totalRows}行`;
+    const clrBtn = patchCard.querySelector(`[data-pk-clear="${pk}"]`);
+    if (clrBtn) clrBtn.classList.toggle('hidden', checkedSet.size === 0);
+  }
+
   function bindFlowerZonesEvents(container, sp, plan, displayCache) {
     const store = getStore();
     const st = store.state;
+    const findZoneByPk = pk => {
+      const parts = pk.split(':');
+      return plan.zones.find(x => x.recipe.id === parts[1]) || null;
+    };
 
     container.querySelectorAll('[data-patch-cnt-delta]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -534,7 +584,14 @@
       });
     });
     container.querySelectorAll('[data-pk-clear]').forEach(b => {
-      b.addEventListener('click', () => { st.checkedRows[b.dataset.pkClear] = new Set(); renderFlowerSummaryAndZones(sp, plan); });
+      b.addEventListener('click', () => {
+        const pk = b.dataset.pkClear;
+        const disp = displayCache.get(pk);
+        st.checkedRows[pk] = new Set();
+        const card = b.closest('.patch-subcard');
+        if (card && disp) updatePatchRowCheckDOM(card, pk, disp.ev.H);
+        else renderFlowerSummaryAndZones(sp, plan);
+      });
     });
     container.querySelectorAll('[data-row-pk]').forEach(th => {
       th.addEventListener('click', () => {
@@ -543,7 +600,10 @@
         if (!st.checkedRows[pk]) st.checkedRows[pk] = new Set();
         if (st.checkedRows[pk].has(rIdx)) st.checkedRows[pk].delete(rIdx);
         else st.checkedRows[pk].add(rIdx);
-        renderFlowerSummaryAndZones(sp, plan);
+        const disp = displayCache.get(pk);
+        const card = th.closest('.patch-subcard');
+        if (card && disp) updatePatchRowCheckDOM(card, pk, disp.ev.H);
+        else renderFlowerSummaryAndZones(sp, plan);
       });
     });
     container.querySelectorAll('.flower-cell').forEach(el => {
@@ -551,11 +611,23 @@
         const pk = el.dataset.pk;
         const rIdx = parseInt(el.dataset.r, 10);
         const cIdx = parseInt(el.dataset.c, 10);
+        const disp = displayCache.get(pk);
+        const z = findZoneByPk(pk);
+        const card = el.closest('.patch-subcard');
         if (st.editModePatches[pk]) {
           const prev = st.pickedCell[pk];
-          if (!prev) { st.pickedCell[pk] = { r: rIdx, c: cIdx }; renderFlowerSummaryAndZones(sp, plan); return; }
-          if (prev.r === rIdx && prev.c === cIdx) { st.pickedCell[pk] = null; renderFlowerSummaryAndZones(sp, plan); return; }
-          const disp = displayCache.get(pk);
+          if (!prev) {
+            st.pickedCell[pk] = { r: rIdx, c: cIdx };
+            if (card && disp && z) updatePatchInspectDOM(card, z, disp, null, true, st.pickedCell[pk]);
+            else renderFlowerSummaryAndZones(sp, plan);
+            return;
+          }
+          if (prev.r === rIdx && prev.c === cIdx) {
+            st.pickedCell[pk] = null;
+            if (card && disp && z) updatePatchInspectDOM(card, z, disp, null, true, null);
+            else renderFlowerSummaryAndZones(sp, plan);
+            return;
+          }
           if (!disp) return;
           const g = disp.grid.map(row => row.slice());
           const tmp = g[prev.r][prev.c]; g[prev.r][prev.c] = g[rIdx][cIdx]; g[rIdx][cIdx] = tmp;
@@ -565,7 +637,8 @@
         } else {
           const prev = st.selectedCell[pk];
           st.selectedCell[pk] = (prev && prev.r === rIdx && prev.c === cIdx) ? null : { r: rIdx, c: cIdx };
-          renderFlowerSummaryAndZones(sp, plan);
+          if (card && disp && z) updatePatchInspectDOM(card, z, disp, st.selectedCell[pk], false, null);
+          else renderFlowerSummaryAndZones(sp, plan);
         }
       });
     });
@@ -583,13 +656,13 @@
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
       container.innerHTML = '<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>异色支持「省地好浇水」与「省花最大期望」两档；同色自动 4 朵一组隔离</p></div>';
-      updateMobileSummary();
+      updateMobileSummary(0);
       return;
     }
 
     container.innerHTML = plan.zones.map((z, idx) => renderFlowerZoneHTML(sp, z, idx, stats.cache, isExactFlowerPatch)).join('');
     bindFlowerZonesEvents(container, sp, plan, stats.cache);
-    updateMobileSummary();
+    updateMobileSummary(stats.realExpChildren);
     requestAnimationFrame(getShell().syncScrollHints);
   }
 
@@ -714,7 +787,10 @@
       getShell().showToast('↺ 已恢复默认布局与偏好（保留已录入的花卉数量）');
     });
 
-    document.getElementById('btn-export-flower-png').addEventListener('click', () => root.Starfarm.exporter.exportFlowerPNG());
+    document.getElementById('btn-export-flower-png').addEventListener('click', async () => {
+      await getData().ensureExporter();
+      root.Starfarm.exporter.exportFlowerPNG();
+    });
   }
 
   root.Starfarm = root.Starfarm || {};

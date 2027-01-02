@@ -60,7 +60,7 @@
     if (!list.some(n => n.id === state.selectedNeighborId)) state.selectedNeighborId = list[0].id;
     box.innerHTML = list.map(n => `
       <button type="button" class="nbr-pick ${nbrBadgeClass(n.system)} ${n.id === state.selectedNeighborId ? 'active' : ''}" data-id="${esc(n.id)}" data-region="${esc(n.regionKey || '')}" aria-pressed="${n.id === state.selectedNeighborId}" title="${esc(n.name)} · 所属星系：${esc(n.system)} · 初次偶遇：${esc(n.region)}">
-        <span class="nbr-pick-img"><img src="${esc(n.avatar)}" alt="${esc(n.name)}" width="200" height="200" loading="lazy" decoding="async"></span>
+        <span class="nbr-pick-img"><img src="${esc(n.avatar)}" alt="${esc(n.name)}" width="200" height="200" decoding="async"></span>
         <span class="nbr-pick-name">${esc(n.name)}</span>
       </button>`).join('');
   }
@@ -68,7 +68,7 @@
   function renderDetailHeaderHTML(n) {
     return `
       <div class="nbr-detail-head">
-        <div class="nbr-detail-portrait"><img src="${esc(n.avatarCard)}" alt="${esc(n.name)}" width="280" height="400" decoding="async"></div>
+        <div class="nbr-detail-portrait"><img src="${esc(n.avatarCard)}" alt="${esc(n.name)}" width="280" height="400" fetchpriority="high" decoding="async"></div>
         <div class="nbr-detail-id">
           <div class="nbr-detail-title-row">
             <h2 class="nbr-detail-name">${esc(n.name)}</h2>

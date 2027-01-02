@@ -10,6 +10,25 @@
   const getShell = () => root.Starfarm.shell;
   const getEngine = () => root.Starfarm.recipeEngine;
 
+  let recipeSearchIndex = null;
+  let indexedRecipeList = null;
+  let tipsRendered = false;
+  let searchDebounceTimer = null;
+  let bagDebounceTimer = null;
+
+  function ensureSearchIndex() {
+    const data = getData();
+    const list = data.getRecipeList();
+    if (!recipeSearchIndex || indexedRecipeList !== list) {
+      recipeSearchIndex = getEngine().buildRecipeSearchIndex(list, {
+        ingredientGroups: data.getIngredientGroups(),
+        cropMap: data.getCropMap(),
+      });
+      indexedRecipeList = list;
+    }
+    return recipeSearchIndex;
+  }
+
   function updateBagSummaryPill() {
     const store = getStore();
     const crops = getData().getCropList();
@@ -75,8 +94,11 @@
         if (card) card.classList.toggle('has-stock', (b.n || 0) + (b.p || 0) + (b.g || 0) > 0);
         store.save();
         updateBagSummaryPill();
-        renderRecipeGapAndRecommendations();
-        renderRecipesGridOnly();
+        clearTimeout(bagDebounceTimer);
+        bagDebounceTimer = setTimeout(() => {
+          renderRecipeGapAndRecommendations();
+          renderRecipesGridOnly();
+        }, 120);
       };
       getKit().bindNumericInput(inp, {
         min: 0,
@@ -251,11 +273,14 @@
     const st = store.state;
     const kit = getKit();
     const engine = getEngine();
-    const tips = data.getRecipeTips();
 
-    document.getElementById('recipe-tips-strip').innerHTML = tips.map(t => `<div class="crop-tip-item">🍳 ${t}</div>`).join('');
-    const tipsCount = document.getElementById('recipe-tips-count');
-    if (tipsCount) tipsCount.textContent = tips.length ? `(${tips.length})` : '';
+    if (!tipsRendered) {
+      const tips = data.getRecipeTips();
+      document.getElementById('recipe-tips-strip').innerHTML = tips.map(t => `<div class="crop-tip-item">🍳 ${t}</div>`).join('');
+      const tipsCount = document.getElementById('recipe-tips-count');
+      if (tipsCount) tipsCount.textContent = tips.length ? `(${tips.length})` : '';
+      tipsRendered = true;
+    }
 
     kit.syncSegActive('#seg-recipe-dishtype', st.recipeDishTypeFilter);
     kit.syncSegActive('#seg-recipe-level', st.recipeLevelFilter);
@@ -268,6 +293,7 @@
     const ingredientGroups = data.getIngredientGroups();
     const cropMap = data.getCropMap();
     const pinnedSet = new Set(st.pinnedRecipeIds || []);
+    const searchIndex = ensureSearchIndex();
     const filters = {
       dishType: st.recipeDishTypeFilter,
       level: st.recipeLevelFilter,
@@ -280,7 +306,7 @@
     const matched = [];
     for (const r of recipeList) {
       const ev = engine.evaluateRecipeAgainstBag(r, { bagCrops: st.bagCrops, ingredientGroups });
-      if (engine.matchesRecipeFilters(r, ev, filters, { ingredientGroups, cropMap, pinnedSet })) {
+      if (engine.matchesRecipeFilters(r, ev, filters, { ingredientGroups, cropMap, pinnedSet, searchIndex })) {
         matched.push({ r, ev });
       }
     }
@@ -293,19 +319,6 @@
     }
 
     grid.innerHTML = matched.map(({ r, ev }) => renderRecipeCardHTML(r, ev, pinnedSet.has(r.id))).join('');
-    grid.querySelectorAll('[data-pin-recipe]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const rid = btn.dataset.pinRecipe;
-        if (!st.pinnedRecipeIds) st.pinnedRecipeIds = [];
-        const idx = st.pinnedRecipeIds.indexOf(rid);
-        if (idx >= 0) st.pinnedRecipeIds.splice(idx, 1);
-        else st.pinnedRecipeIds.push(rid);
-        store.save();
-        updateBagSummaryPill();
-        renderRecipeGapAndRecommendations();
-        renderRecipesGridOnly();
-      });
-    });
   }
 
   function renderMiracleFeast() {
@@ -425,14 +438,33 @@
     inpRecSearch.addEventListener('input', () => {
       st.recipeSearch = inpRecSearch.value;
       btnClearSearch.classList.toggle('hidden', !st.recipeSearch);
-      renderRecipesGridOnly();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderRecipesGridOnly, 100);
     });
     btnClearSearch.addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
       st.recipeSearch = '';
       inpRecSearch.value = '';
       btnClearSearch.classList.add('hidden');
       renderRecipesGridOnly();
     });
+
+    const recipesGridEl = document.getElementById('recipes-grid');
+    if (recipesGridEl) {
+      recipesGridEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-pin-recipe]');
+        if (!btn) return;
+        const rid = btn.dataset.pinRecipe;
+        if (!st.pinnedRecipeIds) st.pinnedRecipeIds = [];
+        const idx = st.pinnedRecipeIds.indexOf(rid);
+        if (idx >= 0) st.pinnedRecipeIds.splice(idx, 1);
+        else st.pinnedRecipeIds.push(rid);
+        store.save();
+        updateBagSummaryPill();
+        renderRecipeGapAndRecommendations();
+        renderRecipesGridOnly();
+      });
+    }
 
     document.querySelectorAll('#seg-recipe-dishtype .seg-btn').forEach(b => {
       b.addEventListener('click', () => {

@@ -105,8 +105,8 @@
         <div class="ctrl-row" style="margin-top:2px">
           <span class="ctrl-label">🌸 焕彩围花：</span>
           <div class="seg-control seg-wrap" id="seg-fk-aura">
-            <button type="button" class="seg-btn ${st.fkAuraMode === 'isolated' ? 'active' : ''}" data-fk-aura="isolated" title="每组独占正交色花（常规 4 朵 / 黄雾 6 朵），0 花共享防锁花">🌸 独立花圈 (防锁花)</button>
-            <button type="button" class="seg-btn ${st.fkAuraMode === 'shared' ? 'active' : ''}" data-fk-aura="shared" title="相邻同色组共享中间 2 朵花，更省花紧凑">🌿 共享花带 (省花)</button>
+            <button type="button" class="seg-btn ${st.fkAuraMode === 'isolated' ? 'active' : ''}" data-fk-aura="isolated" title="每组严格按精确株数（×2 / ×4 / ×6）独占色株，0 花共享防锁花与防串档">🌸 独立花圈 (防锁花)</button>
+            <button type="button" class="seg-btn ${st.fkAuraMode === 'shared' ? 'active' : ''}" data-fk-aura="shared" title="同色同档位省花排布：×2 两两镜像共享中列 2 朵，×4/×6 相邻共享侧列 2 朵，严格防串档">🌿 共享花带 (省花)</button>
             <button type="button" class="seg-btn ${st.fkAuraMode === 'none' ? 'active' : ''}" data-fk-aura="none" title="不围花，组间空 1 格防跨组锁亲本">🚫 不围花</button>
           </div>
         </div>
@@ -236,9 +236,11 @@
             const selIdx = st.fkAuraByCrop[cid] !== undefined ? st.fkAuraByCrop[cid] : (auraArr.length ? auraArr.length - 1 : -1);
             const auraPills = auraArr.map((a, ai) => {
               const tm = solver.AURA_TONE_META[a.tone] || { bg: '#FFF3D6', border: '#E5B952', color: '#9A6300' };
-              const six = solver.SIX_FLOWER_AURA_KEYS.has(`${cid}:${a.name}`) ? '·6花' : '';
+              const cntNum = a.count || 4;
+              const pureTag = a.tone === '青' ? '(纯青)' : '';
               const isAct = selIdx === ai;
-              return `<button type="button" class="fk-aura-pill ${isAct ? 'active' : ''}" data-fk-aura-pick="${cid}:${ai}" style="--tone-bg:${tm.bg};--tone-border:${tm.border};--tone-color:${tm.color}" title="${a.name}（${a.tone}系花 · 售价 ${a.price} 碎钱${six ? ' · 建议 6 朵花' : ''}）"><span class="fk-aura-dot" style="background:${toneColors[a.tone] || tm.border}"></span>${ai === auraArr.length - 1 ? '★' : ''}${a.name}${six}</button>`;
+              const tip = `${a.name}（${a.tone === '青' ? '仅纯青·禁绿' : `${a.tone}系`} ×${cntNum} 株 · 售价 ${a.price} 碎钱${a.note ? ` · ${a.note}` : ''}）`;
+              return `<button type="button" class="fk-aura-pill ${isAct ? 'active' : ''}" data-fk-aura-pick="${cid}:${ai}" style="--tone-bg:${tm.bg};--tone-border:${tm.border};--tone-color:${tm.color}" title="${tip}"><span class="fk-aura-dot" style="background:${toneColors[a.tone] || tm.border}"></span>${ai === auraArr.length - 1 ? '★' : ''}${a.name}${pureTag}×${cntNum}</button>`;
             }).join('');
             const noneAct = selIdx === -1;
             return `
@@ -407,6 +409,8 @@
         auraTone: auraObj ? auraObj.tone : 'none',
         auraName: auraObj ? auraObj.name : '',
         auraPrice: auraObj ? auraObj.price : 0,
+        auraCount: auraObj ? (auraObj.count || 4) : 0,
+        auraNote: auraObj ? (auraObj.note || '') : '',
       };
     });
   }
@@ -466,13 +470,16 @@
       return `📍 <strong>${coord} · 不可种植路面（第 4 格）</strong>：请留空并涂不可种植路面，严禁种花或防杂交花苞占位（果王 06:00 合体占 2×2）`;
     }
     if (cell.role === 'flower') {
-      return `📍 <strong>${coord} · 焕彩围花（${cell.flowerLabel}）</strong>：推荐 ${cell.flowersHint}｜不占耕地、不需浇水、只看颜色不看品质`;
+      return `📍 <strong>${coord} · 焕彩围花（${cell.flowerLabel}）</strong>：推荐 ${cell.flowersHint}｜不止鲜花，同色树/灌木/带果作物也可替代（看游戏内颜色标签）`;
     }
     const crop = getData().getCrop(cell.cropId);
     const m = p.eval.meta[sel.r][sel.c];
     if (p.mode === 'fruitking') {
-      if (cell.role === 'seedling') return `📍 <strong>${coord} · ${crop.name}</strong>：普通幼苗（撒精品提质肥并浇水，严禁速生肥）`;
-      return `📍 <strong>${coord} · ${crop.name}</strong>：已成熟果王母株（保持不摘可跨日复用）`;
+      const auraInfo = (cell.auraName && cell.auraName !== '普通' && cell.needFlowers)
+        ? ` ｜ 目标焕彩：<strong>${cell.auraName}</strong>（${cell.tone === '青' ? '仅纯青' : cell.tone}×${cell.needFlowers}${cell.auraNote ? ` · ${cell.auraNote}` : ''}）`
+        : '';
+      if (cell.role === 'seedling') return `📍 <strong>${coord} · ${crop.name}</strong>：普通幼苗（撒精品提质肥并浇水，严禁速生肥）${auraInfo}`;
+      return `📍 <strong>${coord} · ${crop.name}</strong>：已成熟果王母株（保持不摘可跨日复用）${auraInfo}`;
     }
     return `📍 <strong>${coord} · ${crop.name}</strong>：8 邻域同类 <strong>${m.same}</strong> / 异类 <strong>${m.diff}</strong>（含 <strong>${m.diffKindCount}</strong> 种异类）｜ 推荐：<strong>${m.fert === 'premium' ? '精品提质肥' : '硕果累累肥'}</strong>`;
   }
@@ -684,10 +691,15 @@
     tbody.innerHTML = (list || []).map(c => {
       const cells = (c.aura || []).map((a, i) => {
         const col = toneColors[a.tone] || '#999';
+        const cntNum = a.count || 4;
+        const toneTxt = a.tone === '青' ? '纯青' : a.tone;
+        const isSpecial = a.tone === '青' || (i < 3 && cntNum === 4) || cntNum === 6;
+        const noteHtml = a.note ? `<span class="aura-note-tag">${a.note}</span>` : '';
+        const titleTxt = `${c.name}·${a.name}：${toneTxt}×${cntNum} 株 · 基础售价 ${a.price} 碎钱${a.note ? `（${a.note}）` : ''}`;
         return `<td data-label="焕彩 ${i + 1}${i === 3 ? ' ★' : ''}">
-          <span class="aura-cell${i === 3 ? ' top' : ''}" style="--aura-col:${col}">
-            <b>${a.name}</b><em>${a.tone}系</em><i>${a.price}</i>
-          </span></td>`;
+          <span class="aura-cell${i === 3 ? ' top' : ''}" style="--aura-col:${col}" title="${titleTxt}">
+            <b>${a.name}</b><em class="${isSpecial ? 'aura-cnt-special' : ''}">${toneTxt}×${cntNum}</em><i>${a.price}</i>
+          </span>${noteHtml}</td>`;
       }).join('');
       return `<tr>
         <td data-label="作物"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:800"><img class="crop-icon-table" src="${c.icon}" alt="${c.name}" width="26" height="26" loading="lazy" decoding="async" />${c.name}</span></td>
@@ -779,7 +791,10 @@
       });
     });
 
-    document.getElementById('btn-export-crop-png').addEventListener('click', () => root.Starfarm.exporter.exportCropPNG());
+    document.getElementById('btn-export-crop-png').addEventListener('click', async () => {
+      await getData().ensureExporter();
+      root.Starfarm.exporter.exportCropPNG();
+    });
   }
 
   root.Starfarm = root.Starfarm || {};

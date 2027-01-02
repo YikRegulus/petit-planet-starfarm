@@ -76,6 +76,8 @@
 /* 独立花区 / 农田分片大卡片（鲜明顶部主题条！） */
 .zones-stack { display: flex; flex-direction: column; gap: 18px; }
 .zone-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
   background: #fff;
   border: 1px solid var(--border);
   border-top: 4px solid var(--indigo);

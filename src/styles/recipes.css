@@ -332,8 +332,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #CBD4E3 transparent;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border);
   border-top: 3.5px solid var(--coral);
   border-radius: var(--radius-xl);
@@ -433,3 +432,6 @@
   .rs-close-btn { display: inline-flex; }
   .mobile-only-filter-btn { display: inline-flex; }
 }
+
+/* 首屏动态空槽防塌陷占位（减少加载期 CLS） */
+#recipes-grid:empty { min-height: 480px; }

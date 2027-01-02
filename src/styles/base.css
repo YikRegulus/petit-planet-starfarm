@@ -78,12 +78,19 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-/* 极柔和多色雪白背景微光（打破单调蓝色） */
-.snow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.aurora { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.35; }
-.aurora-1 { width: 520px; height: 520px; background: #FFDCE8; top: -180px; left: -120px; }
-.aurora-2 { width: 500px; height: 500px; background: #D7F5E8; top: 80px; right: -140px; }
-.aurora-3 { width: 540px; height: 420px; background: #E7DDFE; bottom: -180px; left: 34%; opacity: 0.3; }
+/* 极柔和多色雪白背景微光（纯 CSS radial-gradient，零模糊滤镜 GPU 开销） */
+.snow-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at 8% 0%, rgba(255, 220, 232, 0.55) 0%, rgba(255, 220, 232, 0) 70%),
+    radial-gradient(500px circle at 92% 18%, rgba(215, 245, 232, 0.55) 0%, rgba(215, 245, 232, 0) 70%),
+    radial-gradient(560px circle at 48% 100%, rgba(231, 221, 254, 0.45) 0%, rgba(231, 221, 254, 0) 72%);
+}
+.aurora { display: none; }
 
 .app-shell { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
@@ -285,8 +292,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .section-card {
-  background: var(--surface);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border);
   border-top: 3.5px solid var(--border-strong);
   border-radius: var(--radius-xl);

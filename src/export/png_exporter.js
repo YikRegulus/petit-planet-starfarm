@@ -347,7 +347,7 @@
       headerSubtitle: headSummary,
       headerColors: ['#1E8E62', '#257AC4'],
       footerText: plan.goal === 'fruitking'
-        ? `图例：丰/奇=成熟母株 ｜ 精=精品提质肥 ｜ ×=不可种植路面 ｜ 色花不占耕地不需浇水 ｜ ${meta ? meta.footerNote : ''}`
+        ? `图例：丰/奇=成熟母株 ｜ 精=精品提质肥 ｜ ×=不可种植路面 ｜ 同色树/灌木/带果作物亦可替代鲜花 ｜ ${meta ? meta.footerNote : ''}`
         : `图例：紫「精」=精品提质肥 ｜ 蓝「硕」=硕果累累肥 ｜ ${meta ? meta.footerNote : ''}`,
       cards,
       downloadName: `星布谷地_农田排阵_${plan.maxPlots}格.png`,

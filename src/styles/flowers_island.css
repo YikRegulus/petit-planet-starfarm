@@ -353,3 +353,16 @@
   font-size: 12px;
   color: var(--text-sub);
 }
+
+/* 首屏动态空槽防塌陷占位（减少加载期 CLS） */
+#species-selector-bar:empty { min-height: 156px; }
+#flower-inputs-grid:empty { min-height: 210px; }
+#flower-active-pill:empty { min-height: 32px; min-width: 180px; }
+#flower-kpi-row:empty { min-height: 40px; }
+#flower-status-bar:empty { min-height: 42px; }
+#zones-container:empty { min-height: 440px; }
+#island-cap-cards:empty { min-height: 108px; }
+#island-editor-sections:empty { min-height: 420px; }
+@media (max-width: 768px) {
+  #flower-kpi-row:empty { min-height: 82px; }
+}

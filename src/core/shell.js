@@ -1,5 +1,5 @@
 /**
- * 《星布谷地》全站壳层交互模块（顶栏/底栏 Tab、表驱动抽屉、Bottom Sheet、滚动提示、Toast、Modal）
+ * 《星布谷地》全站壳层交互模块（顶栏/底栏 Tab、表驱动抽屉、Bottom Sheet、批量滚动提示、Toast、Modal）
  * 挂载 window.Starfarm.shell
  */
 (function (root) {
@@ -7,7 +7,9 @@
 
   let activeMobileSheet = null; // 'flower' | 'crop' | null
   let switchTabSeq = 0;
+  let scrollTicking = false;
   const tabHandlers = {};
+  const boundFeatures = new Set();
 
   function getStore() { return root.Starfarm.store; }
   function getData() { return root.Starfarm.data; }
@@ -38,7 +40,7 @@
   }
 
   function getDrawerConfigs() {
-    const cropCount = getData().getCropList().length;
+    const cropCount = getData().getCropList().length || 17;
     return [
       { key: 'cropRefOpen',    panelId: 'crop-ref-drawer',       btnId: 'btn-toggle-crop-ref',    openText: `📒 收起全 ${cropCount} 作物速查表 ▴`, closedText: `📒 展开全 ${cropCount} 作物速查表 ▾` },
       { key: 'giftLoopOpen',   panelId: 'neighbor-giftloop-body', btnId: 'btn-toggle-giftloop',    openText: '🔁 收起家具循环 ▴', closedText: '🔁 家具互换循环 ▾' },
@@ -124,31 +126,41 @@
     el.classList.toggle('can-scroll-right', canRight);
   }
 
-  function bindScrollableElement(el, hintEl) {
-    const scrollable = el.scrollWidth > el.clientWidth + 4;
-    el.classList.toggle('is-scrollable', scrollable);
-    if (hintEl) hintEl.classList.toggle('hidden', !scrollable);
-    if (scrollable) {
-      updateHScrollEdges(el);
-      if (!el.dataset.hintBound) {
-        el.dataset.hintBound = '1';
-        el.addEventListener('scroll', () => updateHScrollEdges(el), { passive: true });
-      }
-    } else {
-      el.classList.remove('can-scroll-left', 'can-scroll-right');
-    }
-  }
-
   function syncScrollHints() {
+    const targets = [];
     document.querySelectorAll('.grid-scroll-wrap').forEach(el => {
       const prev = el.previousElementSibling;
       const hint = prev && prev.classList.contains('grid-scroll-hint') ? prev : null;
-      bindScrollableElement(el, hint);
+      targets.push({ el, hint });
     });
     ['seg-recipe-dishtype', 'seg-crop-filter'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) bindScrollableElement(el, null);
+      if (el) targets.push({ el, hint: null });
     });
+
+    // 批量读（避免读写交替造成 forced synchronous layout）
+    const snapshots = targets.map(({ el, hint }) => {
+      const scrollable = el.scrollWidth > el.clientWidth + 4;
+      const canLeft = scrollable && el.scrollLeft > 4;
+      const canRight = scrollable && (el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      return { el, hint, scrollable, canLeft, canRight };
+    });
+
+    // 批量写
+    for (const s of snapshots) {
+      s.el.classList.toggle('is-scrollable', s.scrollable);
+      if (s.hint) s.hint.classList.toggle('hidden', !s.scrollable);
+      if (s.scrollable) {
+        s.el.classList.toggle('can-scroll-left', s.canLeft);
+        s.el.classList.toggle('can-scroll-right', s.canRight);
+        if (!s.el.dataset.hintBound) {
+          s.el.dataset.hintBound = '1';
+          s.el.addEventListener('scroll', () => updateHScrollEdges(s.el), { passive: true });
+        }
+      } else {
+        s.el.classList.remove('can-scroll-left', 'can-scroll-right');
+      }
+    }
   }
 
   function updateMobileJumpFab() {
@@ -167,6 +179,15 @@
     if (!targetEl) return;
     const rect = targetEl.getBoundingClientRect();
     fab.textContent = rect.top > 150 ? '↓ 看排阵蓝图' : '↑ 调参数';
+  }
+
+  function onScrollThrottled() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      scrollTicking = false;
+      updateMobileJumpFab();
+    });
   }
 
   function updateIslandBadge() {
@@ -196,11 +217,25 @@
     tabHandlers[name] = handlers;
   }
 
+  function ensureTabBound(tab) {
+    if (boundFeatures.has(tab)) return;
+    const feat = root.Starfarm.features && root.Starfarm.features[tab];
+    if (!feat) return;
+    boundFeatures.add(tab);
+    registerTab(tab, feat);
+    if (typeof feat.bindEvents === 'function') feat.bindEvents();
+  }
+
   async function switchTab(tab) {
     closeMobileSheet();
     const seq = ++switchTabSeq;
     const store = getStore();
+    const data = getData();
     store.state.activeTab = tab;
+
+    data.ensureTabStyle(tab);
+    const bootStyle = document.getElementById('sf-boot-style');
+    if (bootStyle && bootStyle.parentNode) bootStyle.parentNode.removeChild(bootStyle);
 
     document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(b => {
       const on = b.dataset.tab === tab;
@@ -213,9 +248,10 @@
       if (el) el.classList.toggle('hidden', tab !== id);
     }
 
-    await getData().ensureTab(tab);
+    await Promise.all([data.ensureTab(tab), data.ensureFeature(tab)]);
     if (seq !== switchTabSeq) return;
 
+    ensureTabBound(tab);
     const handler = tabHandlers[tab];
     if (handler && typeof handler.render === 'function') handler.render();
 
@@ -227,7 +263,7 @@
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
     store.save();
-    if (getData().isLoaded('flowers')) updateIslandBadge();
+    if (data.isLoaded('flowers')) updateIslandBadge();
   }
 
   function bindGlobalEvents() {
@@ -293,7 +329,7 @@
       });
     }
 
-    root.addEventListener('scroll', updateMobileJumpFab, { passive: true });
+    root.addEventListener('scroll', onScrollThrottled, { passive: true });
     root.addEventListener('resize', () => {
       if (root.innerWidth > 768) closeMobileSheet();
       updateMobileJumpFab();

@@ -1,5 +1,5 @@
 /**
- * 《星布谷地》种星工作台 —— 启动装配入口（零构建经典 script defer 架构）
+ * 《星布谷地》种星工作台 —— 启动装配入口（零构建经典 script defer + 按需懒加载架构）
  */
 (function (root) {
   'use strict';
@@ -17,31 +17,21 @@
 
   async function boot() {
     const sf = root.Starfarm;
-    const { store, data, shell, features } = sf;
+    const { store, data, shell } = sf;
 
     store.load();
-    const initialTab = VALID_TABS.includes(store.state.activeTab) ? store.state.activeTab : 'flowers';
+    const candidateTab = root.__STARFARM_INIT_TAB__ || store.state.activeTab;
+    const initialTab = VALID_TABS.includes(candidateTab) ? candidateTab : 'flowers';
 
     try {
-      await data.ensureTab(initialTab);
+      await Promise.all([data.ensureTab(initialTab), data.ensureFeature(initialTab)]);
     } catch (_) {
       showBootError();
       return;
     }
 
     shell.applySiteMeta();
-
-    for (const name of VALID_TABS) {
-      if (features[name]) shell.registerTab(name, features[name]);
-    }
-
     shell.bindGlobalEvents();
-    for (const name of VALID_TABS) {
-      if (features[name] && typeof features[name].bindEvents === 'function') {
-        features[name].bindEvents();
-      }
-    }
-
     await shell.switchTab(initialTab);
     data.scheduleIdlePrefetch(() => {
       if (data.isLoaded('flowers')) shell.updateIslandBadge();

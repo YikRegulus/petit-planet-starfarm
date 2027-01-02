@@ -151,4 +151,16 @@ test('matchesRecipeFilters filters by dishType, level, quality, buff, status, an
   assert.equal(engine.matchesRecipeFilters(sample, evMiss, { status: 'pinned' }, {
     ingredientGroups: GROUPS, cropMap: CROP_MAP, pinnedSet: new Set(),
   }), false);
+
+  const searchIndex = engine.buildRecipeSearchIndex(RECIPES, { ingredientGroups: GROUPS, cropMap: CROP_MAP });
+  assert.equal(searchIndex.size, RECIPES.length);
+  for (const kw of ['甜瓜', '外婆', '翻土', '不存在的关键词xyz']) {
+    const withIdx = RECIPES.filter(r => engine.matchesRecipeFilters(r, evMiss, { search: kw }, {
+      ingredientGroups: GROUPS, cropMap: CROP_MAP, pinnedSet: new Set(), searchIndex,
+    })).map(r => r.id);
+    const withoutIdx = RECIPES.filter(r => engine.matchesRecipeFilters(r, evMiss, { search: kw }, {
+      ingredientGroups: GROUPS, cropMap: CROP_MAP, pinnedSet: new Set(),
+    })).map(r => r.id);
+    assert.deepEqual(withIdx, withoutIdx, `searchIndex mismatch for keyword "${kw}"`);
+  }
 });
