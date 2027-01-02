@@ -1,0 +1,460 @@
+/* ==================== TAB 3：农田 4 大醒目种植期望 + 单片布局 ==================== */
+.goal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.goal-card {
+  position: relative;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.goal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.goal-card-top { display: flex; align-items: center; justify-content: space-between; }
+.goal-icon { font-size: 22px; }
+.goal-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: transparent; }
+.goal-name { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; }
+.goal-desc { font-size: 11.5px; color: var(--text-sub); line-height: 1.4; }
+
+.goal-card.active[data-goal="bountiful"] { border-color: var(--violet); background: var(--violet-soft); }
+.goal-card.active[data-goal="bountiful"] .goal-check { background: var(--violet); border-color: var(--violet); color: #fff; }
+.goal-card.active[data-goal="exotic"]    { border-color: var(--emerald); background: var(--emerald-soft); }
+.goal-card.active[data-goal="exotic"] .goal-check    { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.goal-card.active[data-goal="both"]      { border-color: var(--coral); background: var(--coral-soft); }
+.goal-card.active[data-goal="both"] .goal-check      { background: var(--coral); border-color: var(--coral); color: #fff; }
+.goal-card.active[data-goal="fruitking"] { border-color: var(--amber); background: var(--amber-soft); }
+.goal-card.active[data-goal="fruitking"] .goal-check { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+.crop-config-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.cap-limit-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  border: 1.5px solid var(--emerald);
+  border-radius: 11px;
+  padding: 5px 11px;
+}
+.cap-limit-box .stepper { width: 116px; border: none; padding: 0; }
+.both-split-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1.5px solid #F4C4B6;
+  border-radius: 11px;
+  padding: 9px 13px;
+}
+.both-split-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--coral); }
+
+/* 醒目可点选作物选择区 + 真实裁剪作物图标 */
+.crop-picker-panel {
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 12px rgba(24, 34, 56, 0.04);
+}
+.crop-picker-panel.picker-bountiful { border-left-color: var(--violet); }
+.crop-picker-panel.picker-exotic    { border-left-color: var(--emerald); }
+.crop-picker-panel.picker-fruitking { border-left-color: var(--amber); }
+
+.crop-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+.crop-picker-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.crop-picker-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--emerald-dark);
+  background: var(--emerald-soft);
+  border: 1px solid #BCEAD4;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.crop-picker-panel.picker-bountiful .crop-picker-hint {
+  color: var(--violet);
+  background: var(--violet-soft);
+  border-color: #D7C2F7;
+}
+.crop-picker-panel.picker-fruitking .crop-picker-hint {
+  color: #9C5300;
+  background: var(--amber-soft);
+  border-color: #F0CA86;
+}
+
+.crop-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+.crop-pick-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px 7px 7px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-sub);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.14s ease;
+  user-select: none;
+}
+.crop-pick-card:hover {
+  background: #fff;
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(24, 34, 56, 0.08);
+  color: var(--text);
+}
+.crop-pick-card.selected {
+  color: var(--text);
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(24, 34, 56, 0.1);
+}
+.crop-pick-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.crop-pick-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crop-pick-days {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.crop-pick-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.8px solid #BAC5D6;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: transparent;
+  flex-shrink: 0;
+  transition: all 0.14s;
+}
+.crop-pick-card.single-mode .crop-pick-check { border-radius: 50%; }
+.crop-pick-card.selected .crop-pick-check {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #fff;
+}
+.crop-picker-panel.picker-bountiful .crop-pick-card.selected .crop-pick-check {
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.crop-picker-panel.picker-fruitking .crop-pick-card.selected .crop-pick-check {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+/* 真实作物圆形裁剪图标尺寸体系 */
+.crop-icon-md {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.16);
+  background: #FFFDF5;
+}
+.crop-icon-sm {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
+  box-shadow: 0 1px 3px rgba(24, 34, 56, 0.14);
+  background: #FFFDF5;
+}
+.crop-icon-table {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.15);
+  background: #FFFDF5;
+}
+.crop-cell-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(24, 34, 56, 0.15));
+}
+.crop-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* 果王 2+1 不可种植路面格 & 焕彩围花格 */
+.crop-cell.fk-blocked {
+  background: repeating-linear-gradient(
+    -45deg,
+    #F3F4F6,
+    #F3F4F6 5px,
+    #E5E7EB 5px,
+    #E5E7EB 10px
+  ) !important;
+  border: 1.5px dashed #B8BEC8 !important;
+  color: #6B7280 !important;
+}
+.crop-cell.fk-blocked .fk-blocked-x {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  color: #8A919E;
+}
+.crop-cell.fk-flower {
+  border-style: dashed !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.crop-cell.fk-flower .fk-flower-ico {
+  font-size: 18px;
+  line-height: 1.1;
+}
+.fk-aura-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.fk-aura-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.fk-aura-pill {
+  border: 1.2px solid var(--border);
+  background: #FAFBFD;
+  color: var(--text-sub);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+.fk-aura-pill:hover { border-color: #C4CBD8; background: #fff; }
+.fk-aura-pill.active {
+  background: var(--tone-bg, #FFF3D6);
+  border-color: var(--tone-border, #E5B952);
+  color: var(--tone-color, #9A6300);
+  box-shadow: 0 1px 4px rgba(24, 34, 56, 0.08);
+}
+.fk-aura-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* 多作物梦幻果王母株录入卡区 */
+.fk-mothers-panel {
+  background: var(--amber-soft);
+  border: 1.5px solid #F0CA86;
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  margin-bottom: 12px;
+}
+.fk-mothers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.fk-mother-card {
+  background: #fff;
+  border: 1.5px solid #EBD09B;
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(180, 110, 10, 0.06);
+}
+.fk-mother-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fk-mother-crop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+.fk-mother-remove {
+  border: none;
+  background: #F2F4F8;
+  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+.fk-mother-remove:hover { background: var(--danger-soft); color: var(--danger); }
+.fk-mother-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fk-mini-field {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fk-mini-field.field-b { border-color: #D7C2F7; background: #FAF7FF; }
+.fk-mini-field.field-e { border-color: #F4C4D5; background: #FFF7FA; }
+.fk-mini-label { font-size: 11px; font-weight: 800; color: var(--text-sub); }
+.fk-mini-field.field-b .fk-mini-label { color: var(--violet); }
+.fk-mini-field.field-e .fk-mini-label { color: var(--rose); }
+
+.crop-cell {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1.8px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 0.12s;
+  padding-top: 2px;
+}
+.crop-cell.empty-slot { background: transparent; border: 1.5px dashed #DCE2EC; cursor: default; }
+.crop-cell:not(.empty-slot):hover { transform: scale(1.06); z-index: 3; }
+.crop-cell.selected { outline: 3px solid var(--emerald); outline-offset: 1px; z-index: 4; }
+.crop-cell.fert-premium { box-shadow: inset 0 0 0 2px rgba(120, 72, 204, 0.36); }
+.fert-tag {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+.fert-tag.premium { background: var(--violet); }
+.fert-tag.bountiful { background: var(--sky); }
+.fert-tag.mother-b { background: var(--amber); }
+.fert-tag.mother-e { background: var(--rose); }
+.crop-cell-sub { font-size: 9.5px; font-weight: 800; opacity: 0.82; line-height: 1.05; margin-top: 1px; }
+
+.crop-breakdown-strip { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
+.crop-stat-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 10px 4px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-sub); }
+
+/* 16 作物速查表 */
+.crop-tips-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.crop-tip-item { background: var(--emerald-soft); border: 1px solid #BCEAD4; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #166544; }
+.table-scroll { overflow-x: auto; }
+.frost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.frost-table th { text-align: left; padding: 10px 12px; background: var(--surface-soft); color: var(--text-sub); font-weight: 800; font-size: 12px; border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+.frost-table td { padding: 10px 12px; border-bottom: 1px solid #EEF1F6; vertical-align: middle; }
+.frost-table tr:hover td { background: #FAFBFD; }
+.badge-d1 { background: var(--emerald-soft); color: var(--emerald-dark); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.badge-d2 { background: var(--indigo-soft); color: var(--indigo); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+
+/* 作物速查表：种子来源 / 单颗售价 */
+.seed-badge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.seed-badge.seed-shop { background: var(--amber-soft); color: #9C5300; border-color: #F0CA86; }
+.seed-badge.seed-isle { background: var(--sky-soft); color: var(--sky-dark); border-color: #BFDDF6; }
+.seed-badge.seed-friend { background: var(--rose-soft); color: #B93261; border-color: #F4C4D5; }
+.seed-note { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+.price-cell { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; font-size: 12px; }
+.price-cell em { font-style: normal; font-size: 10.5px; color: var(--text-muted); font-weight: 700; margin-left: 2px; }
+.price-cell b { font-weight: 800; color: var(--text-sub); }
+.price-cell b.p-king { color: #9A6309; }
+.price-cell b.p-aura { color: #6D3BBF; }
+
+/* 焕彩果王配色区 */
+.crop-aura-block { margin-top: 22px; padding-top: 18px; border-top: 1.5px dashed var(--border); }
+.crop-aura-head { margin-bottom: 10px; }
+.crop-aura-title { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--text); }
+.aura-example { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--violet-soft); color: #6D3BBF; font-weight: 700; font-size: 11.5px; }
+.crop-aura-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.aura-tone-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; color: var(--text-sub); }
+.aura-tone-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.aura-tone-chip b { font-weight: 800; color: var(--text); }
+.aura-cell { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 10px; background: #F7F9FC; border: 1px solid var(--border); border-left: 4px solid var(--aura-col, #999); font-size: 12px; white-space: nowrap; }
+.aura-cell b { font-weight: 800; color: var(--text); }
+.aura-cell em { font-style: normal; font-size: 10.5px; color: var(--text-muted); }
+.aura-cell i { font-style: normal; font-weight: 800; color: #9A6309; margin-left: 2px; }
+.aura-cell.top { background: #FFF8E6; border-color: #F0CA86; }
+

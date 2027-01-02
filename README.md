@@ -15,7 +15,7 @@
 - **全 17 种作物速查表**：按成熟天数 / 作物类型筛选，查看种收周期、菜谱刚需、**种子来源**（格连商店 / 星屿指定岛屿，如蒜园屿·禾夏 H83、果园屿·塔法 T31、莓果之屿·沐雪季 H84 / 友邻事件限定如百香果）、**单颗基础售价** 与 **焕彩配色价目**（红 / 黄 / 绿青 / 蓝 / 紫五色焕彩与对应单颗售价）。
 
 ### 2. 🌸 鲜花杂交最优排阵
-- **覆盖公测 1.0 全 13 种鲜花**（五大冲金星海花：冰凌花、风铃草、紫罗兰、美人蕉、马齿苋；其余星海紫花；六大星球常驻花）+ 自由通用排阵器。
+- **覆盖公测 1.0 全 14 种鲜花**（五大冲金星海花：冰凌花、风铃草、紫罗兰、美人蕉、马齿苋；其余星海紫花；七大星球常驻花）+ 自由通用排阵器。
 - **严格有向判定求解引擎**：构造模板 + 确定性快速模拟退火（SA），支持「🔥 极限判定」与「✨ 规整防抢洞」、高阶防串粉模式、「✋ 手动挪花」实时重算判定数与闷死告警、空位抢洞热力、外围 1 圈可出芽地面提示。
 - 支持「纯自由最大期望」与「按单片花圃多片铺设（支持宽/高留空不限与手动调片数）」。
 
@@ -28,7 +28,7 @@
 - **背包素材录入 + 缺料推荐种田**：录入背包 17 种作物的普通 / 紫 / 金库存并勾选 `⭐ 备菜清单`，自动核算缺口并推荐最优农田方案（丰硕 / 奇异 / 双区 / 多作物果王），**一键套用到「农田排阵」直接生成蓝图**。
 
 ### 4. 🗺️ 全岛花圃总控台
-- 全 13 种鲜花各颜色统一录入，与「鲜花杂交排阵」**实时双向同步**（本地 `localStorage` 自动保存）。
+- 全 14 种鲜花各颜色统一录入，与「鲜花杂交排阵」**实时双向同步**（本地 `localStorage` 自动保存）。
 - 一键切换 **正在种 / 已铺砖封地**，实时监控全岛每日 **蓝 10 / 紫 8 / 金 6** 上限与星球花抢蓝上限提醒。
 
 ### 5. 💌 友邻图鉴
@@ -57,28 +57,54 @@
 
 ```text
 petit-planet-starfarm/
-├── index.html             # 入口页（在线托管与本地双击直开均由此进入）
-├── src/                   # 前端界面与核心算法源码
-│   ├── styles.css         # 视觉样式（雪白净底 + 主题色顶条分区 + 移动端适配）
-│   ├── app.js             # 前端状态管理、五大 Tab 渲染、双向联动与 2x Canvas PNG 导出
-│   ├── solver.js          # 鲜花杂交有向判定与多片最优求解引擎
-│   ├── dwz_solver.js      # 规整防抢洞 / 高阶防串粉求解器（dongwanzhi 原始算法副本）
-│   └── crop_solver.js     # 农田变异（丰硕 / 奇异 / 双区 / 多作物果王）求解引擎
-├── data/                  # 数据层（游戏新增花卉 / 作物 / 菜谱 / 友邻时仅需改此处）
-│   ├── site_meta.json     # 站点标题、版本与更新日志
-│   ├── flowers.json       # 全 13 种鲜花图鉴与杂交配方数据
-│   ├── crops.json         # 全 17 种农作物熟期、茬数、种子来源、售价、焕彩与图标路径
-│   ├── recipes.json       # 全 156 道公测菜谱、10 大菜肴分类、食材展开规则与奇迹盛宴专题
-│   ├── neighbors.json     # 10 位友邻档案、星域、送礼推荐、礼物纸与家具互换循环
-│   └── bundle.js          # 离线双击 index.html 自动加载的数据回退包（由 sync-data.js 生成）
+├── index.html                 # 入口页（经典 <script defer> + 多域 CSS，支持双击离线直开）
+├── src/                       # 前端界面与核心算法源码（零依赖、零构建）
+│   ├── app.js                 # 薄启动装配入口（加载存档 → 懒加载数据 → 注册 5 大功能域）
+│   ├── solver.js              # 鲜花杂交 M6 求解深度模块（UMD：浏览器 + Node CLI 双端同源）
+│   ├── crop_solver.js         # 农田变异与多作物果王求解深度模块（UMD：浏览器 + Node 双端同源）
+│   ├── core/                  # 基础设施层
+│   │   ├── kit.js             # 共享纯工具（转义/列标/SVG/数字输入与分段控件绑定）
+│   │   ├── store.js           # 状态仓库 + 三层存储 Adapter Seam（支持内存测试替换）
+│   │   ├── data_loader.js     # 在线 fetch / 离线 file:// bundle.js 双 Adapter 与图标缓存
+│   │   └── shell.js           # 顶栏/底栏 Tab、表驱动抽屉、Bottom Sheet、Toast/Modal
+│   ├── domain/                # 纯业务逻辑层（零 DOM 依赖，可独立单测）
+│   │   └── recipe_engine.js   # 菜谱核料 / 筛选匹配 / 缺口核算 / 种田推荐引擎
+│   ├── export/
+│   │   └── png_exporter.js    # 统一 2x HiDPI Canvas 蓝图渲染底座与鲜花/农田导出器
+│   ├── features/              # 五大功能域视图与交互模块
+│   │   ├── flowers.js         # Tab 1：鲜花杂交排阵工作台
+│   │   ├── island.js          # Tab 2：全岛花圃总控台
+│   │   ├── crops.js           # Tab 3：农田排阵 + 全 17 作物速查表
+│   │   ├── recipes.js         # Tab 4：菜谱攻略 + 背包库存 + 缺料推荐 + 奇迹盛宴
+│   │   └── neighbors.js       # Tab 5：友邻图鉴 + 家具互换循环
+│   └── styles/                # 按功能域拆分的样式表（雪白净底 + 主题色顶条 + 移动端适配）
+│       ├── base.css           # Design Tokens、导航、卡片、按钮、弹窗、页脚
+│       ├── flowers_island.css # 鲜花工作台与全岛总控台样式
+│       ├── crops.css          # 农田排阵、17 作物与焕彩配色表样式
+│       ├── recipes.css        # 菜谱攻略、背包录入、奇迹盛宴与左侧筛选栏样式
+│       ├── workbench.css      # 两栏工作台、排阵网格、Bottom Sheet 与移动端适配基线
+│       └── neighbors.css      # 友邻图鉴与家具互换循环样式
+├── data/                      # 数据层（游戏新增花卉 / 作物 / 菜谱 / 友邻时仅需改此处）
+│   ├── site_meta.json         # 站点标题、版本与更新日志
+│   ├── flowers.json           # 全 14 种鲜花图鉴与杂交配方数据
+│   ├── crops.json             # 全 17 种农作物熟期、茬数、种子来源、售价、焕彩与图标路径
+│   ├── recipes.json           # 全 156 道公测菜谱、10 大菜肴分类、食材展开规则与奇迹盛宴专题
+│   ├── neighbors.json         # 10 位友邻档案、星域、送礼推荐、礼物纸与家具互换循环
+│   └── bundle.js              # 离线双击 index.html 自动加载的数据回退包（由 sync-data.js 生成）
 ├── assets/
-│   ├── crops/             # 17 枚农作物中心图标（PNG）
-│   ├── neighbors/         # 10 位友邻立绘与头像（WebP）
-│   └── favicon.png        # 站点图标
-└── scripts/               # 零依赖本地辅助脚本
-    ├── server.js          # 本地静态预览服务（node scripts/server.js）
-    ├── sync-data.js       # 校验 JSON 并同步离线包（node scripts/sync-data.js）
-    └── flower-cli.js      # 鲜花杂交命令行求解 / 校验工具（供玩家与 AI Agent 调用）
+│   ├── crops/                 # 17 枚农作物中心图标（WebP）
+│   ├── neighbors/             # 10 位友邻立绘与头像（WebP）
+│   └── favicon.png            # 站点图标
+├── tests/                     # 零依赖 Node 原生回归测试（node --test tests/*.test.js）
+│   ├── solver.test.js         # 鲜花求解器 + CLI 接口回归
+│   ├── crop_solver.test.js    # 农田求解器接口回归
+│   ├── recipe_engine.test.js  # 菜谱业务引擎单测
+│   ├── store.test.js          # 状态仓库与存档迁移单测
+│   └── offline_smoke.test.js  # 模拟 file:// 离线直开启动与 CSS 完整性冒烟测试
+└── scripts/                   # 零依赖本地辅助脚本
+    ├── server.js              # 本地静态预览服务（node scripts/server.js）
+    ├── sync-data.js           # 校验 JSON 并同步离线包（node scripts/sync-data.js）
+    └── flower-cli.js          # 鲜花杂交命令行求解 / 校验工具（供玩家与 AI Agent 调用）
 ```
 
 > 后续游戏新增花卉、作物、菜谱或友邻时，修改 `data/*.json` → 运行 `node scripts/sync-data.js` → `git push`，在线版与下载离线版即同步更新。

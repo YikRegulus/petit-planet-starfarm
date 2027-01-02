@@ -49,9 +49,10 @@ const server = http.createServer((req, res) => {
 
   if (urlPath === '/') urlPath = '/index.html';
 
-  // 禁止访问隐藏文件（如 .git）、scripts 目录、服务器脚本与仓库说明文档
+  // 禁止访问隐藏文件（如 .git）、scripts/tests 目录、服务器脚本与仓库说明文档
   const baseName = path.basename(urlPath).toLowerCase();
-  if (urlPath.includes('/.') || urlPath.toLowerCase().startsWith('/scripts/') || baseName === 'server.js' || baseName.endsWith('.bat') || baseName.endsWith('.md') || baseName === 'license') {
+  const lowerUrl = urlPath.toLowerCase();
+  if (urlPath.includes('/.') || lowerUrl.startsWith('/scripts/') || lowerUrl.startsWith('/tests/') || baseName === 'server.js' || baseName.endsWith('.bat') || baseName.endsWith('.md') || baseName === 'license') {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Forbidden');
   }

@@ -1,0 +1,355 @@
+/* 花种分组速切条 */
+.species-selector-groups { display: flex; flex-direction: column; gap: 8px; }
+.sp-group-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sp-group-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 68px;
+}
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s;
+}
+.sp-chip:hover { border-color: var(--rose); color: var(--rose); background: #fff; }
+.sp-chip.active {
+  background: linear-gradient(135deg, #E25484, #C83B6C);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 3px 10px rgba(214, 69, 118, 0.25);
+}
+.sp-chip .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+.sp-chip.active .chip-dot { background: #A4F7D2; }
+
+/* 当前花种信息条 */
+.species-badge-pill {
+  background: var(--rose-soft);
+  border: 1px solid #F3C4D5;
+  color: var(--rose-dark);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.source-pill {
+  flex: 1;
+  min-width: 240px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+/* 滑动开关（正在种 / 已封地） */
+.island-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 5px 13px 5px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+.island-inline-toggle input { display: none; }
+.switch-slider {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: #CBD4E1;
+  transition: background 0.18s;
+  flex-shrink: 0;
+}
+.switch-slider::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.18s;
+}
+.island-inline-toggle input:checked + .switch-slider { background: var(--emerald); }
+.island-inline-toggle input:checked + .switch-slider::after { transform: translateX(15px); }
+
+/* 杂交路线思维导图 */
+.flowchart-rows { display: flex; flex-direction: column; gap: 8px; }
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+}
+.flow-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  min-width: 110px;
+}
+.flow-node-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.16); flex-shrink: 0; }
+.flow-node-main { font-size: 13px; font-weight: 800; line-height: 1.25; }
+.flow-node-sub { font-size: 11px; color: var(--text-sub); }
+.flow-arrow { font-size: 11px; font-weight: 800; color: var(--indigo); background: var(--indigo-soft); padding: 3px 9px; border-radius: 999px; }
+
+/* 花株数量输入卡（0 原生箭头！） */
+.flower-inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.flower-input-card {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flower-input-card.has-value { background: #fff; }
+.flower-input-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.flower-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+.flower-hint { font-size: 11.5px; color: var(--text-muted); }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+.stepper:focus-within { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(214, 69, 118, 0.12); }
+.stepper-btn {
+  width: 31px;
+  height: 29px;
+  border: none;
+  background: #EFF2F7;
+  color: var(--text);
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.stepper-btn:hover { background: #E1E7F0; }
+.stepper .clean-num-input {
+  flex: 1;
+  min-width: 40px;
+  width: 100%;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+
+.frost-divider { height: 1px; background: var(--border); margin: 15px 0; }
+
+/* 布局方式控制栏 */
+.controls-stack { display: flex; flex-direction: column; gap: 11px; }
+.ctrl-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.ctrl-label { font-size: 12.5px; font-weight: 800; color: var(--text-sub); }
+.compact-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 4px 9px;
+}
+.compact-input-wrap:focus-within { border-color: var(--indigo); }
+.compact-input-wrap .clean-num-input {
+  width: 38px;
+  text-align: center;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  font-family: inherit;
+  background: transparent;
+}
+.mul-dot { color: var(--text-muted); font-weight: 800; }
+
+.seg-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  background: #EFF2F7;
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s;
+  white-space: nowrap;
+}
+.seg-btn.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(24, 34, 56, 0.1);
+}
+
+.chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.chip-check-white { background: #fff; }
+.chip-check input { margin: 0; accent-color: var(--rose); }
+
+/* ==================== TAB 2：全岛花圃总控台（全 13 花种直接填数 + 双向联动） ==================== */
+.cap-cards-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+.cap-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--sky);
+  border-radius: var(--radius-lg);
+  padding: 13px 16px;
+}
+.cap-card.cap-A { border-top-color: var(--violet); }
+.cap-card.cap-S { border-top-color: var(--amber); }
+.cap-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; white-space: nowrap; }
+.cap-track { height: 9px; background: #ECEFF5; border-radius: 999px; overflow: hidden; }
+.cap-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.cap-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 7px; }
+
+.island-section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 14px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.island-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.island-sp-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.16s, border-color 0.16s;
+}
+.island-sp-card.sealed {
+  border-left-color: #B8C2D1;
+  background: #FAFBFD;
+  opacity: 0.78;
+}
+.island-sp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.island-sp-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.island-mini-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 7px;
+}
+.mini-flower-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mini-flower-box.has-val { background: #fff; border-color: var(--border-strong); }
+.mini-flower-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--text); }
+.mini-stepper { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.mini-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: #EBEEF5;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mini-btn:hover { background: #DCE2EE; }
+.mini-stepper .clean-num-input {
+  width: 44px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 24px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  font-family: inherit;
+}
+.mini-stepper .clean-num-input:focus { border-color: var(--violet); }
+.island-sp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--text-sub);
+}

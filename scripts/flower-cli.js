@@ -120,10 +120,10 @@ function cmdPlan(opts) {
 
   if (opts.json) { console.log(JSON.stringify(plan, null, 2)); return; }
 
-  const isMaxExp = ['max_exp', 'wbwbw', 'pair1v1', '1v1', '5cell'].includes(optStyle);
-  const styleLabel = isMaxExp
+  const normStyle = solver.normalizeStyle(optStyle);
+  const styleLabel = normStyle === 'max_exp'
     ? '省花最大期望 (竖摆独立1v1)'
-    : (optStyle === 'wbwb' ? '0 干扰单排直线 (WBWB)' : '省地好浇水 (AB对齐双排自适应)');
+    : (normStyle === 'wbwb' ? '0 干扰单排直线 (WBWB)' : '省地好浇水 (AB对齐双排自适应)');
   console.log(`=== ${sp.name} 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${styleLabel}）===`);
   console.log(`日均期望总产出：${plan.expectedChildren} 芽（新色 ~${plan.expectedNew}）｜ 按品质合计：白${plan.expectedByTier.C} / 蓝${plan.expectedByTier.B} / 紫${plan.expectedByTier.A} / 金${plan.expectedByTier.S}`);
   const remList = sp.flowers.filter(f => (plan.remaining[f.id] || 0) > 0).map(f => `${f.name}${plan.remaining[f.id]}`);
