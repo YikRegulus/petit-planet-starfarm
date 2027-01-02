@@ -38,9 +38,8 @@
     flowerPatchR: 3,
     flowerPatchC: 6,
     customPatchCounts: {},         // `${speciesId}:${recipeId}` -> number
-    optStyle: 'wbwb',              // 'wbwb' | 'pair1v1'（异色极简两档；同色统一 4 朵一组隔离）
+    optStyle: 'dual_align',        // 'dual_align'（省地好浇水） | 'max_exp'（省花最大期望）
     includeOptional: false,
-    strictAntiLeak: false,
 
     // 鲜花分片交互状态（key = `${speciesId}:${recipeId}:${patchIdx}`）
     currentPlan: null,
@@ -225,7 +224,6 @@
       customPatchCounts: state.customPatchCounts,
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
-      strictAntiLeak: state.strictAntiLeak,
       islandView: state.islandView,
       cropGoal: state.cropGoal,
       cropMaxPlots: state.cropMaxPlots,
@@ -276,7 +274,7 @@
       const keys = [
         'activeTab', 'speciesId', 'countsBySpecies', 'activeSpeciesMap',
         'flowerLayoutMode', 'flowerPatchR', 'flowerPatchC', 'customPatchCounts',
-        'optStyle', 'includeOptional', 'strictAntiLeak', 'islandView',
+        'optStyle', 'includeOptional', 'islandView',
         'cropGoal', 'cropMaxPlots', 'cropLayoutMode', 'cropPatchR', 'cropPatchC',
         'cropSingleId', 'exoticK', 'cropExoticSelected', 'bothBountifulPlots', 'bothBountifulPatches',
         'remainderTarget', 'fkSelectedIds', 'fkCountsByCrop',
@@ -286,9 +284,15 @@
       for (const k of keys) {
         if (d[k] !== undefined) state[k] = d[k];
       }
-      // 旧存档兼容：pair1v1/1v1 -> pair1v1，其余旧值统一回落 wbwb
-      if (state.optStyle === 'pair1v1' || state.optStyle === '1v1') state.optStyle = 'pair1v1';
-      else state.optStyle = 'wbwb';
+      // 旧存档兼容：max_exp/wbwbw/5cell/pair1v1/1v1 -> max_exp，其余旧值（含旧 wbwb）统一升级为 dual_align
+      if (
+        state.optStyle === 'max_exp' ||
+        state.optStyle === 'wbwbw' ||
+        state.optStyle === '5cell' ||
+        state.optStyle === 'pair1v1' ||
+        state.optStyle === '1v1'
+      ) state.optStyle = 'max_exp';
+      else state.optStyle = 'dual_align';
     } catch (_) {}
   }
 
@@ -856,8 +860,6 @@
     document.querySelectorAll('#seg-opt-style .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.optStyle));
     document.getElementById('wrap-optional-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.optional));
     document.getElementById('chk-optional').checked = state.includeOptional;
-    document.getElementById('wrap-antileak-toggle').classList.toggle('hidden', !sp.recipes.some(r => r.selfLeakOf));
-    document.getElementById('chk-antileak').checked = state.strictAntiLeak;
   }
 
   function syncFlowerPresetButtons() {
@@ -912,7 +914,7 @@
       customPatchCounts: perRecipePatchCounts,
       optStyle: state.optStyle,
       includeOptional: state.includeOptional,
-      strictAntiLeak: state.strictAntiLeak,
+      strictAntiLeak: true,
     });
 
     state.currentPlan = plan;
@@ -926,13 +928,15 @@
     let realExpChildren = 0;
     let realExpNew = 0;
     let realInvalid = 0;
+    let warnInvalid = 0;
     let totalPatchCount = 0;
     for (const z of plan.zones) {
       for (const p of z.patches) {
-        const ev = getPatchDisplayed(sp, z, p).ev;
+        const { ev, isManual } = getPatchDisplayed(sp, z, p);
         realExpChildren += ev.expectedChildren;
         realExpNew += ev.expectedNew;
         realInvalid += ev.invalidEdges;
+        if (p.tag !== 'dual_align' || isManual) warnInvalid += ev.invalidEdges;
         totalPatchCount++;
       }
     }
@@ -971,25 +975,31 @@
     } else {
       const remParts = sp.flowers.filter(f => (plan.remaining[f.id] || 0) > 0).map(f => `${f.name} 结余 ${plan.remaining[f.id]} 朵`);
       const hasOpt = plan.zones.some(z => z.recipe.optional);
-      bar.className = (hasOpt || realInvalid > 0) ? 'info-banner warn' : 'info-banner';
+      bar.className = (hasOpt || warnInvalid > 0) ? 'info-banner warn' : 'info-banner';
       const parts = [];
       if (isExactFlowerPatch) {
         parts.push(`当前按 <strong>${flwDimText} 单片花圃</strong> 铺设，共拆为 <strong>${totalPatchCount} 片</strong>独立花圃`);
       } else if (state.flowerLayoutMode === 'patch') {
         parts.push(`当前为 <strong>${flwDimText}</strong> 约束布局（留空维度默认不限），共 ${plan.zones.length} 个花区`);
       } else {
-        const styleLabel = state.optStyle === 'pair1v1' ? '单独 1v1 配对' : '规整直线 (WBWB)';
+        const styleLabel = state.optStyle === 'max_exp' ? '省花最大期望 (竖摆1v1)' : '省地好浇水 (AB对齐双排)';
         parts.push(`当前为 <strong>${styleLabel}</strong> 模式，共 ${plan.zones.length} 个花区`);
       }
-      parts.push(realInvalid === 0 ? '✅ 0 同色干扰' : `⚠️ 存在 <strong>${realInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
+      if (warnInvalid > 0) {
+        parts.push(`⚠️ 存在 <strong>${warnInvalid} 处同色干扰</strong>（会稀释配对成功率）`);
+      } else if (realInvalid > 0 && state.optStyle === 'dual_align') {
+        parts.push('✅ AB 对齐双排（余白自动封口/切段 · 6 格水壶满浇）');
+      } else {
+        parts.push('✅ 0 同色干扰');
+      }
       parts.push(remParts.length ? `未用结余：${remParts.join('、')}` : '全部输入花株已 100% 用完');
       if (hasOpt) parts.push('<strong>⚠ 已开启图鉴支线，出花后请撤掉防抢每日 10 蓝上限</strong>');
-      bar.innerHTML = `${(hasOpt || realInvalid > 0) ? '⚠️' : '✅'} ${parts.join(' ｜ ')}`;
+      bar.innerHTML = `${(hasOpt || warnInvalid > 0) ? '⚠️' : '✅'} ${parts.join(' ｜ ')}`;
     }
 
     const container = document.getElementById('zones-container');
     if (!plan.zones.length) {
-      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>异色支持「规整直线 (WBWB)」与「单独 1v1 配对」两档；同色自动 4 朵一组隔离</p></div>`;
+      container.innerHTML = `<div class="empty-box"><h3>🌸 填入花株数量即可自动生成最优排阵</h3><p>异色支持「省地好浇水」与「省花最大期望」两档；同色自动 4 朵一组隔离</p></div>`;
       updateMobileSummaryBars();
       return;
     }
@@ -1029,9 +1039,11 @@
             ? `<span class="meta-pill leak-safe">🛡️ 0 串粉</span>`
             : `<span class="meta-pill leak-warn">⚡ 顺带自交 ${r.selfLeakOut}：${ev.selfLeakRolls} 边</span>`;
         }
-        const invalidPill = ev.invalidEdges > 0
-          ? `<span class="meta-pill leak-warn">⚠ 同色干扰 ${ev.invalidEdges} 处</span>`
-          : `<span class="meta-pill leak-safe">✓ 纯净度 ${ev.avgPurity}%</span>`;
+        const invalidPill = (ev.invalidEdges > 0 && p.tag === 'dual_align' && !isManual)
+          ? `<span class="meta-pill leak-safe">💧 对齐双排 · 纯净度 ${ev.avgPurity}%</span>`
+          : (ev.invalidEdges > 0
+            ? `<span class="meta-pill leak-warn">⚠ 同色干扰 ${ev.invalidEdges} 处</span>`
+            : `<span class="meta-pill leak-safe">✓ 纯净度 ${ev.avgPurity}%</span>`);
 
         const pTitle = z.patches.length > 1
           ? `第 ${pi + 1} 片：${isSelf ? `${p.nA} 朵${z.flowerA.short}` : `${p.nA} 朵${z.flowerA.short} + ${p.nB} 朵${z.flowerB.short}`}`
@@ -1058,7 +1070,7 @@
             const invalidN = ev.cellInvalid[rIdx][cIdx];
             const pur = ev.cellPurity[rIdx][cIdx];
             const badgeText = buried ? '闷' : (validN + invalidN === 0 ? '孤' : (invalidN === 0 ? '✓' : String(pur)));
-            const badgeWarn = buried || invalidN > 0;
+            const badgeWarn = buried || (invalidN > 0 && pur < 65);
             return `
               <td>
                 <div class="flower-cell ${buried ? 'buried' : ''} ${isSel ? 'selected' : ''} ${isPicked ? 'swap-picked' : ''} ${inRange ? (isPartner ? 'in-range-partner' : 'in-range') : ''}"
@@ -1253,7 +1265,7 @@
       patchC: state.flowerPatchC,
       optStyle: state.optStyle,
       includeOptional: sp.flowers.some(f => f.role === 'optional' && (cnt[f.id] || 0) > 0),
-      strictAntiLeak: state.strictAntiLeak,
+      strictAntiLeak: true,
     });
     const expectedByTier = { C: 0, B: 0, A: 0, S: 0 };
     let expectedChildren = 0, expectedNew = 0;
@@ -2879,7 +2891,7 @@
             const vn = ev.cellValid[rr][cc], inv = ev.cellInvalid[rr][cc], pur = ev.cellPurity[rr][cc];
             const bTxt = bur ? '闷' : (vn + inv === 0 ? '孤' : (inv === 0 ? '✓' : String(pur)));
             ctx.beginPath(); ctx.arc(cx + cellSize - 4, cy + 4, 10, 0, Math.PI * 2);
-            ctx.fillStyle = (bur || inv > 0) ? '#D63A49' : pal.badge; ctx.fill();
+            ctx.fillStyle = (bur || (inv > 0 && pur < 65)) ? '#D63A49' : pal.badge; ctx.fill();
             ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.font = 'bold 10px sans-serif';
             ctx.fillText(bTxt, cx + cellSize - 4, cy + 8);
           }
@@ -3397,7 +3409,6 @@
       });
     });
     document.getElementById('chk-optional').addEventListener('change', e => { state.includeOptional = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
-    document.getElementById('chk-antileak').addEventListener('change', e => { state.strictAntiLeak = e.target.checked; clearSpeciesManualGrids(state.speciesId); recomputeFlowers(); });
 
     document.getElementById('btn-reset-species').addEventListener('click', () => {
       const sp = getSpecies(state.speciesId);
@@ -3406,9 +3417,8 @@
       state.flowerPatchR = 3;
       state.flowerPatchC = 6;
       state.customPatchCounts = {};
-      state.optStyle = 'wbwb';
+      state.optStyle = 'dual_align';
       state.includeOptional = false;
-      state.strictAntiLeak = false;
       clearSpeciesManualGrids(sp.id);
       for (const k of Object.keys(state.patchRotations)) if (k.startsWith(sp.id + ':')) delete state.patchRotations[k];
       for (const k of Object.keys(state.editModePatches)) if (k.startsWith(sp.id + ':')) delete state.editModePatches[k];

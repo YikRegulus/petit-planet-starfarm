@@ -333,8 +333,8 @@
               <div class="ctrl-row">
                 <span class="ctrl-label">⚙️ 偏好：</span>
                 <div class="seg-control seg-wrap" id="seg-opt-style">
-                  <button type="button" class="seg-btn active" data-val="wbwb" title="异色连续单排 WBWB 交替条（1:1 省白花、0 干扰、整齐好浇），同色自交 4 朵一组（2×2）中间隔离">🌿 规整直线 (WBWB)</button>
-                  <button type="button" class="seg-btn" data-val="pair1v1" title="异色两两一组独立配对（组间空 1 格，理论绝对上限 61.4%、1:1 省白花），同色自交 4 朵一组（2×2）中间隔离">💎 单独 1v1 配对</button>
+                  <button type="button" class="seg-btn active" data-val="dual_align" title="AB 对齐双排（1:1 省地；白花多时自动封白口并切段至 2×3 4包2，全程 2 行高 6 格水壶横推满浇，增花直接插空列零挪旧花；防串粉自动退回单排 WBWB）">💧 省地好浇水</button>
+                  <button type="button" class="seg-btn" data-val="max_exp" title="竖摆独立 1v1（W·W / B·B）：1:1 省白花，6 格水壶一壶浇 2 对，跨全部候选模型 100% 满配对零落单、0 同色干扰">💎 省花最大期望</button>
                 </div>
               </div>
 
@@ -342,11 +342,6 @@
                 <label id="wrap-optional-toggle" class="chip-check hidden">
                   <input id="chk-optional" type="checkbox" />
                   <span>开启图鉴支线</span>
-                </label>
-
-                <label id="wrap-antileak-toggle" class="chip-check hidden" title="禁止带自交配方的高阶亲本 8 邻域相邻，彻底零串粉">
-                  <input id="chk-antileak" type="checkbox" />
-                  <span>🛡️ 严格防串粉</span>
                 </label>
 
                 <button type="button" id="btn-reset-species" class="btn btn-ghost btn-xs">↺ 恢复默认</button>
@@ -402,7 +397,7 @@
 
           <section class="toolbar-row">
             <div class="toolbar-left">
-              <span class="panel-note">📐 实测规律：4 好友满浇出芽约 <strong>61%</strong> · 新色占比约 <strong>30%</strong> · 避坑 2/3 排 AABB</span>
+              <span class="panel-note">📐 实测规律：4 好友满浇出芽约 <strong>56%</strong> · 未触顶新色约 <strong>28%</strong> · 唯一实锤大坑：严禁 2/3 排 AABB</span>
             </div>
             <div class="water-pill">💧 找 4 位好友浇满水 · 每片阵型<strong>外围 1 圈</strong>均须留可出芽地面（草地 / 幼苗图标沙土路）</div>
           </section>
@@ -687,21 +682,22 @@
           <div class="rule-card">
             <h4>🌸 鲜花杂交：已证实的核心机制（大白话版）</h4>
             <ul>
-              <li><strong>八格找对象 + 配完双锁</strong>：每朵花每天在周围 <strong>8 格（上下左右 + 四个斜角）</strong> 里随机挑 1 朵同品种、还没配对的邻花组队；<strong>一旦挑中，不管配方对不对、出不出芽，两朵花当天立刻锁死</strong>，不再参与配对。</li>
-              <li><strong>为什么同色不能挨着</strong>：系统不会先剔除无效配方！同色花紧贴（含斜角）会<strong>「自己锁自己」</strong>白白浪费机会——这就是密集阵产率暴跌的根源。</li>
-              <li><strong>浇水决定出芽率</strong>：不浇水不判定。<strong>4 好友满浇</strong>单次出芽率约 <strong>61%</strong>；<strong>纯自己浇（0 好友）</strong>初估约 <strong>19%～20%</strong>（满浇约提升 <strong>3 倍</strong>）。</li>
-              <li><strong>出芽后什么颜色</strong>：约 <strong>30% 出新色</strong>，其余 <strong>70% 对半复制双亲</strong>（<code>亲本A : 亲本B : 新色 ≈ 35% : 35% : 30%</code>）；好友浇水只拉高总出芽率，不改新色占比。</li>
-              <li><strong>全岛每日共享上限</strong>：全岛所有花种共用 <strong>白 10 / 蓝 10 / 紫 8 / 金 6</strong>。<strong>新色与复制花合并计入对应品质额度</strong>，满额直接取消不出苗——切勿顺手浇无关野花。</li>
-              <li><strong>空位与亲本细节</strong>：周围 8 格须留 <strong>≥1 个空位</strong>（草地 / 幼苗图标沙土路），<strong>上下左右正交空位优先落芽</strong>；幼苗不能当亲本，花苞与成株均可；13 级 6 种高山基础花全靠同色自交。</li>
+              <li><strong>M6 混合锁（随机遍历）</strong>：每朵花按<strong>随机顺序</strong>在周围 <strong>8 格（上下左右 + 四个斜角）</strong> 里挑 1 朵同品种、还没配对的邻花组队；<strong>抽到无效邻花（如同色）只锁发起者、不锁对方；抽到有效配方则无论成败锁双亲</strong>。</li>
+              <li><strong>为什么同色不能挨着</strong>：系统不会先剔除无效配方！同色花紧贴（含斜角）会白白消耗发起者的尝试机会——这就是密集阵产率暴跌的根源。</li>
+              <li><strong>浇水决定出芽率</strong>：不浇水不判定。<strong>4 好友满浇</strong>单次出芽率约 <strong>56%</strong>（并列次选边抽样 <code>E6</code> 约 58%）；<strong>纯自己浇（0 好友）</strong>约 <strong>24%</strong>（1 友约 35%）。</li>
+              <li><strong>出芽后什么颜色</strong>：未触顶时各花种共用约 <strong>28.1% 出新色</strong>，其余 <strong>71.9% 严格对半复制双亲</strong>（<code>亲本A : 亲本B : 新色 ≈ 36% : 36% : 28%</code>）；触顶日表观新色占比会升至 ~37%。</li>
+              <li><strong>全岛每日共享上限</strong>：全岛所有花种共用 <strong>白 10 / 蓝 10 / 紫 8 / 金 6</strong>。<strong>新色与复制花合并计入对应品质额度</strong>，切勿顺手浇无关野花。</li>
+              <li><strong>空位与亲本细节</strong>：发起者周围 8 格须留 <strong>≥1 个空位</strong>（草地 / 幼苗图标沙土路），<strong>上下左右正交空位严格优先</strong>（718/718 实测 100% 正交）；幼苗不能当亲本，花苞与成株均可；13 级 6 种高山基础花全靠同色自交。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--amber)">
             <h4>🧩 摆法怎么选（极简两档 + 同色 4 朵分组）</h4>
             <ul>
-              <li><strong>🌿 规整直线（WBWB，默认）</strong>：异色单排交替条（行间空 1 行），1:1 最省白花、0 同色干扰、直走一排扫水最顺手。</li>
-              <li><strong>💎 单独 1v1 配对</strong>：异色两两一组、组间空 1 格隔离，1:1 省白花、0 同色干扰、理论绝对上限 <strong>61.4%</strong>。</li>
+              <li><strong>💧 省地好浇水（默认 · AB 对齐双排自适应）</strong>：<code>1:1</code> 时为两行对齐双排（<code>WBWB / WBWB</code>）；白花多时（<code>1:1 ~ 2:1</code>）自动<strong>优先封白口 → 按余白切段直至 <code>2×3</code> 4包2</strong>，全程 2 行高 6 格水壶横推满浇，增减稀缺花只需往空列插拔零挪旧花。</li>
+              <li><strong>💎 省花最大期望（竖摆独立 1v1）</strong>：<code>W·W·W / B·B·B</code>（列间空 1 列、带间空 1 行），与 <code>WBWBW</code> 占地完全一致（均为 6 格/稀缺），但<strong>省 1/3 白花、6 格水壶一壶浇 2 对（浇水砍半）</strong>且无摆反成 <code>BWBWB</code> 的风险，跨全部候选模型 <strong>100% 满配对零落单、0 同色干扰</strong>。</li>
+              <li><strong>🛡️ 自动防串粉 & 多色拆分</strong>：严格防串粉<strong>默认自动开启</strong>（带自交配方自动改用 0 干扰单排 <code>WBWB</code>）；所有布局均严格两色配对，三色冲突优先保高品质（<code>S &gt; A &gt; B</code>），同品质共用稀缺色自动均匀拆分。</li>
               <li><strong>🟣 同色自交（4 朵一组隔离）</strong>：每 <strong>4 朵</strong>摆成 <code>2×2</code> 方块、组间空 1 格隔离；余下 <code>2</code> 朵或 <code>3</code> 朵再单独成 1 组（余 1 朵自动留存）。</li>
-              <li><strong>🚫 绝对避坑</strong>：<strong>严禁 <code>2/3 排 AABB</code> 与 <code>2 排紧贴错位 ABAB</code></strong>（8 邻域斜角撞车，产率腰斩至 16%～34%）。</li>
+              <li><strong>🚫 唯一实锤大坑（数据优先口径）</strong>：跨双库实测显著拉黑的是 <strong><code>2/3 排 AABB</code> 同色大块堆叠（暴跌 34%~60%）</strong> 与 <strong><code>WBWBW · BWBWB</code> 交替拆</strong>；至于 <code>2排对齐 AB / 2排错位 ABAB / 单排 WBWB / 1v1 / 5格 WBWBW</code> 在当前实测数据中均稳居第一梯队、无崩盘证据，日常直接按「省地好浇水」与「省花最大期望」两大方向选即可。</li>
             </ul>
           </div>
           <div class="rule-card" style="border-left-color:var(--emerald)">

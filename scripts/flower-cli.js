@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * 《星布谷地》（Petit Planet）鲜花杂交 M1 统一命令行求解与校验工具（精简版）
+ * 《星布谷地》（Petit Planet）鲜花杂交 M6 统一命令行求解与校验工具
  *
  * 直接复用 src/solver.js 与 data/flowers.json（与网页端 100% 同源）。
  *
  * 子命令：
  *   list   列出全部花种与花色 ID/中文简称
- *   plan   按花种与库存自动分区排阵（默认 balanced 省花高产 / compact 兼容七围一）
+ *   plan   按花种与库存自动分区排阵（支持 dual_align / max_exp / wbwb）
  *   solve  单区任意数量双色异色或同色自交求解
- *   eval   精确校验给定二维网格的 M1 期望产出、纯净度、同色干扰与闷死数
+ *   eval   精确校验给定二维网格的 M6 期望产出、纯净度、同色干扰与闷死数
  */
 
 'use strict';
@@ -42,7 +42,7 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`
-《星布谷地》鲜花杂交 M1 求解 CLI (petit-planet-starfarm/scripts/flower-cli.js)
+《星布谷地》鲜花杂交 M6 求解 CLI (petit-planet-starfarm/scripts/flower-cli.js)
 
 用法：
   node flower-cli.js list [--json]
@@ -54,9 +54,9 @@ function printHelp() {
   --layout <free|patch>         布局模式（默认 free；指定 --width/--height 时自动切为 patch）
   --width <列数>                单片最大列数（宽）
   --height <行数>               单片最大行数（高）
-  --style <wbwb|pair1v1>          偏好：wbwb=规整直线 WBWB（默认，1:1），pair1v1=单独 1v1 配对（同色统一 4 朵一组隔离）
+  --style <dual_align|max_exp|wbwb>  偏好：dual_align=省地好浇水 AB 对齐双排（默认，余白自动封白口/切段至 4包2，防串粉退回 WBWB），max_exp=省花最大期望（竖摆独立 1v1，1:1 省白花一壶 2 对），wbwb=0 干扰单排直线
   --optional                    开启图鉴支线
-  --strict                      开启严格防串粉模式
+  （严格防串粉已默认自动开启，同品质共用稀缺花色自动均分）
   --labelA / --labelB <字>      solve 打印简称
   --charA / --charB <字>        eval 解析字符
   --json                        输出纯 JSON
@@ -111,16 +111,19 @@ function cmdPlan(opts) {
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
   const layoutMode = opts.layout || ((maxR || maxC) ? 'patch' : 'free');
-  const optStyle = opts.style || 'wbwb';
+  const optStyle = opts.style || 'dual_align';
   const plan = solver.planSpecies(sp, counts, {
     layoutMode, patchR: maxR, patchC: maxC, optStyle,
     includeOptional: !!opts.optional,
-    strictAntiLeak: !!opts.strict,
+    strictAntiLeak: true,
   });
 
   if (opts.json) { console.log(JSON.stringify(plan, null, 2)); return; }
 
-  const styleLabel = optStyle === 'pair1v1' ? '单独 1v1 配对' : '规整直线 (WBWB)';
+  const isMaxExp = ['max_exp', 'wbwbw', 'pair1v1', '1v1', '5cell'].includes(optStyle);
+  const styleLabel = isMaxExp
+    ? '省花最大期望 (竖摆独立1v1)'
+    : (optStyle === 'wbwb' ? '0 干扰单排直线 (WBWB)' : '省地好浇水 (AB对齐双排自适应)');
   console.log(`=== ${sp.name} 排阵结果（${layoutMode === 'free' ? '纯自由' : `约束 宽${maxC || '不限'}×高${maxR || '不限'}`} | ${styleLabel}）===`);
   console.log(`日均期望总产出：${plan.expectedChildren} 芽（新色 ~${plan.expectedNew}）｜ 按品质合计：白${plan.expectedByTier.C} / 蓝${plan.expectedByTier.B} / 紫${plan.expectedByTier.A} / 金${plan.expectedByTier.S}`);
   const remList = sp.flowers.filter(f => (plan.remaining[f.id] || 0) > 0).map(f => `${f.name}${plan.remaining[f.id]}`);
@@ -148,7 +151,7 @@ function cmdSolve(opts) {
   const nB = mode === 'self' ? 0 : (parseInt(opts.b, 10) || 0);
   const maxC = opts.width ? parseInt(opts.width, 10) : null;
   const maxR = opts.height ? parseInt(opts.height, 10) : null;
-  const optStyle = opts.style || 'wbwb';
+  const optStyle = opts.style || 'dual_align';
   const labelA = opts.labelA || 'A';
   const labelB = opts.labelB || 'B';
   const sol = solver.solveZone({ nA, nB, mode, maxR, maxC, optStyle, allowRotate: true });
